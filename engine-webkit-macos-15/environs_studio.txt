@@ -1,23 +1,9 @@
-Run options: -v --seed 10438
+Run options: -v -n "/browser|script|sheet/" --seed 29484
 
 # Running:
 
-TestStudio#test_static_files_and_security_headers = 0.30 s = .
-TestStudio#test_concurrent_builders = 0.44 s = .
-TestStudio#test_npc_inspection_and_generation_preview = 0.31 s = .
-TestStudio#test_authorization_by_area_and_zone = 0.35 s = .
-TestStudio#test_designers_dialogue_quests_mechanisms_economy_environment = 0.37 s = .
-TestStudio#test_editing_goes_to_drafts_with_undo_redo_and_publishing = 0.58 s = .
-TestStudio#test_authentication_sessions_and_csrf = 0.35 s = .
-TestStudio#test_background_paths_for_large_areas = 0.84 s = .
-TestStudio#test_rate_limited_logins = 0.42 s = .
-TestEnvironsStudio#test_the_preview_works_it_out_and_changes_nothing = 0.54 s = .
-TestEnvironsStudio#test_places_say_where_their_values_come_from = 0.41 s = .
-TestEnvironsStudio#test_equipment_and_vessels = 0.55 s = .
-TestEnvironsStudio#test_definitions_are_records_in_the_geography_draft = 0.58 s = .
-TestEnvironsStudio#test_the_tab_in_a_browser = 6.62 s = .
-TestEnvironsStudio#test_older_areas_and_who_may_switch_them = 0.59 s = .
+TestEnvironsStudio#test_the_tab_in_a_browser = 6.18 s = .
 
-Finished in 13.257737s, 1.1314 runs/s, 18.1781 assertions/s.
+Finished in 6.185400s, 0.1617 runs/s, 3.3951 assertions/s.
 
-15 runs, 241 assertions, 0 failures, 0 errors, 0 skips
+1 runs, 21 assertions, 0 failures, 0 errors, 0 skips
