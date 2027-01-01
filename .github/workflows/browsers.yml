@@ -41,7 +41,7 @@ jobs:
         run: |
           mkdir -p results; export NODE_PATH=~/pw/node_modules; fail=0
           for t in webclient_browser mapping_studio_browser environs_studio browsers; do
-            ruby -Ilib -Itest test/integration/test_$t.rb -v > results/$t.txt 2>&1 || fail=1
+            ruby -Ilib -Itest test/integration/test_$t.rb -v -n '/browser|script|sheet/' > results/$t.txt 2>&1 || fail=1
             tail -4 results/$t.txt
           done
           exit $fail
@@ -69,7 +69,10 @@ jobs:
         env: { TOKEN: "${{ github.token }}" }
 
   safari:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix: { on: [macos-15, macos-26] }
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -79,7 +82,7 @@ jobs:
           RESULTS=results/safari ruby test/webclient/real.rb safari > results/safari.txt 2>&1 && r=0 || r=1; cat results/safari.txt; exit $r
       - name: Keep the results
         if: always()
-        run: sh .github/keep-results.sh real-safari
+        run: sh .github/keep-results.sh real-safari-${{ matrix.on }}
         env: { TOKEN: "${{ github.token }}" }
 
   iphone:
@@ -123,11 +126,15 @@ jobs:
           echo "$ANDROID_HOME/emulator" >> $GITHUB_PATH; echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > results/emulator.log 2>&1 &
-          adb wait-for-device; for i in $(seq 120); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
-          adb root; sleep 5; adb wait-for-device; sleep 15
+          timeout 300 adb wait-for-device; for i in $(seq 120); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+          adb root; sleep 5; timeout 120 adb wait-for-device; sleep 15
           adb shell settings put global window_animation_scale 0
           adb shell dumpsys package com.android.chrome | grep -m1 versionName | tee results/versions.txt
           adb shell dumpsys webviewupdate | grep -i current | tee -a results/versions.txt
+      - name: How far it came
+        if: always()
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH"; adb devices > results/devices.txt; adb exec-out screencap -p > results/screen.png || true; sh .github/keep-results.sh real-android-start
+        env: { TOKEN: "${{ github.token }}" }
       - name: Drivers and apps
         run: |
           v=$(adb shell dumpsys package com.android.chrome | grep -m1 versionName | sed 's/.*=//;s/\..*//' | tr -d '\r')
@@ -143,7 +150,7 @@ jobs:
         run: |
           fail=0; which chromedriver geckodriver
           for kind in android-chrome android-firefox android-duckduckgo; do
-            RESULTS=results/$kind ruby test/webclient/real.rb $kind > results/$kind.txt 2>&1 || fail=1; cat results/$kind.txt
+            RESULTS=results/$kind timeout 600 ruby test/webclient/real.rb $kind > results/$kind.txt 2>&1 || fail=1; cat results/$kind.txt
             adb exec-out screencap -p > results/$kind-screen.png || true
           done
           exit $fail
