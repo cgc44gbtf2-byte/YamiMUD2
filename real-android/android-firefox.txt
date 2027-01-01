@@ -1,0 +1,29 @@
+     firefox 162.0 on android 35 
+     a canvas on an empty page: works
+ok   the sign-in page
+ok   the game's name and logo (YamiMUD)
+ok   the fonts are loaded (JetBrains Mono:loaded, JetBrains Mono:unloaded, Tektur:unloaded, Tektur:loaded, Instrument Sans:loaded)
+FAIL the sign-in page fits the window (257 0 skip top H1 SPAN)
+FAIL the page (Driver::Failed: unable to capture screen: The dimensions of requested screenshot are incorrect, got width: 0 and height: 0.)
+FAIL a new account (Driver::Failed: element not interactable: Element <button id="signin-terminal" type="button"> could not be scrolled into view)
+FAIL the game fits the window (257 0 skip top H1 SPAN)
+FAIL a command and its answer
+ok   the line is empty again
+FAIL the health bar
+FAIL colored text (0)
+ok   the text is scrolled to its end
+FAIL the game (Driver::Failed: unable to capture screen: The dimensions of requested screenshot are incorrect, got width: 0 and height: 0.)
+FAIL it is a small screen that is touched ({"coarse":false,"h":0,"ratio":2.608695652173913,"touch":5,"w":0})
+FAIL the views are at the bottom
+FAIL a telephone (Driver::Failed: element not interactable: Element <button type="button"> could not be scrolled into view)
+FAIL the atlas opens
+FAIL and is drawn
+FAIL the atlas fits the window (257 0 skip top H1 SPAN)
+FAIL the map (Driver::Failed: unable to capture screen: The dimensions of requested screenshot are incorrect, got width: 0 and height: 0.)
+FAIL settings (Driver::Failed: element not interactable: Element <button id="open-settings" type="button"> could not be scrolled into view)
+ok   after a reload one is back in the game, or asked to sign in
+FAIL coming back (Driver::Failed: element not interactable: Element <button class="main" type="submit"> could not be scrolled into view)
+ok   the Studio asks who it is
+FAIL the Studio (Driver::Failed: element not interactable: Element <button id="login-submit" class="primary" type="submit"> could not be scrolled into view)
+ok   nothing went wrong in the server
+NOT AS IT SHOULD BE: the sign-in page fits the window; the page; a new account; the game fits the window; a command and its answer; the health bar; colored text; the game; it is a small screen that is touched; the views are at the bottom; a telephone; the atlas opens; and is drawn; the atlas fits the window; the map; settings; coming back; the Studio
