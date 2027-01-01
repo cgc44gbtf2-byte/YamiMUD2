@@ -16,7 +16,7 @@ ok   the text is scrolled to its end
 ok   panels on both sides (resources, stats, equipment, inventory, map, occupants, journal)
 ok   the small map is drawn
 ok   an item is dragged to the hotbar (8Aim -> 8gold crown)
-ok   a click on it does what it says (> wear crown)
+ok   a click on it does what it says (> wear crownYou can't wear or wield a gold crown.)
 ok   a panel is dragged to the other side
 ok   nothing is left of the dragging
 ok   the arrow brings an earlier command back (get steel sword)
