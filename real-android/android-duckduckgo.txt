@@ -1,5 +1,5 @@
 Warning: Activity not started, intent has been delivered to currently running top-most instance.
-     DuckDuckGo 5.308.0, process 5341, pages webview_devtools_remote_5341, webview_devtools_remote_1537
+     DuckDuckGo 5.308.0, process 5222, pages webview_devtools_remote_5222, webview_devtools_remote_1553
      chrome 124.0.6367.219 on android  
      a canvas on an empty page: works
 ok   the sign-in page
