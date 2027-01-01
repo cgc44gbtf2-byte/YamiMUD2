@@ -1,0 +1,9 @@
+Run options: -v --seed 62218
+
+# Running:
+
+TestWebclientBrowser#test_the_client_in_a_browser = 45.80 s = .
+
+Finished in 45.798446s, 0.0218 runs/s, 5.8517 assertions/s.
+
+1 runs, 268 assertions, 0 failures, 0 errors, 0 skips
