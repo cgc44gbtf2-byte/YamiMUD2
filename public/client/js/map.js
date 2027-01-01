@@ -357,7 +357,7 @@ class MapView {
       if (S > 15) {
         const own = Atlas.mark(r.n); const m = r.marks[0]; const k = m && Atlas.kind(m[0]); const size = Math.round(S * 0.38);
         const sign = here ? "@" : own ? "\u2691" : r.n === goal ? "\u2716" : k ? k.icon : Atlas.booked(r.n) ? "\u2605" : Atlas.note(r.n) ? "\u270e" : r.symbol && r.symbol !== "." ? r.symbol : "";
-        g.fillStyle = here ? t.accent_text : own ? inkOf("bmagenta", t.info) : k ? inkOf(k.color, t.text) : r.n === goal ? pathColour : own || !tone ? t.text : inkOf(tone, t.text); g.font = `${size}px ${FONTS.mono}`; g.fillText(sign, x, y + 1);
+        g.fillStyle = here ? t.accent_text : own ? inkOf("bmagenta", t.info) : k ? inkOf(k.color, t.text) : r.n === goal ? pathColour : own || !tone ? t.text : inkOf(tone, t.text); g.font = `${size}px ${FONTS.mono}`; g.fillText(letter(sign), x, y + 1);
       }
       if (S > 12) {
         g.fillStyle = t.muted; g.font = `${Math.round(S * 0.3)}px ${FONTS.mono}`;

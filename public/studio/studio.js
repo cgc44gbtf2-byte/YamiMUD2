@@ -382,6 +382,9 @@ const NAV = [
   ["Administration", [["drafts", "⇪", "Drafts, review, publishing and history"], ["deployment", "↻", "GitHub live updates, staged validation, copyover and rollback"]]]
 ];
 const TAB_LABEL = Object.fromEntries(TABS);
+// A symbol as a letter: iPhones, iPads and Macs draw some of them as colored
+// pictures unless this invisible mark follows.
+const plain = (symbol) => (/^[^\x00-\u02ff]$/u.test(symbol) ? `${symbol}\ufe0e` : symbol);
 const TAB_INFO = Object.fromEntries(NAV.flatMap(([cat, items]) => items.map(([id, icon, desc]) => [id, { cat, icon, desc }])));
 function renderTabs() { renderNav(); }
 function renderNav() {
@@ -408,7 +411,7 @@ function navItem(id) {
   const fav = favs.includes(id);
   return el("button", { class: `nav-item${S.tab === id ? " active" : ""}`, "data-tab": id, title: `${TAB_LABEL[id]} — ${info.desc}`, "aria-current": S.tab === id ? "page" : null,
     onclick: () => showTab(id), onkeydown: navKeys },
-  el("span", { class: "ico", "aria-hidden": "true" }, info.icon), el("span", { class: "lbl" }, TAB_LABEL[id]),
+  el("span", { class: "ico", "aria-hidden": "true" }, plain(info.icon)), el("span", { class: "lbl" }, TAB_LABEL[id]),
   el("span", { class: `fav${fav ? " on" : ""}`, role: "button", tabindex: "-1", title: fav ? "Remove from favourites" : "Add to favourites", "aria-label": fav ? `Remove ${TAB_LABEL[id]} from favourites` : `Add ${TAB_LABEL[id]} to favourites`,
     onclick: (ev) => { ev.stopPropagation(); toggleFavorite(id); } }, fav ? "★" : "☆"));
 }
@@ -796,7 +799,7 @@ function renderMap() {
       if (npcs) grp.append(el("svg:circle", { class: "badge-dot", cx: size - 3, cy: 3, r: 3, fill: "#ffd24a" }));
       if (objs) grp.append(el("svg:circle", { class: "badge-dot", cx: size - 3, cy: size - 3, r: 3, fill: "#9cc3ff" }));
     }
-    if (marks[r.id] && s >= 14) { const k = kindOf[marks[r.id][0].kind] || { icon: "•" }; grp.append(el("svg:text", { class: "mark-t", x: -3, y: 6, fill: COLORS[k.color] || "#ffe070" }, k.icon)); }
+    if (marks[r.id] && s >= 14) { const k = kindOf[marks[r.id][0].kind] || { icon: "•" }; grp.append(el("svg:text", { class: "mark-t", x: -3, y: 6, fill: COLORS[k.color] || "#ffe070" }, plain(k.icon))); }
     if (o.labels && s >= 44) {
       const max = Math.max(4, Math.floor(s * 0.95 / 6));
       grp.append(el("svg:text", { class: "label", x: size / 2, y: size + 12, "text-anchor": "middle" }, r.name.length > max ? `${r.name.slice(0, max - 1)}…` : r.name));

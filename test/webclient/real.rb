@@ -36,7 +36,15 @@ class Driver
     @port = port
     @pid = Process.spawn(*command, out: File.join(OUT, "driver.log"), err: %i[child out])
     100.times { break if ready?; sleep 0.2 }
-    answer = post("/session", { "capabilities" => { "alwaysMatch" => capabilities } }, 300)
+    begin
+      answer = post("/session", { "capabilities" => { "alwaysMatch" => capabilities } }, 300)
+    rescue Failed => e # (a telephone that has just been started takes its time)
+      tries = tries.to_i + 1
+      raise unless tries < 4 && e.message.match?(/timed out|not created/)
+
+      sleep 10
+      retry
+    end
     @session = answer["sessionId"]
     @about = answer["capabilities"]
   end
@@ -71,7 +79,7 @@ class Driver
 
     post(s("/element/#{find(css)}/click"))
   end
-  def click_on(found) = post(s("/element/#{found[ELEMENT]}/click"))
+  def click_on(found) = @by_script ? js("arguments[0].click();", found) : post(s("/element/#{found[ELEMENT]}/click"))
   # The driver of Apple's simulator loses letters and holds a tap for so long
   # that it is another gesture. There the page is told by a script what a
   # finger and a keyboard would tell it.
