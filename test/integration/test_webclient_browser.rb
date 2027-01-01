@@ -69,6 +69,8 @@ class TestWebclientBrowser < Minitest::Test
     assert_equal "", @r["pass_left"], "the password is gone from the page once sent"
     assert_equal "Invalid credentials", @r["signin_error"]
     assert_equal ["Orin"], @r["character_chosen"]
+    assert_equal ["Choose a password: ", true], @r["asked"], "a question is seen, where the prompt of the game is not"
+    assert_equal ["<HP 20/100> ", false], @r["prompted"]
     assert_equal ["password", ["topsecret1"]], @r.values_at("masked_field", "masked_sent")
     assert_equal({ "text" => false, "stored" => false }, @r["after_mask"], "never shown, never stored")
   end

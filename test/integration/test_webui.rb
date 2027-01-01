@@ -199,6 +199,28 @@ class TestWebUI < Minitest::Test
     refute(plain.gmcp.any? { |n, d| n == "Comm.Channel.Text" && d["channel"] == "emote" })
   end
 
+  # (1.1.7) The web client hides the prompt, for its panels show the same. With
+  # it went every question: of a new account, of a new password, of an editor.
+  def test_what_is_asked_is_not_announced_as_the_prompt
+    boot
+    me = web
+    asked = ->(from, text) { me.tagged(from).select { |_, t| t.include?(text) }.map { |tag, _| tag && tag["c"] }.uniq }
+    [["Anna", "(y/n)", "Create a new account"], ["y", "Choose a password", "Choose a password"], ["secret123", "Repeat", "Repeat"], ["secret123", "Choice", "Choice:"],
+     ["new", "Character name", "Character name"]].each do |line, expect, question|
+      from = me.mark
+      me.cmd(line, expect)
+      assert_equal ["ask"], asked.(from, question), question
+    end
+    from = me.mark
+    me.cmd("Anna", "Exits")
+    me.settle(0.5)
+    assert_equal ["prompt"], me.tagged(from).last(1).map { |tag, _| tag["c"] }, "the prompt of the game is one"
+    from = me.mark
+    me.cmd("password", /assword/)
+    me.settle(0.4)
+    assert_includes me.tagged(from).filter_map { |tag, _| tag && tag["c"] }, "ask", "changing a password asks too"
+  end
+
   def test_a_fight_in_rounds_is_told_line_by_line_and_shown_without_numbers_not_known
     boot({ "game" => { "content_packs" => PACKS } })
     me = web.create("Mira", "Mira")

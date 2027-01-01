@@ -26,7 +26,8 @@ const Terminal = {
 
   release(show) { const l = this.hold || []; this.hold = null; if (show) for (const m of l) this.take(m); },
 
-  // What the server sent, with what kind of line it said it was.
+  // What the server sent, with what kind of line it said it was. ("ask" is a
+  // question that waits for an answer: an ordinary line here, unlike the prompt.)
   take({ text, tag }) {
     const lines = this.ansi.lines(text);
     const kind = tag ? str(tag.c, 20) : "";
