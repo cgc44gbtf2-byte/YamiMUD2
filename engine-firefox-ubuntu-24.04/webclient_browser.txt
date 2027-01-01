@@ -1,9 +1,14 @@
-Run options: -v --seed 62218
+Run options: -v --seed 33861
 
 # Running:
 
-TestWebclientBrowser#test_the_client_in_a_browser = 45.80 s = .
+TestWebclientBrowser#test_the_client_in_a_browser = 44.67 s = F
 
-Finished in 45.798446s, 0.0218 runs/s, 5.8517 assertions/s.
+Finished in 44.672056s, 0.0224 runs/s, 0.8954 assertions/s.
 
-1 runs, 268 assertions, 0 failures, 0 errors, 0 skips
+  1) Failure:
+TestWebclientBrowser#test_the_client_in_a_browser [test/integration/test_webclient_browser.rb:73]:
+Expected: ["<HP 20/100> ", false]
+  Actual: ["<HP 20/100>", false]
+
+1 runs, 40 assertions, 1 failures, 0 errors, 0 skips
