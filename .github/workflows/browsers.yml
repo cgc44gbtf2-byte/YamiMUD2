@@ -1,0 +1,52 @@
+# The web client and the Studio in browsers that a developer's machine may not
+# have. Never needed: nothing in the engine, its tests, its releases or its
+# updates asks for this. It runs only when somebody starts it: "Run workflow"
+# on the repository's page under Actions, or a push to the branch browser-tests.
+# What came of it is on the run's own page, and on the branch browser-results.
+name: browsers
+on:
+  workflow_dispatch:
+  push:
+    branches: [browser-tests]
+permissions:
+  contents: write # (for the branch browser-results)
+concurrency:
+  group: browsers
+  cancel-in-progress: true
+
+jobs:
+  # The tests that need Playwright, in the engines it brings.
+  engines:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: ubuntu-24.04, browser: firefox }
+          - { on: ubuntu-24.04, browser: webkit }
+          - { on: macos-15, browser: webkit }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 40
+    env:
+      YAMIMUD_BROWSER: ${{ matrix.browser }}
+      NAME: engine-${{ matrix.browser }}-${{ matrix.on }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ruby and Playwright
+        run: |
+          ruby -v; node -v
+          gem install --user-install minitest rake > /dev/null || sudo gem install minitest rake
+          mkdir -p ~/pw && cd ~/pw && npm init -y > /dev/null && npm install playwright
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Tests
+        run: |
+          mkdir -p results; export NODE_PATH=~/pw/node_modules; fail=0
+          for t in webclient_browser mapping_studio_browser environs_studio browsers; do
+            ruby -Ilib -Itest test/integration/test_$t.rb -v > results/$t.txt 2>&1 || fail=1
+            tail -4 results/$t.txt
+          done
+          exit $fail
+      - name: Keep the results
+        if: always()
+        run: sh .github/keep-results.sh "$NAME"
+        env:
+          TOKEN: ${{ github.token }}
