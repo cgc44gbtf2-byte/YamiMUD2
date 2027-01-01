@@ -7,11 +7,11 @@ name: browsers
 on:
   workflow_dispatch:
   push:
-    branches: [browser-tests]
+    branches: [browser-tests, "browser-tests-*"]
 permissions:
   contents: write # (for the branch browser-results)
 concurrency:
-  group: browsers
+  group: browsers-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -104,4 +104,50 @@ jobs:
       - name: Keep the results
         if: always()
         run: sh .github/keep-results.sh real-iphone
+        env: { TOKEN: "${{ github.token }}" }
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env: { IMAGE: "system-images;android-35;google_apis;x86_64" }
+    steps:
+      - uses: actions/checkout@v5
+      - name: An Android telephone, in the emulator
+        run: |
+          mkdir -p results
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          T=$ANDROID_HOME/cmdline-tools/latest/bin; yes | $T/sdkmanager --licenses > /dev/null || true
+          $T/sdkmanager --install emulator platform-tools "$IMAGE" > /dev/null
+          echo no | $T/avdmanager create avd -n phone -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> $GITHUB_PATH; echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > results/emulator.log 2>&1 &
+          adb wait-for-device; for i in $(seq 120); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+          adb root; sleep 5; adb wait-for-device; sleep 15
+          adb shell settings put global window_animation_scale 0
+          adb shell dumpsys package com.android.chrome | grep -m1 versionName | tee results/versions.txt
+          adb shell dumpsys webviewupdate | grep -i current | tee -a results/versions.txt
+      - name: Drivers and apps
+        run: |
+          v=$(adb shell dumpsys package com.android.chrome | grep -m1 versionName | sed 's/.*=//;s/\..*//' | tr -d '\r')
+          mkdir -p ~/d && cd ~/d && npx --yes @puppeteer/browsers install chromedriver@$v || true
+          echo "$(dirname $(find ~/d -name chromedriver -type f | head -1))" >> $GITHUB_PATH; echo "$GECKOWEBDRIVER" >> $GITHUB_PATH
+          f=$(curl -s https://archive.mozilla.org/pub/fenix/releases/ | grep -oE 'releases/[0-9]+(\.[0-9]+)+/' | sort -t/ -k2 -V | tail -1 | cut -d/ -f2); echo "Firefox for Android $f"
+          curl -sfL -o firefox.apk "https://archive.mozilla.org/pub/fenix/releases/$f/android/fenix-$f-android-x86_64/fenix-$f.multi.android-x86_64.apk" && adb install -r firefox.apk || echo "no Firefox"
+          curl -s -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/duckduckgo/Android/releases/latest | grep -oE '"browser_download_url": *"[^"]*apk"' | head -3
+          u=$(curl -s -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/duckduckgo/Android/releases/latest | grep -oE 'https://[^"]*\.apk' | head -1)
+          curl -sfL -o ddg.apk "$u" && adb install -r ddg.apk || echo "no DuckDuckGo"
+        env: { TOKEN: "${{ github.token }}" }
+      - name: Chrome, Firefox and DuckDuckGo on it
+        run: |
+          fail=0; which chromedriver geckodriver
+          for kind in android-chrome android-firefox android-duckduckgo; do
+            RESULTS=results/$kind ruby test/webclient/real.rb $kind > results/$kind.txt 2>&1 || fail=1; cat results/$kind.txt
+            adb exec-out screencap -p > results/$kind-screen.png || true
+          done
+          exit $fail
+      - name: Keep the results
+        if: always()
+        run: sh .github/keep-results.sh real-android
         env: { TOKEN: "${{ github.token }}" }

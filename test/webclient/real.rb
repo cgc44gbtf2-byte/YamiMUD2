@@ -12,6 +12,7 @@
 #   ruby test/webclient/real.rb ipad             the same
 #   ruby test/webclient/real.rb android-chrome   a running emulator or a phone on adb
 #   ruby test/webclient/real.rb android-firefox  the same
+#   ruby test/webclient/real.rb android-duckduckgo  the same, on an emulator (an app's pages can be looked into only there)
 #
 # Prints a line for everything looked at and leaves pictures in results/.
 # Exit 0 when all of it is as it should be.
@@ -68,6 +69,7 @@ class Driver
   def click(css) = post(s("/element/#{find(css)}/click"))
   def click_on(found) = post(s("/element/#{found[ELEMENT]}/click"))
   def type(css, text) = post(s("/element/#{find(css)}/value"), { "text" => text })
+  def empty(css) = post(s("/element/#{find(css)}/clear"))
   def size(w, h) = post(s("/window/rect"), { "x" => 0, "y" => 0, "width" => w, "height" => h })
   def reload = post(s("/refresh"))
 
@@ -209,6 +211,18 @@ class Look
     until?(seconds) { text[before..].to_s.match?(wait_for) }
   end
 
+  # (Safari loses the first letter when the field gets the focus meanwhile)
+  def fill(css, word)
+    3.times do
+      @d.type(css, word)
+      return if js("return document.querySelector(arguments[0]).value;", css) == word
+
+      sleep 0.5
+      @d.empty(css)
+    end
+    see("#{css} can be filled in", false, js("return document.querySelector(arguments[0]).value.length;", css))
+  end
+
   def secret(word)
     until?(10) { shown?("#secret") } or raise Driver::Failed, "no field for a password"
     @d.type("#secret", word + ENTER)
@@ -226,11 +240,26 @@ class Look
     see("nothing went wrong in the server", @game.errors.empty?, @game.errors.join(" | "))
   end
 
+  # A canvas that has nothing to do with the client: some machines without a
+  # graphics card (the Macs that GitHub lends) give Safari none that works.
+  CANVAS = <<~JS
+    try {
+      const c = document.createElement('canvas'); c.width = 300; c.height = 200; c.style.cssText = 'position:fixed;left:0;top:0'; document.body.append(c);
+      const g = c.getContext('2d'); if (!g) return 'no context'; g.fillStyle = '#f00'; g.fillRect(10, 10, 100, 100);
+      const d = g.getImageData(20, 20, 1, 1).data; c.remove(); return d[0] > 200 ? 'works' : 'draws nothing: ' + [...d].join(' ');
+    } catch (e) { return e.name + ': ' + e.message; }
+  JS
+
   def open_page
     @d.size(1440, 900) unless @phone
+    @d.open("http://127.0.0.1:#{@game.web}/client/client.css")
+    plain = js(CANVAS)
+    @canvas = plain == "works"
+    puts "     a canvas on an empty page: #{plain}#{"; maps cannot be looked at here" unless @canvas}"
     @d.open("http://127.0.0.1:#{@game.web}/")
     listen
     see("the sign-in page", until? { shown?("#signin-form") })
+    sleep 1
     see("the game's name and logo", js("return document.title;") == "YamiMUD" && shown?("#signin .logo.word"), js("return document.title;"))
     faces = js("return [...document.fonts].map((f) => f.family.replace(/\"/g, '') + ':' + f.status);")
     see("the fonts are loaded", until?(8) { js("return [...document.fonts].some((f) => f.status === 'loaded');") }, faces.uniq.join(", "))
@@ -277,7 +306,7 @@ class Look
   def at_a_desk
     panels = js("return [...document.querySelectorAll('#left > .panel, #right > .panel')].filter((e) => e.offsetParent).map((e) => e.dataset.panel);")
     see("panels on both sides", panels.size >= 4, panels.join(", "))
-    see("the small map is drawn", until?(8) { drawn?("#map-canvas") })
+    see("the small map is drawn", until?(8) { drawn?("#map-canvas") }) if @canvas
     # by mouse: an item to the hotbar, a slot to another, a panel by its title
     item = "#body-inventory .item"
     until?(8) { shown?(item) } or raise Driver::Failed, "no item in the inventory: #{text('#body-inventory')}"
@@ -347,7 +376,7 @@ class Look
         see("view: #{v}", until?(4) { js("return document.getElementById('app').dataset.view;") == v })
         sleep 0.5
         fits("view #{v}")
-        see("the small map is drawn", until?(8) { drawn?("#map-canvas") }) if v == "map"
+        see("the small map is drawn", until?(8) { drawn?("#map-canvas") }) if v == "map" && @canvas
         @d.shot("3-view-#{v}")
       end
     end
@@ -386,13 +415,13 @@ class Look
     @d.click("#nav [data-view=map]") if @phone && shown?("#nav")
     js("[...document.querySelectorAll('#body-map button')].find((b) => b.textContent.trim() === 'Atlas').click();")
     see("the atlas opens", until?(5) { shown?(".atlas") })
-    see("and is drawn", until?(8) { drawn?("#atlas-canvas") })
+    see("and is drawn", until?(8) { drawn?("#atlas-canvas") }) if @canvas
     fits("the atlas")
     @d.shot("5-atlas")
     at = middle("#atlas-canvas")
     before = js("return document.getElementById('atlas-canvas').toDataURL().length + ':' + document.getElementById('atlas-canvas').toDataURL().slice(-400);")
     @d.drag([at, [at[0] + 30, at[1] + 20], [at[0] + 90, at[1] + 60]], touch: @phone)
-    see("it is moved by dragging", until?(3) { js("return document.getElementById('atlas-canvas').toDataURL().length + ':' + document.getElementById('atlas-canvas').toDataURL().slice(-400);") != before })
+    see("it is moved by dragging", !@canvas || until?(3) { js("return document.getElementById('atlas-canvas').toDataURL().length + ':' + document.getElementById('atlas-canvas').toDataURL().slice(-400);") != before })
     js("document.querySelector('.atlas').close ? document.querySelector('.atlas').close() : document.querySelector('.atlas').closest('dialog').close();")
     see("and closes", until?(3) { !shown?(".atlas") })
     @d.click("#nav [data-view=game]") if @phone && shown?("#nav")
@@ -418,8 +447,8 @@ class Look
     see("after a reload one is back in the game, or asked to sign in", until?(15) { shown?("#signin-form") || text.include?("Exits:") || text =~ /Welcome back|resumed/i })
     sleep 1
     if shown?("#signin-form")
-      @d.type("#si-name", "Realone")
-      @d.type("#si-pass", "secret12345")
+      fill("#si-name", "Realone")
+      fill("#si-pass", "secret12345")
       @d.click("#signin-form button[type=submit]")
       if until?(10) { shown?("#signin-names button") }
         @d.click("#signin-names button")
@@ -436,25 +465,55 @@ class Look
     @d.open("http://127.0.0.1:#{@game.studio}/")
     listen
     see("the Studio asks who it is", until?(10) { shown?("#login-form") })
-    @d.type("#login-account", "Realone")
-    @d.type("#login-password", "secret12345")
+    fill("#login-account", "Realone")
+    fill("#login-password", "secret12345")
     @d.click("#login-submit")
     see("and lets the owner in", until?(15) { js("return document.querySelectorAll('#tree .area, #tree li').length;").positive? })
     js("openArea('sanctum');")
     see("the map of an area", until?(15) { js("return document.querySelectorAll('g.room').length;") >= 3 }, js("return document.querySelectorAll('g.room').length;"))
     sleep 0.8
     unless @phone
-      place = "const r = S.mapData.rooms[0]; return [r.id, r.x, r.y];"
-      room = js(place)
-      a = js("const s = document.getElementById('mapsvg').getBoundingClientRect(), r = S.mapData.rooms[0], z = S.view.scale; return [s.left + s.width / 2 + (r.x - S.view.x) * z, s.top + s.height / 2 - (r.y - S.view.y) * z, z];")
-      # to a place where no room is
-      to = js("const t = new Set(S.mapData.rooms.map((r) => r.x + ',' + r.y)); const r = S.mapData.rooms[0]; for (const [x, y] of [[0, -1], [0, 1], [1, 0], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1], [0, -2], [0, 2], [2, 0], [-2, 0]]) if (!t.has((r.x + x) + ',' + (r.y + y))) return [x, y]; return null;")
-      @d.drag([a.first(2), [a[0] + 8, a[1] + 4], [a[0] + (to[0] * a[2] / 2), a[1] - (to[1] * a[2] / 2)], [a[0] + (to[0] * a[2]), a[1] - (to[1] * a[2])]])
-      see("a room is moved with the mouse", until?(6) { js("const r = S.mapData.rooms.find((x) => x.id === arguments[0]); return [r.id, r.x, r.y];", room[0]) == [room[0], room[1] + to[0], room[2] + to[1]] }, "#{room.inspect} by #{to.inspect}")
+      # one of its rooms, by the mouse, to beside where it was (by what is on the screen: Firefox shows a driver nothing else)
+      where = "return [...document.querySelectorAll('g.room')].map((g) => { const r = (g.querySelector('rect') || g).getBoundingClientRect(); return [g.getAttribute('data-id'), r.left + r.width / 2, r.top + r.height / 2, r.width]; });"
+      rooms = js(where)
+      apart = ->(list) { list.sort_by(&:first).then { |l| l.map { |_, x, y, w| [((x - l[0][1]) / w).round(1), ((y - l[0][2]) / w).round(1)] } } }
+      box = js("const r = document.getElementById('mapsvg').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom];")
+      step = rooms.combination(2).map { |m, n| Math.hypot(m[1] - n[1], m[2] - n[2]) }.min
+      one, to = rooms.product([[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [0, 1], [-1, 0], [0, -1]]).map { |r, (x, y)| [r, [r[1] + (x * step), r[2] + (y * step)]] }.find do |_, (x, y)|
+        x.between?(box[0] + 30, box[2] - 30) && y.between?(box[1] + 30, box[3] - 30) && rooms.none? { |_, u, v, _| Math.hypot(u - x, v - y) < step / 2 }
+      end
+      @d.drag([one[1, 2], [one[1] + 8, one[2] + 5], [(one[1] + to[0]) / 2, (one[2] + to[1]) / 2], to])
+      see("a room is moved with the mouse", until?(6) { apart.(js(where)) != apart.(rooms) }, "#{apart.(rooms).inspect} -> #{apart.(js(where)).inspect}")
     end
     @d.shot("9-studio")
     errors("in the Studio")
   end
+end
+
+# An app on adb that is no browser for a driver to start: started by hand, and
+# led through what it asks when it is new.
+def start_duckduckgo(url)
+  app = "com.duckduckgo.mobile.android"
+  system("adb", "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", url, "-p", app, out: File::NULL)
+  14.times do |i|
+    sleep 4
+    File.binwrite(File.join(OUT, "app-#{i}.png"), `adb exec-out screencap -p`)
+    page = `adb exec-out uiautomator dump /dev/tty 2>/dev/null`
+    buttons = page.scan(/text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)
+    next_ = buttons.find { |t, *| t =~ /\A(Let.s Do It!?|Skip|Skip Onboarding|Start Browsing|Not Now|Maybe Later|Cancel|No Thanks|Got It!?|Next|Dismiss|I.ve been here before|Phew!?|High Five!?|Don.t allow)\z/i }
+    break if next_.nil? && page.include?("127.0.0.1") && i > 3
+    next unless next_
+
+    puts "     DuckDuckGo: #{next_[0]}"
+    system("adb", "shell", "input", "tap", ((next_[1].to_i + next_[3].to_i) / 2).to_s, ((next_[2].to_i + next_[4].to_i) / 2).to_s)
+  end
+  system("adb", "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", url, "-p", app, out: File::NULL)
+  sleep 5
+  File.binwrite(File.join(OUT, "app-last.png"), `adb exec-out screencap -p`)
+  pid = `adb shell pidof #{app}`.split.first
+  sockets = `adb shell cat /proc/net/unix`.scan(/webview_devtools_remote_\d+/).uniq
+  puts "     DuckDuckGo #{`adb shell dumpsys package #{app}`[/versionName=(\S+)/, 1]}, process #{pid}, pages #{sockets.join(', ')}"
+  { "androidPackage" => app, "androidUseRunningApp" => true, "androidDeviceSocket" => sockets.find { |s| s.end_with?("_#{pid}") } || sockets.first }.compact
 end
 
 kind = ARGV[0] or abort File.readlines(__FILE__).drop(2).take_while { |l| l.start_with?("#") }.map { |l| l.sub(/\A# ?/, "") }.join
@@ -477,6 +536,7 @@ command, caps =
     o["binary"] = ENV["CHROME"] if ENV["CHROME"]
     o["mobileEmulation"] = { "deviceMetrics" => { "width" => 390, "height" => 844, "pixelRatio" => 3, "touch" => true }, "userAgent" => "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36" } if phone
     [chrome, { "browserName" => "chrome", "goog:chromeOptions" => o }]
+  when "android-duckduckgo" then [chrome, nil] # (started below)
   when "android-chrome" then [chrome, { "browserName" => "chrome", "goog:chromeOptions" => { "androidPackage" => "com.android.chrome" } }]
   when "android-firefox" then [gecko, { "browserName" => "firefox", "moz:firefoxOptions" => { "androidPackage" => ENV["FIREFOX_PACKAGE"] || "org.mozilla.firefox" } }]
   else abort "unknown: #{kind}"
@@ -487,6 +547,7 @@ game = Game.new
 driver = nil
 code = 1
 begin
+  caps ||= { "goog:chromeOptions" => start_duckduckgo("http://127.0.0.1:#{game.web}/") }
   driver = Driver.new(command, port, caps)
   about = driver.about
   puts "     #{about['browserName']} #{about['browserVersion']} on #{about['platformName']} #{about['safari:platformVersion'] || about['moz:platformVersion']} #{about['safari:deviceName']}"
