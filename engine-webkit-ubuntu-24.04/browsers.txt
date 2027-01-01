@@ -1,11 +1,11 @@
-Run options: -v --seed 42682
+Run options: -v -n "/browser|script|sheet/" --seed 54041
 
 # Running:
 
+TestBrowsers#test_the_scripts_use_what_all_of_them_have = 0.18 s = .
 TestBrowsers#test_the_style_sheets_do_too = 0.00 s = .
-TestBrowsers#test_the_scripts_use_what_all_of_them_have = 0.15 s = .
-TestBrowsers#test_every_browser_gets_the_page_and_its_connection = 0.15 s = .
+TestBrowsers#test_every_browser_gets_the_page_and_its_connection = 0.17 s = .
 
-Finished in 0.302671s, 9.9117 runs/s, 275390.9803 assertions/s.
+Finished in 0.347846s, 8.6245 runs/s, 239629.3268 assertions/s.
 
-3 runs, 83353 assertions, 0 failures, 0 errors, 0 skips
+3 runs, 83354 assertions, 0 failures, 0 errors, 0 skips
