@@ -1,0 +1,15 @@
+/data/
+/backups/
+/log/
+# (1.0.23) a running server's deployment state, per universe
+/releases*/
+/shared*/
+/deployment*/
+/current*
+# (1.0.30) development tools' output
+/.bundle/
+/vendor/bundle/
+/coverage/
+/dist/
+/docs/generated/
+/tmp/

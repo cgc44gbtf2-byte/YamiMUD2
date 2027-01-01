@@ -1,0 +1,451 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# YamiMUD launcher.
+#
+#   bin/yamimud [--config FILE] [--root DIR] [--port N]
+#   bin/yamimud --list-backups
+#   bin/yamimud --check-backup BACKUP_NAME (consistency check on a copy)
+#   bin/yamimud --restore BACKUP_NAME      (server must be stopped)
+#   bin/yamimud --create-owner NAME        (create an owner account offline)
+#   bin/yamimud --set-role ACCOUNT ROLE    (offline role recovery)
+#   bin/yamimud --pin-content [PACKS]      (approve the current content code)
+#   bin/yamimud --check-content [PACKS] [--strict]   (check packs offline)
+#   bin/yamimud --check-config             (load and validate the configuration)
+#   bin/yamimud --boot-check               (boot fully, report health, stop; for
+#                                           deployment validation on isolated data)
+#   bin/yamimud --migrate                  (offline: migrate the data, fsck it)
+#   bin/yamimud --expand-seeds [PACKS] [--apply [--skip-conflicts] | --verify] [--json]
+#                                          (preview (read-only), or validate, back up, verify and
+#                                           apply, a pack's world expansions to an existing world;
+#                                           server stopped for --apply)
+#   bin/yamimud --fallback-status          (this universe's fallback journals and their owners)
+#   bin/yamimud --adopt-fallback FILE [--confirm DIGEST] [--partial]
+#                                          (administrator: FILE's pending transactions belong to
+#                                           this universe; replayed at its next boot)
+#   bin/yamimud --set-aside-fallback FILE  (administrator: keep FILE out of every recovery)
+#   bin/yamimud --confirm-relocation       (administrator: this data directory was moved here)
+#
+# The in-game `copyover` command re-executes this script with the same
+# arguments plus --copyover STATE_FILE, keeping player sockets open.
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+require "optparse"
+require "rbconfig"
+require "yamimud"
+
+original_argv = ARGV.dup
+options = { config: nil, root: nil, overrides: {}, copyover: nil }
+action = :run
+restore_name = nil
+
+OptionParser.new do |o|
+  o.banner = "Usage: yamimud [options]"
+  o.on("-c", "--config FILE", "YAML configuration file (default: config/yamimud.yml)") { |v| options[:config] = v }
+  o.on("-r", "--root DIR", "Root for relative paths (default: directory above the config file's folder)") { |v| options[:root] = v }
+  o.on("-p", "--port N", Integer, "Override network.port") { |v| options[:overrides] = { "network" => { "port" => v } } }
+  o.on("--list-backups", "List data backups (schema, players, size) and exit") { action = :list_backups }
+  o.on("--check-backup NAME", "Check a backup's consistency (on a temporary copy) and exit") do |v|
+    action = :check_backup
+    restore_name = v
+  end
+  o.on("--restore NAME", "Restore a backup into the data directory and exit") do |v|
+    action = :restore
+    restore_name = v
+  end
+  o.on("--check-content [PACKS]", Array, "Load the content packs (default: configured) into a throwaway engine " \
+                                         "and report every problem; no server needed") do |v|
+    action = :check_content
+    options[:packs] = v
+  end
+  o.on("--strict", "With --check-content: warnings fail too") { options[:strict] = true }
+  o.on("--check-config", "Load and validate the configuration, then exit") { action = :check_config }
+  o.on("--boot-check", "Boot the server fully, report its health as JSON and stop (deployment validation)") { action = :boot_check }
+  o.on("--migrate", "Offline maintenance: migrate the data directory and check it (server must be stopped)") { action = :migrate }
+  o.on("--expand-seeds [PACKS]", Array, "Preview a content pack's world expansion for this existing world " \
+                                        "(default: every configured pack that has one); add --apply to apply it") do |v|
+    action = :expand_seeds
+    options[:packs] = v
+  end
+  o.on("--apply", "With --expand-seeds: back up the data, verify the backup, then apply") { options[:apply] = true }
+  o.on("--skip-conflicts", "With --expand-seeds --apply: leave out the conflicting additions (and what depends on them) instead of refusing") do
+    options[:skip_conflicts] = true
+  end
+  o.on("--verify", "With --expand-seeds: check that nothing is pending and that the world is valid and boots (after maintenance)") do
+    options[:verify] = true
+  end
+  o.on("--json", "With --expand-seeds: print a JSON summary instead of the report") { options[:json] = true }
+  o.on("--fallback-status", "Show the fallback journals this universe would read, their owners and pending transactions") do
+    action = :fallback_status
+  end
+  o.on("--adopt-fallback FILE", "Declare FILE's pending fallback transactions this universe's (server must be stopped)") do |v|
+    action = :adopt_fallback
+    restore_name = v
+  end
+  o.on("--confirm DIGEST", "With --adopt-fallback: the digest --fallback-status showed for the file") { |v| options[:confirm] = v }
+  o.on("--partial", "With --adopt-fallback: adopt the intact transactions of a damaged journal") { options[:partial] = true }
+  o.on("--set-aside-fallback FILE", "Keep FILE's pending fallback transactions out of every recovery (renamed, never deleted)") do |v|
+    action = :set_aside_fallback
+    restore_name = v
+  end
+  o.on("--confirm-relocation", "This data directory was moved here: its universe record and journals follow it") do
+    action = :confirm_relocation
+  end
+  o.on("--copyover FILE", "(internal) resume after a hot reboot") { |v| options[:copyover] = v }
+  o.on("--fsck", "Check the data directory for inconsistencies (server must be stopped)") { action = :fsck }
+  o.on("--repair", "With --fsck: repair what can be repaired") { options[:repair] = true }
+  o.on("--create-owner NAME", "Create an owner account (prompts for a password; server must be stopped)") do |v|
+    action = :create_owner
+    restore_name = v
+  end
+  o.on("--set-role ACCOUNT=ROLE", "Change an account's role offline, e.g. --set-role Alice=owner") do |v|
+    action = :set_role
+    restore_name = v
+  end
+  o.on("--pin-content [PACKS]", Array, "Record SHA-256 hashes of the content packs (default: configured packs) " \
+                                       "in data/content.lock; changed packs are then refused") do |v|
+    action = :pin_content
+    options[:packs] = v
+  end
+  o.on("-v", "--version", "Print version") do
+    puts "YamiMUD #{YamiMUD::VERSION}"
+    exit
+  end
+end.parse!
+
+default_config = File.expand_path("../config/yamimud.yml", __dir__)
+config_path = options[:config] || (File.file?(default_config) ? default_config : nil)
+root = options[:root] || (config_path ? File.expand_path("..", File.dirname(File.expand_path(config_path))) : Dir.pwd)
+
+begin
+  config = YamiMUD::Config.load(config_path, root: root, overrides: options[:overrides])
+rescue YamiMUD::ConfigError => e
+  warn "Configuration error: #{e.message}"
+  exit 2
+end
+
+backups = lambda do
+  YamiMUD::BackupManager.new(data_dir: config.path_for("storage.data_dir"),
+                             backup_dir: config.path_for("storage.backup_dir"),
+                             retention: config["storage.backup_retention"])
+end
+
+# Offline tools (--fsck, --create-owner, --set-role) refuse to run while a
+# server holds the data lock. Since 1.0.0 they also hold the maintenance
+# lock until they exit, as a server's start and a restore do: no restore
+# can swap the data directory under them, and none runs while a restore
+# does. An interrupted restore is finished or undone first.
+offline_store = lambda do |what|
+  data_dir = config.path_for("storage.data_dir")
+  begin
+    YamiMUD::MaintenanceLock.acquire!(data_dir, what: what)
+    YamiMUD::BackupManager.recover_interrupted!(data_dir)
+  rescue YamiMUD::StorageError => e
+    warn e.message
+    exit 1
+  end
+  if config["deployment.enabled"]
+    begin
+      layout = YamiMUD::Deployment::Layout.new(config)
+      YamiMUD::Deployment::Migration.gate!(layout, running_release: layout.running_release_id,
+                                                   role: ENV["YAMIMUD_MIGRATION_ID"] ? :migrate : :server)
+    rescue YamiMUD::Deployment::Migration::Blocked => e
+      warn "Refusing: #{e.message}"
+      exit YamiMUD::Deployment::Recovery::EXIT_BLOCKED
+    end
+  end
+  FileUtils.mkdir_p(data_dir, mode: 0o700)
+  lock = File.open(File.join(data_dir, YamiMUD::Engine::LOCK), File::RDWR | File::CREAT, 0o600)
+  unless lock.flock(File::LOCK_EX | File::LOCK_NB)
+    warn "The server is running; stop it first (or use the in-game bootstrap token)."
+    exit 1
+  end
+  store = YamiMUD::Store.new(data_dir, fsync: config["storage.fsync"], fallback_dir: config.path_for("storage.fallback_dir"),
+                                       legacy_fallback_dirs: config.paths_for("storage.legacy_fallback_dirs"))
+  begin
+    store.recover!
+  rescue YamiMUD::StorageError => e
+    warn "Refusing: #{e.message}"
+    exit 1
+  end
+  migrator = YamiMUD::Migrator.new(store)
+  # under deployment management only the supervisor's migration
+  # step migrates (with its verified backup); no offline tool does it by
+  # the way
+  if config["deployment.enabled"] && !ENV["YAMIMUD_MIGRATION_ID"] && !config["deployment.allow_startup_migration"] &&
+     migrator.schema < YamiMUD::Migrator::CURRENT
+    warn "Refusing: the data is schema #{migrator.schema} and this release needs #{YamiMUD::Migrator::CURRENT}; under deployment " \
+         "management data is migrated only through maintenance (update apply --approve-migration)."
+    exit YamiMUD::Deployment::Recovery::EXIT_BLOCKED
+  end
+  migrator.migrate!
+  store
+end
+
+case action
+when :expand_seeds
+  runner = YamiMUD::World::ExpansionRunner.new(config, packs: options[:packs])
+  begin
+    runner.packs
+  rescue YamiMUD::ValidationError => e
+    abort e.message
+  end
+  if options[:verify]
+    store = offline_store.call("expand-seeds --verify")
+    r = runner.verify(store)
+  elsif options[:apply]
+    if runner.packs.empty?
+      puts "No content pack named here has a world expansion."
+      exit 0
+    end
+    store = offline_store.call("expand-seeds --apply")
+    r = runner.apply(store, backups.call, skip_conflicts: options[:skip_conflicts])
+  else
+    # read-only: no lock taken, nothing recovered, migrated, created or written
+    r = runner.preview
+  end
+  if options[:json]
+    puts JSON.generate(r.summary.merge("code" => r.code))
+  else
+    puts r.text
+  end
+  exit r.code
+when :fallback_status, :adopt_fallback, :set_aside_fallback, :confirm_relocation
+  data_dir = config.path_for("storage.data_dir")
+  fb = config.path_for("storage.fallback_dir")
+  legacy = config.paths_for("storage.legacy_fallback_dirs")
+  fj = YamiMUD::Store::FallbackJournal
+  unless fb
+    warn "storage.fallback_dir is not set: this universe has no fallback journal."
+    exit 1
+  end
+  begin
+    if action == :fallback_status
+      # read-only: nothing is created (a universe never started has no id yet)
+      universe = File.directory?(data_dir) ? fj.read_universe(File.expand_path(data_dir)) : nil
+      puts universe ? "Universe #{universe['id']} (data: #{data_dir}; epoch #{universe['epoch']}#{universe['generation'] ? ", generation #{universe['generation']}" : ''})" :
+                      "This universe (data: #{data_dir}) has not been started with 1.0.9 or later: it has no universe id yet."
+      puts "Its journal: #{fj.universe_dir(fb, universe)}" if universe
+      if universe && (kind = fj.relocation(File.expand_path(data_dir), universe))
+        puts kind == :cloned ? "This data directory is a copy of #{universe['data_dir']} (same id): started, it becomes a universe of its own." :
+                               "This data directory was opened at #{universe['data_dir']} before: moved (see --confirm-relocation)."
+      end
+      found = fj.survey(File.expand_path(data_dir), universe, fb, legacy)
+      puts "No fallback journals found." if found.empty?
+      blocking = fj.blocking(found)
+      found.each do |e|
+        owner = e[:owner] ? "#{e[:owner]['universe']} at #{e[:owner]['data_dir']}" : "none recorded"
+        flag = blocking.include?(e) ? "BLOCKS START" : (e[:status] == :foreign ? "another universe's; ignored" : "ok")
+        puts "#{e[:path]}: #{e[:status]} (#{fj.words(e)}), #{e[:pending]} pending transaction(s), owner #{owner}, digest #{fj.short(e[:digest])} [#{flag}]"
+        e[:ops].each_with_index do |ops, i|
+          puts "  #{i + 1}. #{ops.map { |o| "#{o['op']} #{o['path']}" }.first(8).join(', ')}#{ops.size > 8 ? ", ... (#{ops.size} ops)" : ''}"
+        end
+        e[:problems].each { |p| puts "  problem: #{p}" }
+      end
+      if universe
+        fj.ledger_entries(fj.universe_dir(fb, universe)).each do |l|
+          puts "ledger: #{l['at']} #{l['id']} #{l['state']}#{l['source'] ? " #{l['source']}" : ''}#{l['by'] ? " by #{l['by']}" : ''}"
+        end
+      end
+      exit 0
+    end
+    YamiMUD::MaintenanceLock.hold(data_dir, what: "fallback #{action.to_s.tr('_', ' ')}") do
+      if YamiMUD::MaintenanceLock.server_running?(data_dir)
+        warn "The server is running; stop it first."
+        exit 1
+      end
+      root_dir = File.expand_path(data_dir)
+      if action == :confirm_relocation
+        r = fj.confirm_relocation!(root_dir, fb, legacy)
+        puts "This universe was moved from #{r[:from]} to #{root_dir}; #{r[:journals].size} journal director#{r[:journals].size == 1 ? 'y' : 'ies'} follow it."
+        exit 0
+      end
+      universe = fj.read_universe(root_dir) or (warn "#{data_dir} has no universe record yet: start it once first."; exit 1)
+      if action == :set_aside_fallback
+        r = fj.set_aside!(root_dir, universe, fb, restore_name)
+        puts "Set aside as #{r[:kept]} (digest #{fj.short(r[:digest])}); recorded in this universe's ledger."
+        exit 0
+      end
+      r = fj.adopt!(root_dir, universe, fb, restore_name, confirm: options[:confirm], partial: options[:partial])
+      puts "Adopted #{r[:adopted]} transaction(s) into #{r[:journal]}; they are replayed at the next start."
+      puts "#{r[:duplicates]} transaction(s) had been adopted before and were left out." if r[:duplicates].positive?
+      puts "The source was kept as #{r[:kept]}."
+      r[:problems].each { |p| puts "  problem (kept in the source): #{p}" }
+    end
+  rescue YamiMUD::StorageError => e
+    warn e.message
+    exit(e.message.start_with?("confirmation needed") ? 2 : 1)
+  end
+  exit 0
+when :check_config
+  puts "configuration OK (YamiMUD #{YamiMUD::VERSION}, schema #{YamiMUD::Migrator::CURRENT})"
+  exit 0
+when :migrate
+  store = offline_store.call("migrate")
+  fsck = YamiMUD::Fsck.new(store).run(repair: false)
+  meta = store.read_json(YamiMUD::Migrator::META) || {}
+  puts fsck.report
+  puts "data schema #{meta['schema'].inspect} (engine #{YamiMUD::Migrator::CURRENT})"
+  exit(fsck.ok? && meta["schema"] == YamiMUD::Migrator::CURRENT ? 0 : 1)
+when :boot_check
+  engine = YamiMUD::Engine.new(config)
+  report = { "ok" => false }
+  begin
+    engine.boot!
+    want = Array(config["game.content_packs"]).map(&:to_s)
+    missing = want - engine.loader.loaded.keys
+    report = { "ok" => missing.empty? && engine.world.areas.size.positive? && YamiMUD::Log.error_count.zero?,
+               "version" => YamiMUD::VERSION, "areas" => engine.world.areas.size, "packs" => engine.loader.loaded.size,
+               "missing_packs" => missing, "errors_logged" => YamiMUD::Log.error_count, "port" => engine.server.port }
+  rescue Exception => e # rubocop:disable Lint/RescueException
+    report = { "ok" => false, "error" => "#{e.class}: #{e.message}" }
+  ensure
+    begin
+      engine.shutdown! if engine.state == :running
+    rescue StandardError => e
+      report["ok"] = false
+      report["shutdown_error"] = e.message
+    end
+  end
+  puts JSON.generate(report)
+  exit(report["ok"] ? 0 : 1)
+when :pin_content
+  names = options[:packs] || Array(config["game.content_packs"])
+  base = File.realpath(config.path_for("game.content_dir"))
+  dirs = names.to_h do |n|
+    abort "invalid pack name #{n}" unless YamiMUD::Content::Loader::NAME_PATTERN.match?(n)
+    dir = File.realpath(File.join(base, n))
+    abort "pack #{n} resolves outside #{base}" unless dir.start_with?("#{base}/")
+    [n, dir]
+  end
+  # Keep entries for packs not named this time.
+  previous = YamiMUD::Content::Pinning.read_lock(config)&.dig("packs") || {}
+  lock = YamiMUD::Content::Pinning.pin!(config, names, dirs)
+  merged = previous.merge(lock["packs"])
+  if merged.size > lock["packs"].size
+    lock["packs"] = merged
+    YamiMUD::AtomicFile.write(YamiMUD::Content::Pinning.lock_path(config), JSON.pretty_generate(lock), fsync: true)
+  end
+  lock["packs"].each { |n, e| puts "pinned #{n}: #{e['sha256']} (#{e['files']} files)" }
+  exit 0
+when :fsck
+  fsck = YamiMUD::Fsck.new(offline_store.call(options[:repair] ? "fsck --repair" : "fsck")).run(repair: options[:repair])
+  puts fsck.report
+  exit(fsck.ok? || options[:repair] ? 0 : 1)
+when :create_owner
+  require "io/console"
+  store = offline_store.call("create-owner")
+  accounts = YamiMUD::AccountManager.new(store: store, config: config)
+  ask = lambda do |prompt|
+    print prompt
+    $stdin.tty? ? $stdin.noecho(&:gets).tap { puts } : $stdin.gets
+  end
+  password = ask.call("Password for #{restore_name}: ").to_s.chomp
+  abort "Passwords did not match." unless ask.call("Repeat password: ").to_s.chomp == password
+  begin
+    accounts.create(restore_name, password, role: "owner")
+  rescue YamiMUD::ValidationError => e
+    abort e.message
+  end
+  YamiMUD::Security::Bootstrap.new(store: store, data_dir: config.path_for("storage.data_dir")).consume!
+  puts "Owner account #{restore_name} created."
+  exit
+when :set_role
+  name, role = restore_name.split("=", 2)
+  abort "Unknown role #{role}; valid: #{YamiMUD::Permissions::ROLES.join(', ')}" unless YamiMUD::Permissions.valid_role?(role)
+  store = offline_store.call("set-role")
+  accounts = YamiMUD::AccountManager.new(store: store, config: config)
+  account = accounts.find(name.to_s) or abort "No such account: #{name}"
+  account.role = role
+  accounts.save(account)
+  YamiMUD::Log.audit("ROLE (offline tool) #{account.name} -> #{role}")
+  puts "#{account.name} is now #{role}."
+  exit
+when :check_content
+  checker = YamiMUD::Content::Checker.new(config, packs: options[:packs]).run
+  puts checker.report
+  exit(checker.ok?(strict: options[:strict]) ? 0 : 1)
+when :list_backups
+  b = backups.call
+  names = b.list
+  puts "No backups in #{b.backup_dir}." if names.empty?
+  unless names.empty?
+    puts format("%-36s %-7s %8s %8s %9s %10s", "backup", "schema", "players", "accounts", "snapshot", "size")
+    names.each do |n|
+      i = b.info(n)
+      newer = i["schema"].to_i > YamiMUD::Migrator::CURRENT ? " (newer than this engine)" : ""
+      puts format("%-36s %-7s %8d %8d %9s %8.1fMB%s", n, i["schema"].inspect, i["players"], i["accounts"], i["snapshot"].inspect,
+                  i["bytes"] / 1_048_576.0, newer)
+    end
+  end
+  exit
+when :check_backup
+  begin
+    fsck = backups.call.check(restore_name)
+  rescue YamiMUD::StorageError => e
+    warn e.message
+    exit 1
+  end
+  puts fsck.report
+  exit(fsck.ok? ? 0 : 1)
+when :restore
+  lock_path = File.join(config.path_for("storage.data_dir"), YamiMUD::Engine::LOCK)
+  if File.exist?(lock_path)
+    File.open(lock_path) do |f|
+      unless f.flock(File::LOCK_EX | File::LOCK_NB)
+        warn "The server is running; stop it before restoring."
+        exit 1
+      end
+    end
+  end
+  begin
+    b = backups.call
+    schema = b.info(restore_name)["schema"].to_i
+    aside = b.restore!(restore_name)
+  rescue YamiMUD::StorageError => e
+    warn e.message
+    exit 1
+  end
+  puts "Restored #{restore_name}.#{aside ? " Previous data moved to #{aside}." : ''}"
+  if schema.positive? && schema < YamiMUD::Migrator::CURRENT
+    puts(config["deployment.enabled"] && !config["deployment.allow_startup_migration"] ?
+           "It is schema #{schema}: run it with a release of that schema (this one needs #{YamiMUD::Migrator::CURRENT}; migrations go through maintenance)." :
+           "It is schema #{schema}: the next start migrates it to #{YamiMUD::Migrator::CURRENT}, after a backup.")
+  end
+  exit
+end
+
+restart_argv = []
+skip = false
+original_argv.each do |arg|
+  if skip
+    skip = false
+  elsif arg == "--copyover"
+    skip = true
+  elsif !arg.start_with?("--copyover=")
+    restart_argv << arg
+  end
+end
+restart_command = [RbConfig.ruby, File.expand_path(__FILE__), *restart_argv]
+
+if options[:copyover].nil? && (why = YamiMUD::Deployment::LaunchGuard.refusal(config, explicit: !(options[:config] || options[:root]).nil?))
+  warn "Refusing to start: #{why}"
+  exit 2
+end
+
+engine = YamiMUD::Engine.new(config, install_signals: true, restart_command: restart_command,
+                                     copyover_state: options[:copyover])
+begin
+  engine.run
+rescue YamiMUD::Deployment::Migration::Blocked => e
+  warn "Refusing to start: #{e.message}"
+  exit YamiMUD::Deployment::Recovery::EXIT_BLOCKED
+rescue YamiMUD::Error => e
+  warn "Fatal: #{e.message}"
+  exit 1
+rescue Exception => e # rubocop:disable Lint/RescueException
+  YamiMUD::Log.exception(e, "fatal error escaped the main loop")
+  engine.emergency_save!
+  raise
+end
+exit(engine.exit_status || 0)

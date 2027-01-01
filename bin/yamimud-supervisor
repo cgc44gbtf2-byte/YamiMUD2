@@ -1,0 +1,83 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Deployment supervisor for YamiMUD (docs/DEPLOYMENT.md).
+#
+# Starts `current/bin/yamimud` (registering the running tree as the baseline
+# release first, when nothing is managed yet), carries out the server's
+# activation requests (the server may run in the Landlock sandbox, which
+# keeps it from touching releases/ and `current`), verifies each deployment
+# for its own health window, and rolls back or stops for an administrator
+# when one fails, runs data migrations offline (backup, migrate, validate,
+# start), and watches every launch (startup and heartbeat deadlines, hangs,
+# unresponsive loops, repeated failures). Run it as the same non-root user
+# as the server.
+#
+# Usage:
+#   bin/yamimud-supervisor [--config FILE] [--root DIR] [--once] [server options]
+#   bin/yamimud-supervisor --status [--config FILE] [--root DIR]
+#   bin/yamimud-supervisor --clear-intervention [--config FILE] [--root DIR]
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+require "rbconfig"
+require "yamimud"
+
+once = false
+action = :run
+forward_argv = []
+config_path = nil
+root = nil
+
+i = 0
+while i < ARGV.size
+  arg = ARGV[i]
+  case arg
+  when "--once" then once = true
+  when "--status" then action = :status
+  when "--clear-intervention" then action = :clear
+  when "--config", "-c"
+    config_path = ARGV[i + 1]
+    i += 1
+  when "--root", "-r"
+    root = ARGV[i + 1]
+    i += 1
+  when /\A--config=(.+)/ then config_path = Regexp.last_match(1)
+  when /\A--root=(.+)/ then root = Regexp.last_match(1)
+  else forward_argv << arg
+  end
+  i += 1
+end
+
+default_config = File.expand_path("../config/yamimud.yml", __dir__)
+config_path ||= File.file?(default_config) ? default_config : nil
+root ||= config_path ? File.expand_path("..", File.dirname(File.expand_path(config_path))) : Dir.pwd
+# The server is always told which configuration and root these are.
+# It runs from releases/<id>/ and would otherwise take that directory's own:
+# a supervisor started without options opened a new, empty world there.
+root = File.expand_path(root)
+config_path &&= File.expand_path(config_path)
+forward_argv.unshift("--config", config_path) if config_path
+forward_argv.unshift("--root", root)
+begin
+  config = YamiMUD::Config.load(config_path, root: root)
+rescue YamiMUD::ConfigError => e
+  warn "Configuration error: #{e.message}"
+  exit 2
+end
+
+sup = YamiMUD::Deployment::Supervisor.new(config, argv: forward_argv)
+case action
+when :status
+  puts JSON.pretty_generate({ "state" => sup.state, "pointer" => sup.activator.pointer,
+                              "last_known_good" => sup.activator.last_known_good,
+                              "current" => sup.layout.current_release_id,
+                              "migration" => YamiMUD::Deployment::Migration.current(sup.layout),
+                              "content_transaction" => YamiMUD::Deployment::ContentState.read(sup.layout)&.except("pins") })
+  exit 0
+when :clear
+  sup.clear_intervention!
+  puts "Intervention cleared; the supervisor will start the server again."
+  exit 0
+end
+
+exit(sup.run(once: once))

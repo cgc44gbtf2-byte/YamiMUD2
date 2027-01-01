@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+# For working on the engine only: a server needs Ruby and nothing else, and
+# a release archive leaves this file out (docs/DEVELOPMENT.md).
+source "https://rubygems.org"
+
+group(:presentation, optional: true) { gem "kramdown"; gem "rouge" }
+group(:localization, optional: true) { gem "i18n" }
+group(:development) { gem "rake"; gem "rdoc", "~> 6"; gem "benchmark-ips"; gem "memory_profiler"; gem "bundler-audit" }
+group(:test) { gem "minitest"; gem "rake"; gem "simplecov", "~> 0.22"; gem "webmock" }
