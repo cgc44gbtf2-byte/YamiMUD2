@@ -1,4 +1,5 @@
      Safari 27.2 on macOS 15.8.3 
+     a canvas on an empty page: InvalidStateError: The object is in an invalid state.; maps cannot be looked at here
 ok   the sign-in page
 ok   the game's name and logo (YamiMUD)
 ok   the fonts are loaded (JetBrains Mono:loaded, JetBrains Mono:unloaded, Tektur:unloaded, Tektur:loaded, Instrument Sans:loaded)
@@ -13,18 +14,32 @@ ok   the health bar (HP100 / 100STA100 / 100ENG100 / 100BRT100 / 100)
 ok   colored text (7)
 ok   the text is scrolled to its end
 ok   panels on both sides (resources, stats, equipment, inventory, map, occupants, journal)
-FAIL the desktop (Driver::Failed: javascript error: A JavaScript exception occured: The object is in an invalid state.)
+ok   an item is dragged to the hotbar (8Aim -> 8gold crown)
+ok   a click on it does what it says (> wear crownYou can't wear or wield a gold crown.)
+ok   a panel is dragged to the other side
+ok   nothing is left of the dragging
+ok   the arrow brings an earlier command back (get steel sword)
+ok   suggestions while typing (inventoryinventorycompanioncompanion <status|active|summon|dismiss|rename|follow)
+ok   Tab chooses one and Enter takes it (inventory )
+ok   a small window fits the window (900 900 )
+ok   no script error in the game
 ok   the atlas opens
-FAIL the map (Driver::Failed: javascript error: A JavaScript exception occured: The object is in an invalid state.)
-FAIL settings (Driver::Failed: element not interactable: )
+ok   the atlas fits the window (1440 1440 )
+ok   it is moved by dragging
+ok   and closes
+ok   no script error in the atlas
+ok   the settings open
+ok   the settings fits the window (1440 1440 )
+ok   another look (minimalist)
 ok   after a reload one is back in the game, or asked to sign in
 ok   signed in by the form
-FAIL the look is still the chosen one (yamimud)
+ok   the look is still the chosen one (minimalist)
 ok   and the game answers
 ok   no script error after coming back
 ok   the Studio asks who it is
-FAIL and lets the owner in
-FAIL the map of an area (0)
-FAIL the Studio (Driver::Failed: javascript error: A JavaScript exception occured: null is not an object (evaluating 'S.mapData.rooms'))
+ok   and lets the owner in
+ok   the map of an area (3)
+FAIL a room is moved with the mouse ([[0.0, 0.0], [-1.7, 0.0], [-1.7, -1.7]] -> [[0.0, 0.0], [-1.7, 0.0], [-1.7, -1.7]])
+ok   no script error in the Studio
 ok   nothing went wrong in the server
-NOT AS IT SHOULD BE: the desktop; the map; settings; the look is still the chosen one; and lets the owner in; the map of an area; the Studio
+NOT AS IT SHOULD BE: a room is moved with the mouse
