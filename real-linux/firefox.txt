@@ -41,7 +41,7 @@ ok   no script error after coming back
 ok   the Studio asks who it is
 ok   and lets the owner in
 ok   the map of an area (3)
-ok   a room is moved with the mouse ([[0, 0.0], [-2, 0.0], [-2, -1.6]] -> [[0, 0.0], [-4, -1.6], [-4, -3.3]])
+ok   a room is moved with the mouse (["sanctum:garden", 812, 547.9000244140625, 49] to [892, 468]: [[0, 0.0], [-2, 0.0], [-2, -1.6]] -> [[0, 0.0], [-4, 1.6], [-4, 0.0]])
 ok   no script error in the Studio
 ok   nothing went wrong in the server
 ALL OK
