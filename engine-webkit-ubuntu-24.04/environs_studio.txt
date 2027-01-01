@@ -1,9 +1,9 @@
-Run options: -v -n "/browser|script|sheet/" --seed 32248
+Run options: -v -n "/browser|script|sheet/" --seed 53464
 
 # Running:
 
-TestEnvironsStudio#test_the_tab_in_a_browser = 5.97 s = .
+TestEnvironsStudio#test_the_tab_in_a_browser = 5.81 s = .
 
-Finished in 5.971922s, 0.1675 runs/s, 3.5165 assertions/s.
+Finished in 5.815193s, 0.1720 runs/s, 3.6112 assertions/s.
 
 1 runs, 21 assertions, 0 failures, 0 errors, 0 skips
