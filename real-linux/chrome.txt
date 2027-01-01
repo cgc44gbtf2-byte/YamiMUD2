@@ -1,4 +1,5 @@
      chrome 158.0.8127.88 on linux  
+     a canvas on an empty page: works
 ok   the sign-in page
 ok   the game's name and logo (YamiMUD)
 ok   the fonts are loaded (JetBrains Mono:loaded, JetBrains Mono:unloaded, Tektur:unloaded, Tektur:loaded, Instrument Sans:loaded)
@@ -40,7 +41,7 @@ ok   no script error after coming back
 ok   the Studio asks who it is
 ok   and lets the owner in
 ok   the map of an area (3)
-ok   a room is moved with the mouse (["sanctum:garden", 0, 0] by [0, -1])
+ok   a room is moved with the mouse ([[0.0, 0.0], [-1.7, 0.0], [-1.7, -1.7]] -> [[0.0, 0.0], [-1.7, 0.0], [-1.7, -1.7]])
 ok   no script error in the Studio
 ok   nothing went wrong in the server
 ALL OK
