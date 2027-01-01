@@ -436,7 +436,8 @@ class Look
     at = js("const r = document.getElementById('out').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.3, r.top + r.height * 0.8];")
     top = js("return document.getElementById('out').scrollTop;")
     @d.drag([[at[0], at[1]], [at[0], (at[1] + at[2]) / 2], [at[0], at[2]]], touch: true, hold: 20)
-    return errors("in the game") if @kind == "android-firefox" # (what its driver does with a finger does not scroll any page)
+    # What the driver of Firefox on Android does with a finger scrolls no page, and Apple's never comes back from it.
+    return errors("in the game") if %w[android-firefox iphone ipad].include?(@kind)
 
     see("a finger scrolls the text", until?(3) { js("return document.getElementById('out').scrollTop;") < top - 20 }, "#{top.round} -> #{js("return document.getElementById('out').scrollTop;").round}")
     errors("in the game")
