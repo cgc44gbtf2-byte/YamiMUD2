@@ -1,28 +1,28 @@
-Run options: -v --seed 3034
+Run options: -v --seed 23778
 
 # Running:
 
-TestStudio#test_concurrent_builders = 0.17 s = .
-TestStudio#test_authorization_by_area_and_zone = 0.17 s = .
-TestStudio#test_background_paths_for_large_areas = 0.46 s = .
-TestStudio#test_npc_inspection_and_generation_preview = 0.16 s = .
-TestStudio#test_editing_goes_to_drafts_with_undo_redo_and_publishing = 0.34 s = .
-TestStudio#test_designers_dialogue_quests_mechanisms_economy_environment = 0.16 s = .
-TestStudio#test_authentication_sessions_and_csrf = 0.17 s = .
+TestStudio#test_authorization_by_area_and_zone = 0.18 s = .
+TestStudio#test_editing_goes_to_drafts_with_undo_redo_and_publishing = 0.31 s = .
+TestStudio#test_background_paths_for_large_areas = 0.48 s = .
+TestStudio#test_npc_inspection_and_generation_preview = 0.18 s = .
+TestStudio#test_authentication_sessions_and_csrf = 0.20 s = .
+TestStudio#test_designers_dialogue_quests_mechanisms_economy_environment = 0.17 s = .
 TestStudio#test_static_files_and_security_headers = /home/runner/work/YamiMUD2/YamiMUD2/test/integration/test_studio.rb:55: warning: Encountered comment in JSON. This will raise an error in json 3.0 unless enabled via `allow_comments: true` at line 2 column 1
 /home/runner/work/YamiMUD2/YamiMUD2/test/integration/test_studio.rb:55: warning: Encountered comment in JSON. This will raise an error in json 3.0 unless enabled via `allow_comments: true` at line 3 column 1
 /home/runner/work/YamiMUD2/YamiMUD2/test/integration/test_studio.rb:55: warning: Encountered comment in JSON. This will raise an error in json 3.0 unless enabled via `allow_comments: true` at line 4 column 1
 /home/runner/work/YamiMUD2/YamiMUD2/test/integration/test_studio.rb:55: warning: Encountered comment in JSON. This will raise an error in json 3.0 unless enabled via `allow_comments: true` at line 5 column 1
 /home/runner/work/YamiMUD2/YamiMUD2/test/integration/test_studio.rb:55: warning: Encountered comment in JSON. This will raise an error in json 3.0 unless enabled via `allow_comments: true` at line 6 column 1
-0.16 s = .
-TestStudio#test_rate_limited_logins = 0.16 s = .
-TestEnvironsStudio#test_equipment_and_vessels = 0.41 s = .
-TestEnvironsStudio#test_older_areas_and_who_may_switch_them = 0.42 s = .
-TestEnvironsStudio#test_places_say_where_their_values_come_from = 0.41 s = .
-TestEnvironsStudio#test_the_tab_in_a_browser = 8.05 s = .
-TestEnvironsStudio#test_definitions_are_records_in_the_geography_draft = 0.40 s = .
-TestEnvironsStudio#test_the_preview_works_it_out_and_changes_nothing = 0.38 s = .
+0.17 s = .
+TestStudio#test_concurrent_builders = 0.18 s = .
+TestStudio#test_rate_limited_logins = 0.19 s = .
+TestEnvironsStudio#test_older_areas_and_who_may_switch_them = 0.44 s = .
+TestEnvironsStudio#test_equipment_and_vessels = 0.40 s = .
+TestEnvironsStudio#test_the_preview_works_it_out_and_changes_nothing = 0.44 s = .
+TestEnvironsStudio#test_definitions_are_records_in_the_geography_draft = 0.42 s = .
+TestEnvironsStudio#test_the_tab_in_a_browser = 8.31 s = .
+TestEnvironsStudio#test_places_say_where_their_values_come_from = 0.40 s = .
 
-Finished in 12.034619s, 1.2464 runs/s, 20.0256 assertions/s.
+Finished in 12.460739s, 1.2038 runs/s, 19.3407 assertions/s.
 
 15 runs, 241 assertions, 0 failures, 0 errors, 0 skips
