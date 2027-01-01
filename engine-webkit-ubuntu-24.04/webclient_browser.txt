@@ -1,9 +1,13 @@
-Run options: -v -n "/browser|script|sheet/" --seed 49301
+Run options: -v --seed 56859
 
 # Running:
 
-TestWebclientBrowser#test_the_client_in_a_browser = 50.83 s = .
+TestWebclientBrowser#test_the_client_in_a_browser = 63.43 s = F
 
-Finished in 50.826984s, 0.0197 runs/s, 5.4302 assertions/s.
+Finished in 63.427609s, 0.0158 runs/s, 3.1059 assertions/s.
 
-1 runs, 276 assertions, 0 failures, 0 errors, 0 skips
+  1) Failure:
+TestWebclientBrowser#test_the_client_in_a_browser [test/integration/test_webclient_browser.rb:220]:
+Expected false to be truthy.
+
+1 runs, 197 assertions, 1 failures, 0 errors, 0 skips
