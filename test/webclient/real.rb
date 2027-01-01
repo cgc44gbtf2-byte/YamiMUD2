@@ -428,6 +428,9 @@ class Look
       @d.click_on(pad)
       see("a touch on the movement pad", until?(8) { text.size > was }, text[was..].to_s.strip[0, 60])
     end
+    # What the driver of Firefox on Android does with a finger scrolls no page, and Apple's never comes back from it.
+    return errors("in the game") if %w[android-firefox iphone ipad].include?(@kind)
+
     # a finger scrolls the text
     say("help skills", /skill/i)
     say("help combat", /combat/i)
@@ -436,9 +439,6 @@ class Look
     at = js("const r = document.getElementById('out').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.3, r.top + r.height * 0.8];")
     top = js("return document.getElementById('out').scrollTop;")
     @d.drag([[at[0], at[1]], [at[0], (at[1] + at[2]) / 2], [at[0], at[2]]], touch: true, hold: 20)
-    # What the driver of Firefox on Android does with a finger scrolls no page, and Apple's never comes back from it.
-    return errors("in the game") if %w[android-firefox iphone ipad].include?(@kind)
-
     see("a finger scrolls the text", until?(3) { js("return document.getElementById('out').scrollTop;") < top - 20 }, "#{top.round} -> #{js("return document.getElementById('out').scrollTop;").round}")
     errors("in the game")
   end
