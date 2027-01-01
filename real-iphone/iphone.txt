@@ -31,7 +31,7 @@ ok   it is not enlarged when one types (1)
 ok   what one types stays in sight (447 487 0 549)
 ok   a command from there
 ok   buttons are large enough for a finger
-ok   a touch on the movement pad (> up)
+ok   a touch on the movement pad (> northThe oak door is closed.)
 FAIL a telephone (Net::ReadTimeout: Net::ReadTimeout with #<TCPSocket:(closed)>)
 FAIL the map (Net::ReadTimeout: Net::ReadTimeout with #<TCPSocket:(closed)>)
 FAIL settings (Net::ReadTimeout: Net::ReadTimeout with #<TCPSocket:(closed)>)
