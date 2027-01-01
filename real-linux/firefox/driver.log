@@ -1,10 +1,10 @@
-1798781022643	geckodriver	INFO	Listening on 127.0.0.1:38409
-1798781022759	mozrunner::runner	INFO	Running command: MOZ_CRASHREPORTER="1" MOZ_CRASHREPORTER_NO_REPORT="1" MOZ_CRASHREPORTER_SHUTDOWN="1" "/usr/bin/firefox" "--marionette" "-headless" "-no-remote" "-profile" "/tmp/rust_mozprofileQYXmDe"
-[2263] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+1798781140532	geckodriver	INFO	Listening on 127.0.0.1:34339
+1798781140662	mozrunner::runner	INFO	Running command: MOZ_CRASHREPORTER="1" MOZ_CRASHREPORTER_NO_REPORT="1" MOZ_CRASHREPORTER_SHUTDOWN="1" "/usr/bin/firefox" "--marionette" "-headless" "-no-remote" "-profile" "/tmp/rust_mozprofileBbONrE"
+[2119] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
 *** You are running in headless mode.
-1798781029756	Marionette	INFO	Marionette enabled
-1798781030752	Marionette	INFO	Listening on port 32925
-Read port: 32925
+1798781143001	Marionette	INFO	Marionette enabled
+1798781143515	Marionette	INFO	Listening on port 32911
+Read port: 32911
 [GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt
 console.error: "Experiment desktop-release-rollout-show-relay-to-all-browsers-next-sign-up-modal-cta has unknown featureId: email-autocomplete-relay"
 console.error: "Experiment visual-card-updates has unknown featureId: newtabRefinedCardsLayout"
@@ -13,10 +13,10 @@ console.error: "Experiment private-window-visual-refresh-design-change-only has 
 console.error: [Exception... "Component returned failure code: 0x80040111 (NS_ERROR_NOT_AVAILABLE) [nsIContentSniffer.getMIMETypeFromContent]"  nsresult: "0x80040111 (NS_ERROR_NOT_AVAILABLE)"  location: "JS frame :: resource:///modules/FaviconLoader.sys.mjs :: onStopRequest :: line 356"  data: no]
 console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: moz-src:///browser/components/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1304"  data: no]
 console.error: [Exception... "Component returned failure code: 0x80040111 (NS_ERROR_NOT_AVAILABLE) [nsIContentSniffer.getMIMETypeFromContent]"  nsresult: "0x80040111 (NS_ERROR_NOT_AVAILABLE)"  location: "JS frame :: resource:///modules/FaviconLoader.sys.mjs :: onStopRequest :: line 356"  data: no]
-console.warn: LoginRecipes: "Falling back to a synchronous message for: http://127.0.0.1:40561."
+console.warn: LoginRecipes: "Falling back to a synchronous message for: http://127.0.0.1:36413."
 console.error: [Exception... "Component returned failure code: 0x80040111 (NS_ERROR_NOT_AVAILABLE) [nsIContentSniffer.getMIMETypeFromContent]"  nsresult: "0x80040111 (NS_ERROR_NOT_AVAILABLE)"  location: "JS frame :: resource:///modules/FaviconLoader.sys.mjs :: onStopRequest :: line 356"  data: no]
 JavaScript error: resource://gre/actors/FormHandlerChild.sys.mjs, line 103: InvalidStateError: JSWindowActorChild.document getter: Cannot access property 'document' after actor 'FormHandler' has been destroyed
 JavaScript error: resource://gre/actors/FormHandlerChild.sys.mjs, line 103: InvalidStateError: JSWindowActorChild.document getter: Cannot access property 'document' after actor 'FormHandler' has been destroyed
-console.warn: LoginRecipes: "Falling back to a synchronous message for: http://127.0.0.1:38789."
-1798781050923	Marionette	INFO	Stopped listening on port 32925
-1798781051375	webdriver::server	INFO	Shutting down
+console.warn: LoginRecipes: "Falling back to a synchronous message for: http://127.0.0.1:41249."
+1798781162302	Marionette	INFO	Stopped listening on port 32911
+1798781162621	webdriver::server	INFO	Shutting down

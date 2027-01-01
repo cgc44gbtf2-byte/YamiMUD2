@@ -1,4 +1,4 @@
-     firefox 161.0 on linux 7.0.0-1020-azure 
+     firefox 161.0 on linux 7.0.0-1018-aws 
      a canvas on an empty page: works
 ok   the sign-in page
 ok   the game's name and logo (YamiMUD)
