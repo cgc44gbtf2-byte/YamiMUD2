@@ -31,9 +31,8 @@ ok   it is not enlarged when one types (1)
 ok   what one types stays in sight (426 466 0 474)
 ok   a command from there
 ok   buttons are large enough for a finger
-ok   a touch on the movement pad (> northThe oak door is closed.)
-ok   a finger scrolls the text (1984 -> 1771)
-ok   no script error in the game
+FAIL a telephone (Driver::Failed: element not interactable: element not interactable
+  (Session info: chrome=124.0.6367.219))
 ok   the atlas opens
 ok   and is drawn
 ok   the atlas fits the window (412 412 )
@@ -53,4 +52,4 @@ ok   and lets the owner in
 ok   the map of an area (3)
 ok   no script error in the Studio
 ok   nothing went wrong in the server
-ALL OK
+NOT AS IT SHOULD BE: a telephone

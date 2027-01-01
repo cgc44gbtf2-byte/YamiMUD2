@@ -1,5 +1,5 @@
 Warning: Activity not started, intent has been delivered to currently running top-most instance.
-     DuckDuckGo 5.308.0, process 5274, pages webview_devtools_remote_5274, webview_devtools_remote_1485
+     DuckDuckGo 5.308.0, process 5532, pages webview_devtools_remote_5532, webview_devtools_remote_1604
      chrome 124.0.6367.219 on android  
      a canvas on an empty page: works
 ok   the sign-in page
@@ -33,9 +33,8 @@ ok   it is not enlarged when one types (1)
 ok   what one types stays in sight (418 458 0 466)
 ok   a command from there
 ok   buttons are large enough for a finger
-ok   a touch on the movement pad (> northThe oak door is closed.)
-ok   a finger scrolls the text (1992 -> 1782)
-ok   no script error in the game
+FAIL a telephone (Driver::Failed: element not interactable: element not interactable
+  (Session info: chrome=124.0.6367.219))
 ok   the atlas opens
 ok   and is drawn
 ok   the atlas fits the window (412 412 )
@@ -55,4 +54,4 @@ ok   and lets the owner in
 ok   the map of an area (3)
 ok   no script error in the Studio
 ok   nothing went wrong in the server
-ALL OK
+NOT AS IT SHOULD BE: a telephone

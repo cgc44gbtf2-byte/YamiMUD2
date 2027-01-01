@@ -1,3 +1,3 @@
-1798782161147	geckodriver	INFO	Listening on 127.0.0.1:42711
-1798782161245	mozdevice	INFO	Device is rooted
-1798782194704	webdriver::server	INFO	Shutting down
+1798782149231	geckodriver	INFO	Listening on 127.0.0.1:36203
+1798782149934	mozdevice	INFO	Device is rooted
+1798782184912	webdriver::server	INFO	Shutting down
