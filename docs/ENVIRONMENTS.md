@@ -215,7 +215,7 @@ Damage breaks a hull open (`breach_at`), and so does a script. Water comes in, f
 
 - `bulkheads close`: every door between compartments shuts, and only the broken one fills;
 - `patch`: close the hole by hand, from inside that compartment;
-- `pumps on`: pumps work while there is power; more power to `life_support`, more water out;
+- `pumps on`: pumps take out as much as the power channel `life_support` gives them: twice its share, twice the water, which is the most; nothing at 0 or without power *(1.1.6)*;
 - `ballast 0`: empty the tanks to stay up.
 
 A vessel with water on one side leans over and is slower. At `sink_at` it sinks: everyone aboard goes into the water, the vessel goes to the bottom through the rooms below, and its cargo stays in it. It is a wreck there, once, with everything that was in it. One can dive to it and go in. A vessel that can tow brings it up from the water above (`refloat <wreck>`), and a shipyard mends it. With `sinks: event` only the event is sent, and the game decides.
@@ -268,10 +268,12 @@ A spacecraft is a vehicle with a hull for `air` and `space`, a reactor with chan
 |---|---|
 | `from`, `to` | kinds of places it works in, and that it reaches |
 | `flags` | flags of the places it reaches (`jump_point` if none are given; `[]`: any) |
-| `range`, `level` | in rooms, on one map; within one level of the world, e.g. `galaxy` |
+| `range` | how many rooms far. A place whose distance is not known is refused *(1.1.6)* |
+| `distance` | how that is measured *(1.1.6)*: `map` (when nothing is given), the largest difference of the two rooms' coordinates, both on one map; `exits`, the number of moves through exits, whatever the map says; `map_or_any`, as `map`, and a place whose distance cannot be measured is near enough |
+| `level` | only within one level of the world, e.g. `galaxy`. Both places must belong to one |
 | `charge`, `cooldown`, `cost`, `requires` | seconds, seconds, `{reactor_energy: 120}`, what the pilot needs |
 
-`jump` lists where one could go: places the pilot knows. `jump <place>` charges the drive. When it is ready, everything is checked again, and the cost is paid in the same moment as the jump. Damage, a fight, loss of power, a restart or the pilot leaving breaks it off, costs nothing and leaves the vessel where it is.
+`jump` lists where one could go: places the pilot knows. `jump <place>` charges the drive. When it is ready, everything is checked again, and the cost is paid in the same moment as the jump. Damage, a fight, loss of power, a restart or the pilot leaving breaks it off, costs nothing and leaves the vessel where it is. So does a place that has meanwhile come to lie too far away. No drive goes into another vehicle.
 
 ### Who may do what aboard
 

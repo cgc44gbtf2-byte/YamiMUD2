@@ -135,7 +135,7 @@ module YamiMUD
         return "You are already on #{quest.name}." if active?(actor, quest)
         return "You have already completed #{quest.name}." if completions(actor, quest).positive? && !quest["repeatable"]
         if (wait = reset_remaining(actor, quest)).positive?
-          return "#{quest.name} can be taken again in #{wait >= 3600 ? "#{(wait / 3600.0).ceil} hour(s)" : "#{(wait / 60.0).ceil} minute(s)"}."
+          return "#{quest.name} can be taken again in #{wait > 59 * 60 ? "#{(wait / 3600.0).ceil} hour(s)" : "#{(wait / 60.0).ceil} minute(s)"}."
         end
         return "You already have #{MAX_ACTIVE} quests." if actor.quest_log["active"].size >= MAX_ACTIVE
         if (why = branch_refusal(actor, quest, "take"))

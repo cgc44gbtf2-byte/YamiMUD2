@@ -148,6 +148,67 @@ class TestEnvironsAquatic < Minitest::Test
     assert_operator @env.cell(v, "hold")["w"].to_f, :<, dry
   end
 
+  # (1.1.6) no power at all for the pumps was as good as what they are made for
+  def test_pumps_do_as_much_as_they_get_power_for
+    boot_water
+    a = walker("Aria", "saltmere:bay")
+    v = vessel("saltmere:freighter", "saltmere:bay", a, at_pos: "captain")
+    @vs.power_on(v, by: a)
+    @env.bulkheads(v, true)
+    @vs.allocate(a, v, "propulsion", 20)
+    drained = lambda do |share|
+      @vs.allocate(a, v, "life_support", share) if share
+      @env.set_cell(v, "hold", w: 90)
+      @env.touch_ship(v)
+      pump(2, step: 1)
+      before = @env.cell(v, "hold")["w"].to_f
+      pump(20, step: 1)
+      (before - @env.cell(v, "hold")["w"].to_f).round(3)
+    end
+    normal = drained.(20)
+    assert_operator normal, :>, 5
+    assert_in_delta normal / 4, drained.(5), normal * 0.15, "a quarter of the power, a quarter of the water"
+    assert_equal 0.0, drained.(0), "no power, no water out"
+    assert_equal 0.0, @env.pump_rate(v)
+    assert_operator drained.(0.5), :>, 0
+    assert_operator drained.(40), :>, normal
+    # what one is told
+    @vs.allocate(a, v, "life_support", 0)
+    assert_match(/The pumps get no power from life support/, @env.vessel_text(v).join("\n"))
+    assert_match(/pumps are on, but life support has no power for them/, type(a, "pumps on"))
+    # power again: they work without anything else being done
+    pump(60, step: 1)
+    assert_match(/life.support/i, type(a, "power life_support 20"))
+    before = @env.cell(v, "hold")["w"].to_f
+    pump(20, step: 1)
+    assert_operator @env.cell(v, "hold")["w"].to_f, :<, before - 5
+    assert_match(/^The pumps are on\.$/, type(a, "pumps on"))
+    refute_match(/pumps/, @env.vessel_text(v).join("\n"))
+    # switched off, and without an engine
+    type(a, "pumps off")
+    assert_equal 0.0, drained.(nil)
+    type(a, "pumps on")
+    @vs.power_off(v, by: a)
+    assert_equal 0.0, drained.(nil)
+    assert_match(/They work when .* has power/, type(a, "pumps on"))
+  end
+
+  # A design that gives the channel nothing of its own accord.
+  def test_a_share_of_nothing_is_nothing
+    boot_water(own: <<~PACK)
+      power_system :mean_engine, name: "Mean engine", channels: %w[propulsion life_support], base: 50, default: { propulsion: 100, life_support: 0 }
+    PACK
+    a = walker("Aria", "saltmere:bay")
+    v = vessel("saltmere:freighter", "saltmere:bay", a, at_pos: "captain")
+    mean = @vs.defs.power("mean_engine")
+    @vs.define_singleton_method(:power_def) { |_v| mean }
+    @vs.power_on(v, by: a)
+    assert_equal 0.0, @env.pump_rate(v)
+    @vs.allocate(a, v, "propulsion", 50)
+    @vs.allocate(a, v, "life_support", 50)
+    assert_operator @env.pump_rate(v), :>, 0
+  end
+
   def test_a_hole_is_patched_by_hand
     boot_water
     a = walker("Aria", "saltmere:bay")

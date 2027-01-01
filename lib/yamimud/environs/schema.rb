@@ -54,7 +54,7 @@ module YamiMUD
         "life_support_system" => { "name" => :string, "description" => :text, "resource" => :id, "per_person" => :num, "power" => :hash, "reserve" => :num,
                                    "env" => :hash, "protects" => :hash, "restores" => :num, "loses" => :num, "backup" => :bool, "order" => :int, "notes" => :text },
         "vehicle_drive" => { "name" => :string, "description" => :text, "kind" => :id, "from" => :list, "to" => :list, "flags" => :list, "level" => :id,
-                             "range" => :num, "seconds" => :num, "charge" => :num, "cost" => :hash, "cooldown" => :num, "requires" => :json, "message" => :string,
+                             "range" => :num, "distance" => :id, "seconds" => :num, "charge" => :num, "cost" => :hash, "cooldown" => :num, "requires" => :json, "message" => :string,
                              "order" => :int, "notes" => :text },
         "combat_environment" => { "name" => :string, "description" => :text, "media" => :list, "types" => :list, "gravity" => :json, "accuracy" => :num,
                                   "damage" => :num, "time" => :num, "range" => :num, "weapons" => :json, "message" => :string, "order" => :int, "notes" => :text }
@@ -276,9 +276,13 @@ module YamiMUD
         env!(d)
       end
 
+      DISTANCES = %w[map exits map_or_any].freeze
+
       def drive(d)
         numbers!(d["cost"], "cost", from: 0, to: 1_000_000)
         not_negative!(d, "range", "seconds", "charge", "cooldown")
+        one_of!(d, "distance", DISTANCES)
+        raise ValidationError, "distance says how range is measured: give a range too" if d["distance"] && !d["range"]
         raise ValidationError, "charge is at most an hour" if d["charge"].to_f > 3600
 
         d

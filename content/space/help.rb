@@ -25,6 +25,8 @@ help_topic :spacecraft, aliases: %w[spaceships space_flight orbit launch jump_dr
   Inside a working ship you do not notice what is outside. When the hull is breached, the air goes out through the hole. Close the bulkheads, patch the hull with 'patch', and wear a suit.
 
   A jump drive takes a ship to a jump point the pilot has visited before. It charges first. Damage, a fight or a loss of power stops it. Nothing is spent until the ship jumps.
+
+  A warp drive needs no jump point, but it has a range. The distance is measured on the map. If a place is too far, or nobody can tell how far it is, the drive does not go there and says why.
 TEXT
 
 help_topic :starport, aliases: %w[space_tour the_station], category: "exploration",

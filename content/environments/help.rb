@@ -50,7 +50,7 @@ help_topic :vessels, aliases: %w[hulls hull breaches breach bulkheads flooding],
 
   A badly damaged hull is breached. Water runs in, or the air runs out, and it spreads through every open door. Close the bulkheads first, then go to the breach and use 'patch'. That holds until the hull is hit again. A shipyard mends it for good.
 
-  Pumps take water out while the vessel has power. If too much water gets in, a ship sinks. 'vehicle' shows each compartment that is not as it should be.
+  Pumps take water out while the vessel has power. They share the power of life support: 'power life_support 40' makes them faster, and at 0 they stand still. If too much water gets in, a ship sinks. 'vehicle' shows each compartment that is not as it should be.
 TEXT
 
 help_topic :life_support, aliases: %w[lifesupport airlocks airlock], category: "exploration",

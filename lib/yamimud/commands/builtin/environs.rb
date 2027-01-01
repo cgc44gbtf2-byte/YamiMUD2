@@ -240,7 +240,11 @@ module YamiMUD
           s.crew!(me, v, "engineer", "control")
           on = switch(ctx, %w[on start], %w[off stop])
           s.pumps(v, on, by: me)
-          ctx.reply(on ? "The pumps are on." : "The pumps are off.")
+          ctx.reply(if !on then "The pumps are off."
+                    elsif !s.vehicles.powered?(v) then "The pumps are on. They work when #{v.name} has power."
+                    elsif s.pump_rate(v).zero? then "The pumps are on, but life support has no power for them. 'power life_support 20' gives it some."
+                    else "The pumps are on."
+                    end)
         end
 
         def cmd_bulkheads(ctx, s, me)
@@ -291,10 +295,13 @@ module YamiMUD
           return ctx.fail!("The drive is not charging.") if word.casecmp?("stop") && !s.break_off(v, "stopped by hand")
           return ctx.reply("You stop the drive.") if word.casecmp?("stop")
 
-          list = s.jump_targets(v, me)
           w = word.downcase
-          dest = list.find { |r| ANSI.strip(r.name).downcase == w } || list.find { |r| ANSI.strip(r.name).downcase.start_with?(w) } || list.find { |r| ANSI.strip(r.name).downcase.include?(w) }
-          ctx.fail!("#{d.name} cannot reach '#{word}' from here. 'jump' lists the places it can.") unless dest
+          named = ->(list) { list.find { |r| ANSI.strip(r.name).downcase == w } || list.find { |r| ANSI.strip(r.name).downcase.start_with?(w) } || list.find { |r| ANSI.strip(r.name).downcase.include?(w) } }
+          unless (dest = named.(s.jump_targets(v, me)))
+            other = named.(s.places_known(v, me).select { |r| s.jump_barrier(d, v.room, r).is_a?(String) })
+            why = other && s.jump_problem(v, me, d, other)
+            ctx.fail!(why ? "#{why} 'jump' lists the places it can reach." : "#{d.name} cannot reach '#{word}' from here. 'jump' lists the places it can.")
+          end
           s.jump(v, me, dest)
           ctx.reply("You set a course for #{ANSI.strip(dest.name)}.")
         end

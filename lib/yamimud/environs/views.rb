@@ -110,7 +110,8 @@ module YamiMUD
         words << "charging its drive" if s["jump"]
         lines << "It is #{words.join(', ')}." unless words.empty?
         lines << "{yellow}The safety limits are off.{x}" if s["ov"]
-        lines << "The pumps are off." if s["pump"] == "off"
+        pumps = h && h["pumps"].to_f.positive?
+        lines << (s["pump"] == "off" ? "The pumps are off." : "{yellow}The pumps get no power from life support.{x}") if s["pump"] == "off" || (pumps && vehicles.powered?(v) && pump_rate(v).zero?)
         lines << "Lift: #{lift(v).round} (it #{lift(v).negative? ? 'sinks' : 'floats'})." if h && h["ballast"]
         if ls
           level, how = support_state(v)

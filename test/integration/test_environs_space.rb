@@ -239,4 +239,131 @@ class TestEnvironsSpace < Minitest::Test
     assert_match(/jump fails/, said(a))
     refute @env.ship(v)["jump"]
   end
+
+  # -- how far a drive reaches (1.1.6) --------------------------------------------------------------------------------------
+
+  # A freighter with this drive, in a place with these coordinates on the map
+  # of its own, its pilot, who knows every place of the area, and its energy.
+  def ranged(drive, at = [0, 0, 0], own: nil)
+    boot_space(own: own)
+    place("void:here", :space, at)
+    @pilot = walker("Aria", "starport:pad")
+    @ship = vessel("starport:freighter", "void:here", @pilot, at_pos: "captain")
+    fit(drive)
+    @vs.power_on(@ship, by: @pilot)
+    skill(@pilot, "orbital_navigation", 50)
+  end
+
+  # (instead of the part that is in a freighter)
+  def fit(drive) = @env.define_singleton_method(:drive_of) { |_v| @defs.drive(drive) }
+
+  def sector(key, coords, **attrs)
+    place("void:#{key}", :space, coords, **attrs).tap { know(@pilot, "void:#{key}") }
+  end
+
+  def jumps_to(room)
+    @env.jump(@ship, @pilot, room)
+    pump(25, step: 0.5)
+    @ship.room
+  end
+
+  def refused(room)
+    before = res(@ship, "reactor_energy")
+    here = @ship.room
+    why = fail_of { @env.jump(@ship, @pilot, room) }
+    refute @env.ship(@ship)["jump"], "not charging"
+    refute_includes @env.jump_targets(@ship, @pilot), room
+    assert_equal [here, before], [@ship.room, res(@ship, "reactor_energy")]
+    assert_nil @env.ship(@ship)["cd"]
+    why
+  end
+
+  def test_a_warp_drive_goes_six_rooms_and_no_farther
+    ranged("warp_drive")
+    six = sector("six", [6, -6, 2])
+    seven = sector("seven", [0, 7, 0])
+    assert_equal [six], @env.jump_targets(@ship, @pilot)
+    assert_match(/Warp drive cannot reach that place: it is 7 rooms away, and the range is 6\./, refused(seven))
+    # the command says it too
+    assert_match(/it is 7 rooms away, and the range is 6\. 'jump' lists the places it can reach/, type(@pilot, "jump seven"))
+    assert_match(/cannot reach 'nowhere' from here/, type(@pilot, "jump nowhere"))
+    before = res(@ship, "reactor_energy")
+    assert_same six, jumps_to(six), said(@pilot)[-400..]
+    assert_operator res(@ship, "reactor_energy"), :<, before - 190
+  end
+
+  def test_a_distance_nobody_knows_is_too_far
+    ranged("warp_drive")
+    lost = sector("lost", nil)
+    other = sector("other", [1, 0, 0], map_space: "elsewhere")
+    assert_empty @env.jump_targets(@ship, @pilot)
+    assert_match(/Warp drive cannot reach that place: the distance is not known, because it has no position on the map\./, refused(lost))
+    assert_match(/the distance is not known, because it is on another map\./, refused(other))
+    assert_match(/because it has no position on the map/, type(@pilot, "jump lost"))
+    near = sector("near", [1, 0, 0])
+    @ship.room.coords = nil
+    assert_match(/because this place has no position on the map/, refused(near))
+  end
+
+  # It was within range when the drive began to charge.
+  def test_a_jump_that_fails_at_the_last_moment_spends_nothing
+    ranged("warp_drive")
+    { "farther" => ->(r) { r.coords = [0, 9, 0] }, "lost" => ->(r) { r.coords = nil }, "elsewhere" => ->(r) { r.set_attr("map_space", "elsewhere") } }.each do |how, change|
+      near = sector(how, [3, 0, 0])
+      before = res(@ship, "reactor_energy")
+      @env.jump(@ship, @pilot, near)
+      pump(10, step: 0.5)
+      change.call(near)
+      geo!
+      @pilot.heard.clear
+      pump(15, step: 0.5)
+      assert_equal "void:here", @ship.room.id, how
+      assert_match(/The jump fails: Warp drive cannot reach that place/, said(@pilot), how)
+      assert_in_delta before, res(@ship, "reactor_energy"), 5, "#{how}: a jump costs 200, and the ship has only been running"
+      assert_nil @env.ship(@ship)["cd"], "#{how}: and need not cool down"
+      refute @env.ship(@ship)["jump"], how
+    end
+  end
+
+  def test_a_pack_can_measure_otherwise
+    own = <<~PACK
+      vehicle_drive :by_exits, name: "Lane drive", from: %w[space], flags: [], range: 2, distance: :exits, charge: 1
+      vehicle_drive :by_trust, name: "Trusting drive", from: %w[space], flags: [], range: 6, distance: :map_or_any, charge: 1
+      vehicle_drive :free, name: "Free drive", from: %w[space], flags: [], charge: 1
+      vehicle_drive :galactic, name: "Galactic drive", from: %w[space], flags: [], level: :galaxy, charge: 1
+    PACK
+    # by the ways between places: coordinates and maps do not matter
+    ranged("by_exits", own: own)
+    a = sector("one", nil)
+    b = sector("two", [90, 0, 0], map_space: "elsewhere")
+    c = sector("three", [1, 0, 0])
+    join("void:here", "east", "void:one")
+    join("void:one", "east", "void:two")
+    join("void:two", "east", "void:three")
+    assert_equal [a, b].sort_by(&:name), @env.jump_targets(@ship, @pilot)
+    assert_match(/Lane drive cannot reach that place: it is more than 2 rooms away\./, refused(c))
+    assert_same b, jumps_to(b)
+    # what is measurable keeps the range, the rest is allowed because the pack says so; but no drive goes into a ship, its own least of all
+    @vs.relocate(@ship, rm("void:here"))
+    fit("by_trust")
+    far = sector("far", [0, 7, 0])
+    assert @pilot.room.flag?("vehicle_interior") && @pilot.explored?(@pilot.room.id)
+    assert_equal [a, b, c, rm("starport:pad")].sort_by(&:name), @env.jump_targets(@ship, @pilot)
+    assert_match(/cannot reach that place\./, refused(@pilot.room))
+    assert_match(/7 rooms away, and the range is 6/, refused(far))
+    # no range: anywhere, as before
+    fit("free")
+    assert_includes @env.jump_targets(@ship, @pilot), far
+    # the same with a level of the world: both in no galaxy is not the same galaxy
+    fit("galactic")
+    assert_match(/it is not known in which galaxy this place is/, refused(far))
+  end
+
+  def test_rules_for_distance_are_checked
+    boot_space
+    check = ->(h) { YamiMUD::Records.check("vehicle_drive", h) }
+    assert_match(/distance must be one of map, exits, map_or_any/, fail_of { check.("range" => 3, "distance" => "miles") })
+    assert_match(/give a range too/, fail_of { check.("distance" => "exits") })
+    check.("range" => 3, "distance" => "exits")
+  end
 end

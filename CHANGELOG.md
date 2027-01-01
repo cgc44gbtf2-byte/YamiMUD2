@@ -2,6 +2,22 @@
 
 Each system has its own document in [docs/](docs/README.md), with its design, configuration, measured performance and tests.
 
+## 1.1.6 — Range and pumps
+
+Corrections to drives and pumps that a review of 1.1.5 asked for. How they were checked: [docs/reports/1.1.6-release.md](docs/reports/1.1.6-release.md).
+
+**Fixed**
+
+- *Range.* A drive with a range, such as the warp drive, took a vessel to any place it knew when one of the two rooms had no coordinates or was on another map. It now refuses, and says why: too far, and by how much; no position on the map; on another map. It is asked again when the drive has charged. A jump that is refused or fails costs no energy and no time to cool down.
+- A pack can have distances measured otherwise: `distance: :exits` counts moves through exits, `distance: :map_or_any` lets places through whose distance is not known ([how](docs/ENVIRONMENTS.md#long-ways)).
+- `level`, which keeps a drive within one galaxy or the like, let it through when neither place belonged to any.
+- A drive without `to` could take a ship into another vehicle, even into its own bridge.
+- *Pumps.* Without any power in `life_support` the pumps of a running vessel worked at full strength, faster than with a little. Now nothing in is nothing out. `vehicle` and `pumps on` say so when that is the reason.
+- A power system whose own default gives `life_support` nothing ran it as if it had its full share.
+- A quest that can be taken again in an hour said "in 60 minute(s)" for its first minute.
+
+**Upgrading from 1.1.3, 1.1.4 or 1.1.5:** put this archive in `deployment/engine/inbox`, then `update import YamiMUD-1.1.6-ready.zip`, `update validate 1.1.6`, `update hotboot 1.1.6`. Configuration and data stay as they are. Coming from 1.1.4 or earlier, read about 1.1.5 below as well.
+
 ## 1.1.5 — Water, air and space
 
 Four new packs and one framework under them: people swim, dive, fly and float without weight; boats, submarines, aircraft and spacecraft go where cars do not; and places do something to whoever is not prepared. [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md). Pure Ruby, no new service, and nothing changes in a game that does not use it. With it come the corrections to maps and navigation that a review of 1.1.4 asked for. How it was checked, and what was not: [docs/reports/1.1.5-release.md](docs/reports/1.1.5-release.md).

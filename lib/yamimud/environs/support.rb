@@ -44,7 +44,7 @@ module YamiMUD
       def working_support(v, ls)
         return 0.0 unless vehicles.powered?(v)
 
-        level = vehicles.channel_factor(v, "life_support").clamp(0.0, 1.0)
+        level = support_power(v).clamp(0.0, 1.0)
         parts = vehicles.components(v).select { |_, _, d, _| d["life_support"].to_f.positive? }
         unless parts.empty?
           need = parts.sum { |_, _, d, _| d["life_support"].to_f }
@@ -73,6 +73,22 @@ module YamiMUD
         change_ship(v) { |s| on ? s.delete("pump") : s["pump"] = "off" }
         publish(:pumps_changed, vehicle: v, on: on, by: by)
         touch_ship(v)
+      end
+
+      # How much water the pumps take out in a second: as much of what the hull
+      # has as the channel `life_support` gives them, and nothing without power.
+      def pump_rate(v)
+        return 0.0 if ship(v)["pump"] == "off" || !vehicles.powered?(v)
+
+        hull_of(v)&.[]("pumps").to_f * support_power(v)
+      end
+
+      # What that channel gives: 1 as designed, 0 for no power at all. A share
+      # of nothing is nothing, also where the system's own default is that.
+      def support_power(v)
+        return 0.0 if vehicles.channels(v).include?("life_support") && !vehicles.allocation(v)["life_support"].to_f.positive?
+
+        vehicles.channel_factor(v, "life_support")
       end
 
       # -- mending, filling, raising -------------------------------------------------------------------------------
@@ -358,8 +374,9 @@ module YamiMUD
           change[a] -= flow
           change[b] += flow
         end
-        if ship(v)["pump"] != "off" && h["pumps"].to_f.positive? && vehicles.powered?(v) && change.values.any?(&:positive?)
-          left = h["pumps"].to_f * dt * vehicles.channel_factor(v, "life_support").then { |f| f.positive? ? f : 1.0 }
+        rate = pump_rate(v)
+        if rate.positive? && change.values.any?(&:positive?)
+          left = rate * dt
           change.sort_by { |_, w| -w }.each do |k, w|
             out_of = [w, left].min
             change[k] -= out_of
