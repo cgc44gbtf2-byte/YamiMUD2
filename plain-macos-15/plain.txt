@@ -1,0 +1,2 @@
+{"browserVersion"=>"27.2", "safari:platformVersion"=>"15.8.3"}
+Text
