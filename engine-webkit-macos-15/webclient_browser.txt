@@ -1,13 +1,14 @@
-Run options: -v --seed 38417
+Run options: -v --seed 39155
 
 # Running:
 
-TestWebclientBrowser#test_the_client_in_a_browser = 61.48 s = F
+TestWebclientBrowser#test_the_client_in_a_browser = 61.03 s = F
 
-Finished in 61.481962s, 0.0163 runs/s, 3.8873 assertions/s.
+Finished in 61.026785s, 0.0164 runs/s, 0.6554 assertions/s.
 
   1) Failure:
-TestWebclientBrowser#test_the_client_in_a_browser [test/integration/test_webclient_browser.rb:263]:
-Expected ["", "hotbar", "cmdform", "panel-map", "chat"] to include "top".
+TestWebclientBrowser#test_the_client_in_a_browser [test/integration/test_webclient_browser.rb:73]:
+Expected: ["<HP 20/100> ", false]
+  Actual: ["<HP 20/100>", false]
 
-1 runs, 239 assertions, 1 failures, 0 errors, 0 skips
+1 runs, 40 assertions, 1 failures, 0 errors, 0 skips
