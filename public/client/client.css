@@ -118,6 +118,8 @@ html[data-background=grain] body { background-image: repeating-linear-gradient(1
 /* -- the command line --------------------------------------------------------- */
 #cmdform { display: flex; gap: 6px; padding: 8px 12px 12px; align-items: flex-end; flex: none; }
 .field { position: relative; flex: 1; min-width: 0; } #cmd, #secret { width: 100%; display: block; font-family: var(--text-font); font-size: max(var(--text-size), 14px); line-height: 1.4; padding: 7px 12px; resize: none; }
+/* (Safari enlarges the page for a field with smaller text, on a tablet too) */
+@media (hover: none) and (pointer: coarse) { #cmd, #secret { font-size: max(16px, var(--text-size)); } }
 #cmd:focus-visible, #secret:focus-visible { outline: none; border-color: var(--focus); }
 #cmdform button { min-height: 37px; } #cmdform .quiet { padding: 6px 9px; }
 #cmdform.several #cmd { border-color: var(--accent); min-height: 90px; }

@@ -94,8 +94,8 @@ jobs:
           fail=0
           for kind in iphone ipad; do
             name=$([ $kind = ipad ] && echo iPad || echo iPhone)
-            id=$(xcrun simctl list devices available | grep "$name" | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')
-            xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id" -b | tail -1
+            id=$(xcrun simctl list devices available | sed -n '/^-- iOS/,/^-- [^i]/p' | grep "$name" | tail -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}') # (the newest there is)
+            xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id" -b | tail -1; sleep 60
             RESULTS=results/$kind ruby test/webclient/real.rb $kind > results/$kind.txt 2>&1 || fail=1; cat results/$kind.txt
             xcrun simctl io "$id" screenshot results/$kind-screen.png || true
             xcrun simctl shutdown "$id" || true

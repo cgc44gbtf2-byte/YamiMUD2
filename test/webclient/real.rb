@@ -66,10 +66,27 @@ class Driver
   def js(code, *args) = post(s("/execute/sync"), { "script" => code, "args" => args })
   def shot(name) = File.binwrite(File.join(OUT, "#{name}.png"), Base64.decode64(call(:Get, s("/screenshot"), nil)))
   def find(css) = post(s("/element"), { "using" => "css selector", "value" => css })[ELEMENT]
-  def click(css) = post(s("/element/#{find(css)}/click"))
+  def click(css)
+    return js("const e = document.querySelector(arguments[0]); e.focus({ preventScroll: true }); e.click();", css) if @by_script
+
+    post(s("/element/#{find(css)}/click"))
+  end
   def click_on(found) = post(s("/element/#{found[ELEMENT]}/click"))
-  def type(css, text) = post(s("/element/#{find(css)}/value"), { "text" => text })
-  def empty(css) = post(s("/element/#{find(css)}/clear"))
+  # The driver of Apple's simulator loses letters and holds a tap for so long
+  # that it is another gesture. There the page is told by a script what a
+  # finger and a keyboard would tell it.
+  attr_accessor :by_script
+
+  def type(css, text)
+    return post(s("/element/#{find(css)}/value"), { "text" => text }) unless @by_script
+
+    js(<<~JS, css, text.delete("\uE007"), text.end_with?("\uE007"))
+      const e = document.querySelector(arguments[0]); e.focus({ preventScroll: true });
+      e.value += arguments[1]; e.selectionStart = e.selectionEnd = e.value.length; e.dispatchEvent(new InputEvent("input", { bubbles: true, data: arguments[1] }));
+      if (arguments[2]) { if (e.tagName === "TEXTAREA") e.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); else e.form.requestSubmit(); }
+    JS
+  end
+  def empty(css) = @by_script ? js("document.querySelector(arguments[0]).value = '';", css) : post(s("/element/#{find(css)}/clear"))
   def size(w, h) = post(s("/window/rect"), { "x" => 0, "y" => 0, "width" => w, "height" => h })
   def reload = post(s("/refresh"))
 
@@ -475,15 +492,17 @@ class Look
     unless @phone
       # one of its rooms, by the mouse, to beside where it was (by what is on the screen: Firefox shows a driver nothing else)
       where = "return [...document.querySelectorAll('g.room')].map((g) => { const r = (g.querySelector('rect') || g).getBoundingClientRect(); return [g.getAttribute('data-id'), r.left + r.width / 2, r.top + r.height / 2, r.width]; });"
-      rooms = js(where)
+      rooms = nil
+      until?(8) { (now = js(where)) == rooms || (rooms = now) && sleep(0.7) && nil } # (until the panels beside it have come, and it stands still)
       apart = ->(list) { list.sort_by(&:first).then { |l| l.map { |_, x, y, w| [((x - l[0][1]) / w).round(1), ((y - l[0][2]) / w).round(1)] } } }
       box = js("const r = document.getElementById('mapsvg').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom];")
       step = rooms.combination(2).map { |m, n| Math.hypot(m[1] - n[1], m[2] - n[2]) }.min
-      one, to = rooms.product([[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [0, 1], [-1, 0], [0, -1]]).map { |r, (x, y)| [r, [r[1] + (x * step), r[2] + (y * step)]] }.find do |_, (x, y)|
-        x.between?(box[0] + 30, box[2] - 30) && y.between?(box[1] + 30, box[3] - 30) && rooms.none? { |_, u, v, _| Math.hypot(u - x, v - y) < step / 2 }
+      one, to = rooms.product([[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [0, 1], [-1, 0], [0, -1]]).map { |r, (x, y)| [r, [r[1] + (x * step), r[2] + (y * step)]] }.find do |from, (x, y)|
+        x.between?(box[0] + 30, box[2] - 30) && y.between?(box[1] + 30, box[3] - 30) && rooms.none? { |_, u, v, _| Math.hypot(u - x, v - y) < step / 2 } &&
+          js("const on = (x, y) => document.elementFromPoint(x, y); const a = on(arguments[0], arguments[1]), b = on(arguments[2], arguments[3]); return !!(a && a.closest('g.room') && b && b.closest('#mapsvg'));", from[1], from[2], x, y) # (the legend may lie over one)
       end
       @d.drag([one[1, 2], [one[1] + 8, one[2] + 5], [(one[1] + to[0]) / 2, (one[2] + to[1]) / 2], to])
-      see("a room is moved with the mouse", until?(6) { apart.(js(where)) != apart.(rooms) }, "#{apart.(rooms).inspect} -> #{apart.(js(where)).inspect}")
+      see("a room is moved with the mouse", until?(6) { apart.(js(where)) != apart.(rooms) }, "#{one.inspect} to #{to.map(&:round).inspect}: #{apart.(rooms).inspect} -> #{apart.(js(where)).inspect}")
     end
     @d.shot("9-studio")
     errors("in the Studio")
@@ -551,6 +570,7 @@ begin
   driver = Driver.new(command, port, caps)
   about = driver.about
   puts "     #{about['browserName']} #{about['browserVersion']} on #{about['platformName']} #{about['safari:platformVersion'] || about['moz:platformVersion']} #{about['safari:deviceName']}"
+  driver.by_script = %w[iphone ipad].include?(kind)
   look = Look.new(driver, game, kind, phone)
   look.run
   code = look.bad.empty? ? 0 : 1

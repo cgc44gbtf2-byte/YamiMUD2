@@ -280,7 +280,7 @@ All endpoints are under `/api/`. GET parameters go in the query string; POST bod
 | GET | `/api/map/info` | `area` | map spaces with their floors, layers, kinds of marker, the area's markers, rooms on one place, how many rooms have no coordinates *(1.1.4)* |
 | GET | `/api/map/links` | `area` | ways out of the area and into it |
 | GET | `/api/map/check` | `area` | the map's part of validation: `severity`, `message`, `rooms` |
-| POST | `/api/map/move` | `area`, `ids` (or `all`), `dx` `dy` `dz`, `check` | moves rooms; `check`: only which would land on another (`clashes`) |
+| POST | `/api/map/move` | `area`, `ids` (or `all`), `dx` `dy` `dz`, `check` | moves rooms; rooms without coordinates that stay get the place where the map shows them, in the same step (`settled`, *1.1.7*); `check`: only which would land on another (`clashes`) |
 | POST | `/api/map/settle` | `area`, `ids`? | gives rooms without coordinates those the map shows them at |
 | POST | `/api/map/floor` | `area`, `space`, `z`, `to`, `link`, `ids`?, `force` | copies a floor, with the ways inside it; `link`: up and down between each room and its copy |
 | POST | `/api/reset/add` | `area`, `room`, `proto`, `limit` | places an NPC or object |

@@ -233,6 +233,17 @@ const { KIND, ENGINE, launch, context } = require("./browsers.js");
     out.long_errors = s.errors.slice(); await s.ctx.close();
   }
 
+  // -- fields that one touches: under 16 px Safari enlarges the page -----------------------------------------------
+  {
+    out.tiny_fields = {};
+    for (const [name, size] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 834, height: 1112 }], ["tablet on its side", { width: 1194, height: 834 }]]) {
+      const s = await fresh({ context: { viewport: size, hasTouch: true, isMobile: true } }); const { p } = s; await s.play();
+      await p.evaluate(() => document.getElementById("open-settings").click()); await s.wait(100);
+      out.tiny_fields[name] = await p.evaluate(() => (!matchMedia("(hover: none) and (pointer: coarse)").matches ? "not touched" : [...document.querySelectorAll("input:not([type=checkbox], [type=range], [type=color]), textarea, select")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => `${e.id || e.getAttribute("aria-label") || e.tagName} ${getComputedStyle(e).fontSize}`)));
+      await s.ctx.close();
+    }
+  }
+
   // -- small screens, the keyboard, names for everything, contrast ----------------------------------------------
   {
     const s = await fresh({ context: { ...pw.devices["iPhone 13"], defaultBrowserType: undefined } }); const { p } = s; await s.play(); await p.evaluate(() => document.activeElement.blur()); await s.wait(150);

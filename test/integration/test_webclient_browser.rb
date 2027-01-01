@@ -260,6 +260,7 @@ class TestWebclientBrowser < Minitest::Test
   end
 
   def check_access
+    @r["tiny_fields"].each { |k, v| assert_empty v, "#{k}: fields with text too small" unless v == "not touched" }
     t = @r["tab"]
     assert t["cmd"]
     %w[top panel-stats cmdform panel-map chat].each { |x| assert_includes t["reached"], x }
