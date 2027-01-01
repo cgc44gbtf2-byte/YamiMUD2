@@ -119,8 +119,12 @@ module YamiMUD
         end
 
         # Moves rooms by dx, dy, dz, from where the map shows them (rooms that
-        # had no coordinates get some). With "check", only says who would be
-        # on whose place. {moved, clashes: [[room, room already there], ...]}
+        # had no coordinates get some). The others stay where the map shows them
+        # as well: rooms without coordinates are laid out around those that have
+        # some, and would follow the moved one, which then seemed not to have
+        # moved. So they get theirs in the same step. With "check", only says who
+        # would be on whose place. {moved, settled, clashes: [[room, room already
+        # there], ...]}
         def map_move(ctx, p)
           key = key!(p)
           scope = draft_scope(ctx, key)
@@ -130,23 +134,25 @@ module YamiMUD
 
           pos = positions(scope.area)
           to = rooms.to_h { |r| [r.id, Room.check_coords((pos[r.id] || [0, 0, 0]).each_with_index.map { |v, i| v + by[i] })] }
-          clashes = clashes_of(scope.area, to)
+          clashes = clashes_of(scope.area, to, pos)
           return { "moved" => 0, "clashes" => clashes } if p["check"] == true
 
-          change(ctx, key, "move #{rooms.size} room#{'s' unless rooms.size == 1} on the map", rooms.map { |r| [:room, r.id] }) do
-            rooms.each { |r| place_room(r, to[r.id]) }
-            rooms.each { |r| scope.area.room_changed(r) }
+          stay = scope.area.rooms.each_value.select { |r| r.coords.nil? && !to.key?(r.id) && pos[r.id] }.to_h { |r| [r.id, Room.check_coords(pos[r.id])] }
+          all = rooms + stay.keys.map { |id| scope.area.rooms[id] }
+          change(ctx, key, "move #{rooms.size} room#{'s' unless rooms.size == 1} on the map", all.map { |r| [:room, r.id] }) do
+            all.each { |r| place_room(r, to[r.id] || stay[r.id]) }
+            all.each { |r| scope.area.room_changed(r) }
             scope.changed!(:meta)
           end
-          { "moved" => rooms.size, "clashes" => clashes }
+          { "moved" => rooms.size, "settled" => stay.size, "clashes" => clashes }
         end
 
         def place_room(room, coords) = room.world ? room.coords = coords : room.load_coords(coords)
 
         # Rooms that would share a place with one that stays: [[id, id], ...].
-        def clashes_of(area, to)
+        def clashes_of(area, to, shown = {})
           there = {}
-          area.rooms.each_value { |r| there[[world.room_space(r), r.coords]] = r.id if r.coords && !to.key?(r.id) }
+          area.rooms.each_value { |r| (at = r.coords || shown[r.id]) && !to.key?(r.id) && there[[world.room_space(r), at]] = r.id }
           to.filter_map { |id, c| (o = there[[world.room_space(area.rooms[id]), c]]) && [id, o] }.first(200)
         end
 

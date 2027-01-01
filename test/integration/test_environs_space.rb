@@ -366,4 +366,54 @@ class TestEnvironsSpace < Minitest::Test
     assert_match(/give a range too/, fail_of { check.("distance" => "exits") })
     check.("range" => 3, "distance" => "exits")
   end
+
+  # (1.1.7) the list showed places that the jump then refused
+  def test_the_list_of_places_has_none_that_the_jump_refuses
+    ranged("warp_drive")
+    open_ = sector("open", [1, 0, 0])
+    shut = { "vans" => "no_vehicles", "sealed" => "no_entry", "warded" => "no_teleport" }.map { |k, flag| sector(k, [0, 1, 0]).tap { |r| r.set_flag(flag) } }
+    # a whole area, and a zone above an area
+    place("closed:one", :space, [0, 0, 1], map_space: "void")
+    place("far:two", :space, [0, 0, 2], map_space: "void")
+    know(@pilot, "closed:one", "far:two")
+    area("closed").replace_restrictions(%w[no_teleport])
+    @world.geography.create("quiet", level: "region", name: "The Quiet").replace_restrictions(%w[no_teleport])
+    area("far").parent = "quiet"
+    geo!
+    shut += [rm("closed:one"), rm("far:two")]
+    @ship.room.set_attr("map_space", "void")
+    [open_, *shut.first(3)].each { |r| r.set_attr("map_space", "void") }
+    geo!
+    assert_equal [open_], @env.jump_targets(@ship, @pilot)
+    shut.each do |r|
+      assert @engine.mapping.known?(@pilot, r)
+      assert_match(/Warp drive cannot reach that place: vehicles cannot go there\./, refused(r), r.id)
+    end
+    list = type(@pilot, "jump")
+    assert_match(/Open/, list)
+    refute_match(/Vans|Sealed|Warded|One|Two/, list)
+    assert_match(/vehicles cannot go there\. 'jump' lists the places it can reach/, type(@pilot, "jump warded"))
+    # for every place that is known: listed exactly when the jump would be taken
+    drive = @env.drive_of(@ship)
+    [*%w[warp_drive jump_drive portal_key]].each do |id|
+      fit(id)
+      listed = @env.jump_targets(@ship, @pilot)
+      @env.places_known(@ship, @pilot).each do |r|
+        assert_equal @env.jump_problem(@ship, @pilot, @env.drive_of(@ship), r).nil?, listed.include?(r), "#{id} #{r.id}"
+      end
+    end
+    fit(drive.id)
+    # open again: listed again
+    shut[2].clear_flag("no_teleport")
+    assert_equal [open_, shut[2]].sort_by(&:name), @env.jump_targets(@ship, @pilot)
+    # closed while the drive charges: nothing is spent
+    before = res(@ship, "reactor_energy")
+    @env.jump(@ship, @pilot, open_)
+    pump(10, step: 0.5)
+    open_.set_flag("no_vehicles")
+    pump(15, step: 0.5)
+    assert_equal "void:here", @ship.room.id
+    assert_match(/The jump fails: Warp drive cannot reach that place: vehicles cannot go there/, said(@pilot))
+    assert_in_delta before, res(@ship, "reactor_energy"), 5
+  end
 end

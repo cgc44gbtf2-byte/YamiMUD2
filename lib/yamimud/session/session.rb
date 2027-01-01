@@ -248,7 +248,10 @@ module YamiMUD
       text = "\n#{text}" if asked && @output_since_prompt && handler.respond_to?(:prompt_gap?) && handler.prompt_gap?(self)
       @output_since_prompt = false
 
-      gmcp("Yami.UI.Line", { "c" => "prompt" }) if @web_ui
+      # The prompt of the game has a place of its own in the web client, which
+      # shows the same in its panels. What anything else asks (a new account's
+      # password, a name, an editor's next line) has to be read.
+      gmcp("Yami.UI.Line", { "c" => handler.is_a?(Handlers::Playing) ? "prompt" : "ask" }) if @web_ui
       connection.write(ANSI.render(text, mode: color_mode, mxp: mxp?, palette: palette))
       protocols&.prompt_end
       @at_prompt = true

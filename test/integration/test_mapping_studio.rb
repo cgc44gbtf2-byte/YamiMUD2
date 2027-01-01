@@ -83,6 +83,26 @@ class TestMappingStudio < Minitest::Test
     assert_equal 404, @o.post("/api/map/move", { "area" => "vale", "ids" => %w[vale:nope], "dx" => 1 })[0]
   end
 
+  # (1.1.7) Rooms without coordinates were laid out again around the one that
+  # had been moved: the map looked as before, and the room as if it came back.
+  def test_the_others_stay_where_the_map_shows_them
+    here = { "area" => "sanctum" } # (the example's first area has no coordinates at all)
+    shown = -> { @o.ok!(@o.get("/api/map", here.merge("z" => 0, "x0" => -50, "x1" => 50, "y0" => -50, "y1" => 50)))["rooms"].to_h { |r| [r["id"].split(":").last, [r["x"], r["y"]]] } }
+    move = ->(**o) { @o.ok!(@o.post("/api/map/move", here.merge(o.transform_keys(&:to_s)))) }
+    assert_equal shown.call.size, @o.ok!(@o.get("/api/map/info", here))["auto"]
+    before = shown.call
+    assert_operator before.size, :>=, 3
+    (one, from), (other, there) = before.first(2)
+    by = { dx: there[0] - from[0], dy: there[1] - from[1] }
+    assert_equal [["sanctum:#{one}", "sanctum:#{other}"]], move.call(ids: ["sanctum:#{one}"], check: true, **by)["clashes"], "a place that is only shown is taken too"
+    r = move.call(ids: ["sanctum:#{one}"], dx: 3, dy: 2)
+    assert_equal [1, before.size - 1], r.values_at("moved", "settled")
+    assert_equal before.merge(one => [from[0] + 3, from[1] + 2]), shown.call, "one is somewhere else, all others where they were"
+    @o.ok!(@o.post("/api/draft/undo", here))
+    assert_equal before, shown.call, "one step back, for all of them"
+    assert_equal 0, move.call(all: true, dx: 1)["settled"]
+  end
+
   def test_settling_and_clashes
     assert_equal 1, post("/api/map/settle")["settled"]
     assert_equal 0, @o.ok!(@o.get("/api/map/info", "area" => "vale"))["auto"]

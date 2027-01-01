@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "timeout"
 require_relative "support"
 
 # A WebSocket client that speaks as the web client does (GMCP subprotocol:
@@ -185,7 +186,8 @@ module WebUIHelpers
   def world(&block)
     q = Queue.new
     @engine.completions.push(lambda { q << begin; [true, block.call(@engine)]; rescue StandardError, ScriptError => e; [false, e]; end })
-    ok, v = q.pop(timeout: 5) || raise(Minitest::Assertion, "the engine did not answer")
+    # (Queue#pop has a timeout of its own only from Ruby 3.2 on)
+    ok, v = Timeout.timeout(5, Minitest::Assertion, "the engine did not answer") { q.pop }
     ok ? v : raise(v)
   end
 

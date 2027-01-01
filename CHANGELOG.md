@@ -2,6 +2,26 @@
 
 Each system has its own document in [docs/](docs/README.md), with its design, configuration, measured performance and tests.
 
+## 1.1.7 — Real browsers
+
+The web client and the Studio were tried in real Firefox, real Safari and on telephones, against a real server. What that found is corrected here, and one more point from the review of 1.1.6. How it was checked: [docs/reports/1.1.7-release.md](docs/reports/1.1.7-release.md).
+
+**Fixed**
+
+- *Web client: questions were hidden.* Whatever asks something other than the game's own prompt was not shown in the browser: the questions when one makes an account, a new password, the lines of an editor, a conversation's choices. One could only guess that an answer was waited for. They are ordinary lines now.
+- *iPad and other tablets.* The page was enlarged when one touched the command line, because its text was 15 px. Safari does that with anything under 16.
+- *Studio map.* In an area whose rooms have no coordinates, a room that was dragged seemed to come back: the others were laid out around it again. They now keep the places where the map shows them, in the same step, which *Undo* takes back as one. A place where such a room is shown counts as taken.
+- On telephones and tablets the buttons at the top were 33 px high. They are 36 now.
+- Apple's browsers drew some symbols of maps and of the Studio's menu as colored pictures.
+- `jump` listed places that no vehicle may enter (`no_vehicles`, `no_entry`, `no_teleport` on a room, its area or a zone above), and then refused them. The list and the jump now ask the same.
+
+**For developers**
+
+- `test/webclient/real.rb` walks through the game and the Studio in the browsers people have: Firefox, Safari, Chrome, an iPhone, an iPad, Android ([how](docs/WEB_CLIENT.md#browsers)). It needs only the browser and its driver.
+- `.github/workflows/browsers.yml` runs that on GitHub's machines, when somebody starts it. Nothing in the engine, its tests, its releases or its updates needs it.
+
+**Upgrading from 1.1.3 to 1.1.6:** put this archive in `deployment/engine/inbox`, then `update import YamiMUD-1.1.7-ready.zip`, `update validate 1.1.7`, `update hotboot 1.1.7`. Configuration and data stay as they are. Browsers that are open take the new client when their page is loaded again.
+
 ## 1.1.6 — Range and pumps
 
 Corrections to drives and pumps that a review of 1.1.5 asked for. How they were checked: [docs/reports/1.1.6-release.md](docs/reports/1.1.6-release.md).

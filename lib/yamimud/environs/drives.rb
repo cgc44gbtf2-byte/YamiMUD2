@@ -31,7 +31,6 @@ module YamiMUD
         return "You do not know such a place." if e.is_a?(Character) && !@engine.mapping.known?(e, dest)
         why = jump_barrier(d, v.room, dest)
         return "#{d.name} cannot reach that place#{": #{why}" if why.is_a?(String)}." if why
-        return "Vehicles cannot go there." if dest.flag?("no_vehicles") || dest.flag?("no_entry") || world.restricted?(dest, "no_teleport")
 
         short = (d["cost"] || {}).find { |r, n| @engine.rpg.resource_value(v, r).to_f < n.to_f }
         short ? "#{v.name} has not enough #{@engine.rpg.defs.resource(short[0])&.name&.downcase || short[0]}: #{short[1].round} needed." : nil
@@ -42,13 +41,15 @@ module YamiMUD
       # What keeps a drive from taking a vessel from one room to another: nil
       # for nothing, true for a place it isn't made for, or why in words. A
       # limit that cannot be checked is not kept, so a distance that nobody
-      # knows is too far.
+      # knows is too far. The list of places asks this as well as the jump, so
+      # whatever depends on the place belongs here.
       def jump_barrier(d, from, room, near = nil)
         return true if room.flag?("vehicle_interior")
 
         flags = d["flags"] || %w[jump_point]
         return true unless flags.empty? || flags.any? { |f| room.flag?(f) }
         return true if d["to"] && !d["to"].include?(at(room).type)
+        return "vehicles cannot go there" if room.flag?("no_vehicles") || room.flag?("no_entry") || world.restricted?(room, "no_teleport")
 
         if d["level"]
           here, there = [from, room].map { |r| world.zone_of(r, d["level"])&.key }

@@ -12,6 +12,9 @@ const str = (v, max = 200) => (v === null || v === undefined || typeof v === "ob
 const num = (v, fallback = 0) => { const n = typeof v === "number" ? v : parseFloat(v); return Number.isFinite(n) ? n : fallback; };
 const arr = (v, max = 2000) => (Array.isArray(v) ? v.slice(0, max) : []);
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+// A symbol as a letter: Apple's browsers draw some as colored pictures unless
+// this invisible mark follows.
+const letter = (s) => (s > "\u02ff" ? `${s}\ufe0e` : s);
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const color = (v) => (/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : "");
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);

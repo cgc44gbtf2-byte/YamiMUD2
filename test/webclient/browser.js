@@ -26,14 +26,14 @@ const HERO = (name) => [
   ["Char.Inventory", { items: [{ id: "i1", name: "a steel sword", qty: 1 }], encumbrance: { weight: 3, capacity: 50, state_name: "Unencumbered" } }]
 ];
 
-const { KIND, launch, context } = require("./browsers.js");
+const { KIND, ENGINE, launch, context } = require("./browsers.js");
 
 (async () => {
   const b = await launch(pw);
   const fresh = async (options = {}) => {
     const ctx = await context(b, options.context || { viewport: options.viewport || { width: 1440, height: 900 } }, options.as); if (options.before) await ctx.addInitScript(options.before);
     const p = await ctx.newPage(); const s = { p, ctx, socks: [], got: [], errors: [], opened: 0 };
-    p.on("pageerror", (e) => s.errors.push(String(e))); p.on("console", (m) => { if (m.type() === "error") s.errors.push(m.text()); });
+    p.on("pageerror", (e) => s.errors.push(String(e))); p.on("console", (m) => { if (m.type() === "error" && !/Viewport argument key .* ignored/.test(m.text())) s.errors.push(m.text()); }); // (WebKit does not know one word that is for Android's keyboard)
     p.on("request", (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) s.errors.push(`outside request: ${r.url()}`); });
     await p.routeWebSocket(/.*/, (ws) => { s.opened += 1; s.ws = ws; ws.onMessage((m) => s.got.push(typeof m === "string" ? m : `> ${m.toString().replace(/\n$/, "")}`)); if (options.greet) options.greet(s); });
     // (the client keeps its parts to itself: the test asks for three of them by the end of the script)
@@ -62,7 +62,8 @@ const { KIND, launch, context } = require("./browsers.js");
     s.g("Char.Login.Result", { success: true }); s.g("Yami.UI.Characters", { account: "mira", names: ["Mira", "Orin"] }); await s.wait(100);
     const n = s.got.length; await p.click("#signin-names button:text('Orin')"); await s.wait(80); out.character_chosen = s.sent(n);
     // a password typed at the terminal's own prompt
-    await s.play("Orin"); s.g("Yami.Input", { masked: true }); await s.wait(80); out.masked_field = await p.evaluate(() => document.activeElement.type);
+    s.g("Yami.UI.Line", { c: "ask" }); s.ws.send(Buffer.from("Choose a password: ")); await s.wait(120); out.asked = await p.evaluate(() => { const l = [...document.querySelectorAll("#out .ln")].pop(); return [l.textContent, l.getBoundingClientRect().height > 0]; });
+    await s.play("Orin"); s.g("Yami.UI.Line", { c: "prompt" }); s.ws.send(Buffer.from("<HP 20/100> ")); await s.wait(120); out.prompted = [await s.text("#prompt"), (await s.text("#out")).includes("<HP")]; s.g("Yami.Input", { masked: true }); await s.wait(80); out.masked_field = await p.evaluate(() => document.activeElement.type);
     const k = s.got.length; await p.keyboard.type("topsecret1"); await p.keyboard.press("Enter"); s.g("Yami.Input", { masked: false }); await s.wait(80); out.masked_sent = s.sent(k);
     await p.fill("#cmd", "password old new"); await p.press("#cmd", "Enter"); await s.wait(100);
     out.after_mask = { text: /topsecret1|hunter22|password old/.test(await p.evaluate(() => document.body.innerText)), stored: /topsecret1|hunter22|password old/.test(await p.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))) };
@@ -232,6 +233,17 @@ const { KIND, launch, context } = require("./browsers.js");
     out.long_errors = s.errors.slice(); await s.ctx.close();
   }
 
+  // -- fields that one touches: under 16 px Safari enlarges the page -----------------------------------------------
+  {
+    out.tiny_fields = {};
+    for (const [name, size] of [["phone", { width: 390, height: 844 }], ["tablet", { width: 834, height: 1112 }], ["tablet on its side", { width: 1194, height: 834 }]]) {
+      const s = await fresh({ context: { viewport: size, hasTouch: true, isMobile: true } }); const { p } = s; await s.play();
+      await p.evaluate(() => document.getElementById("open-settings").click()); await s.wait(100);
+      out.tiny_fields[name] = await p.evaluate(() => (!matchMedia("(hover: none) and (pointer: coarse)").matches ? "not touched" : [...document.querySelectorAll("input:not([type=checkbox], [type=range], [type=color]), textarea, select")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => `${e.id || e.getAttribute("aria-label") || e.tagName} ${getComputedStyle(e).fontSize}`)));
+      await s.ctx.close();
+    }
+  }
+
   // -- small screens, the keyboard, names for everything, contrast ----------------------------------------------
   {
     const s = await fresh({ context: { ...pw.devices["iPhone 13"], defaultBrowserType: undefined } }); const { p } = s; await s.play(); await p.evaluate(() => document.activeElement.blur()); await s.wait(150);
@@ -244,7 +256,7 @@ const { KIND, launch, context } = require("./browsers.js");
     await p.setViewportSize({ width: 390, height: 360 }); await p.tap("#cmd"); s.line("the newest line"); await s.wait(350); out.keyboard = await inside(); out.keyboard.newest = await p.evaluate(() => { const o = document.getElementById("out").getBoundingClientRect(); const l = document.getElementById("out").lastElementChild.getBoundingClientRect(); return l.bottom <= o.bottom + 1 && l.top >= o.top; });
     out.phone_errors = s.errors.slice(); await s.ctx.close();
     const d = await fresh(); await d.play(); await d.p.evaluate(() => document.querySelector(".skip").focus());
-    const seen = []; for (let i = 0; i < 90; i++) { await d.p.keyboard.press("Tab"); const x = await d.p.evaluate(() => { const e = document.activeElement; const c = getComputedStyle(e); return { id: e.id, in: (e.closest("section, aside, header, form, nav") || {}).id || "", ring: (c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 2) || (e.matches("input, textarea") && parseFloat(c.borderTopWidth) >= 1 && c.borderTopColor === (() => { const m = document.createElement("i"); m.style.color = "var(--focus)"; document.body.append(m); const v = getComputedStyle(m).color; m.remove(); return v; })()) }; }); seen.push(x); if (x.id === "chat-list") break; } out.tab = { reached: [...new Set(seen.map((x) => x.in))], cmd: seen.some((x) => x.id === "cmd"), rings: seen.filter((x) => x.id !== "" && !x.ring).map((x) => x.id) };
+    const seen = []; const tab = ENGINE === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab"; /* (on a Mac, Safari goes only to fields with Tab alone) */ for (let i = 0; i < 90; i++) { await d.p.keyboard.press(tab); const x = await d.p.evaluate(() => { const e = document.activeElement; const c = getComputedStyle(e); return { id: e.id, in: (e.closest("section, aside, header, form, nav") || {}).id || "", ring: (c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 2) || (e.matches("input, textarea") && parseFloat(c.borderTopWidth) >= 1 && c.borderTopColor === (() => { const m = document.createElement("i"); m.style.color = "var(--focus)"; document.body.append(m); const v = getComputedStyle(m).color; m.remove(); return v; })()) }; }); seen.push(x); if (x.id === "chat-list") break; } out.tab = { reached: [...new Set(seen.map((x) => x.in))], cmd: seen.some((x) => x.id === "cmd"), rings: seen.filter((x) => x.id !== "" && !x.ring).map((x) => x.id) };
     const names = (q) => d.p.$$eval(q, (l) => l.filter((e) => e.offsetParent && !(e.getAttribute("aria-label") || e.textContent.trim() || (e.labels && e.labels.length) || e.getAttribute("title"))).map((e) => e.outerHTML.slice(0, 120))); out.unnamed = await names("button, input, select, textarea, canvas, [role=meter]");
     await d.p.click("#open-settings"); for (const pg of ["look", "text", "combat", "keys", "chat", "words", "map", "logs", "access"]) { await d.p.click(`.pref-tabs [data-p=${pg}]`); out.unnamed.push(...await names("dialog button, dialog input, dialog select")); } await d.p.click(".pref-tabs [data-p=look]");
     out.contrast = {}; for (const th of ["yamimud", "dark_fantasy", "classic_terminal", "high_contrast", "science_fiction", "minimalist"]) { await d.p.selectOption(".pref-body select", th); out.contrast[th] = await d.p.evaluate(() => { const v = (n) => getComputedStyle(document.documentElement).getPropertyValue(`--${n}`).trim(); const l = (c) => { const f = (i) => { const x = parseInt(c.slice(i, i + 2), 16) / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5); }; const r = (a, b) => { const [x, y] = [l(v(a)), l(v(b))].sort((p, q) => q - p); return Math.round(((x + 0.05) / (y + 0.05)) * 10) / 10; }; return Math.min(r("text", "panel"), r("text", "surface"), r("muted", "panel"), r("muted", "surface"), r("accent", "panel"), r("accent-text", "accent"), r("button-text", "button"), r("link", "terminal"), r("terminal-text", "terminal"), r("good", "panel"), r("bad", "panel"), r("warn", "panel"), r("text", "raised"), r("focus", "surface")); }); }
