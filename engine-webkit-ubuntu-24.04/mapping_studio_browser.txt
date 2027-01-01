@@ -1,9 +1,9 @@
-Run options: -v -n "/browser|script|sheet/" --seed 40678
+Run options: -v -n "/browser|script|sheet/" --seed 63492
 
 # Running:
 
-TestMappingStudioBrowser#test_the_map_in_a_browser = 10.91 s = .
+TestMappingStudioBrowser#test_the_map_in_a_browser = 10.38 s = .
 
-Finished in 10.909234s, 0.0917 runs/s, 2.9333 assertions/s.
+Finished in 10.381676s, 0.0963 runs/s, 3.0824 assertions/s.
 
 1 runs, 32 assertions, 0 failures, 0 errors, 0 skips
