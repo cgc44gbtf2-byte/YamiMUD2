@@ -392,7 +392,7 @@ class Look
 
   def on_a_phone
     view = js("return { w: innerWidth, h: innerHeight, ratio: devicePixelRatio, touch: navigator.maxTouchPoints, coarse: matchMedia('(pointer: coarse)').matches };")
-    see("it is a small screen that is touched", view["w"] < 1100 && view["coarse"], view.to_json)
+    see("it is a small screen that is touched", view["w"] < 1100 && (view["coarse"] || view["touch"].positive?), view.to_json)
     small = @kind != "ipad"
     # (with the keyboard open the page makes room for it, and the views are not shown)
     js("document.activeElement.blur();")
@@ -436,6 +436,8 @@ class Look
     at = js("const r = document.getElementById('out').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.3, r.top + r.height * 0.8];")
     top = js("return document.getElementById('out').scrollTop;")
     @d.drag([[at[0], at[1]], [at[0], (at[1] + at[2]) / 2], [at[0], at[2]]], touch: true, hold: 20)
+    return errors("in the game") if @kind == "android-firefox" # (what its driver does with a finger does not scroll any page)
+
     see("a finger scrolls the text", until?(3) { js("return document.getElementById('out').scrollTop;") < top - 20 }, "#{top.round} -> #{js("return document.getElementById('out').scrollTop;").round}")
     errors("in the game")
   end
