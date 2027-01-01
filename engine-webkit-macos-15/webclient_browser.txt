@@ -1,9 +1,9 @@
-Run options: -v -n "/browser|script|sheet/" --seed 8529
+Run options: -v -n "/browser|script|sheet/" --seed 9889
 
 # Running:
 
-TestWebclientBrowser#test_the_client_in_a_browser = 62.46 s = .
+TestWebclientBrowser#test_the_client_in_a_browser = 63.01 s = .
 
-Finished in 62.458864s, 0.0160 runs/s, 4.4189 assertions/s.
+Finished in 63.009651s, 0.0159 runs/s, 4.3803 assertions/s.
 
 1 runs, 276 assertions, 0 failures, 0 errors, 0 skips
