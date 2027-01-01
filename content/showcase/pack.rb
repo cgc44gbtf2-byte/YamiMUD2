@@ -278,6 +278,9 @@ ways = [
   ["showcase:lands", "south", "front:camp_north", "north"],
   ["showcase:lands", "southwest", "wilds:trailhead", "northeast"],
   ["showcase:lands", "west", "tidegate:road", "east"],
+  ["showcase:lands", "northeast", "saltmere:gate", "southwest"],
+  ["showcase:lands", "northwest", "skyfield:gate", "southeast"],
+  ["showcase:lands", "up", "starport:concourse", "down"],
   ["showcase:lounge", "north", "sanctum:hall", "south"],
   ["showcase:cafeteria", "north", "sanctum:garden", "south"],
   ["sanctum:library", "north", "notes:scriptorium", "south"],
@@ -300,6 +303,15 @@ on :boot do |event|
   lands = world.room("showcase:lands")
   if lands && world.room("tidegate:road") && !lands.description.include?("Tidegate")
     lands.description = "#{lands.description}\nWest, a coast road goes down to Tidegate Harbor, where you can try out maps and travel."
+    lands.area&.room_changed(lands)
+  end
+  signs = { "saltmere:gate" => ["Saltmere", "Northeast, a paved road goes down to the harbor of Saltmere."],
+            "skyfield:gate" => ["Skyfield", "Northwest, a windsock marks the airfield of Skyfield."],
+            "starport:concourse" => ["Starport", "Up a broad ramp is the Starport."] }.select { |id, _| lands && world.room(id) }
+  signs.each_value do |name, text|
+    next if lands.description.include?(name)
+
+    lands.description = "#{lands.description}\n#{text}"
     lands.area&.room_changed(lands)
   end
   hall = world.room("sanctum:hall")

@@ -493,7 +493,12 @@ seen through but not shot through; `opaque` blocks sight; `barrier` and
 reveal nothing beyond them. Accuracy falls off per room (`per_room`),
 weapons have `rooms`, `effective` and `falloff`. `scan [dir]` shows what
 you can see; NPCs shot from out of reach answer by pursuing, taking cover
-or shooting back.
+or shooting back. A vehicle that is locked on to its target aims without
+seeing it, as far as that sensor reaches *(1.1.5)*.
+
+A weapon's own `projectile` counts, whatever action fires it: a torpedo
+tube launches torpedoes *(1.1.5; before, the projectile of the action took
+its place, and ship guns shot arrows)*.
 
 ## Projectiles
 
@@ -633,7 +638,10 @@ with damage and taunts and decays; a target is switched only past
 
 Darkness (lighting), weather (`weather` per condition), cover in the room
 or taken, elevation, room size, safe rooms and the `nofire` exit flag all
-feed detection, accuracy and damage.
+feed detection, accuracy and damage. With the pack `environments`, so do
+water, vacuum and gravity: which weapons work there, how far, how fast and
+how well ([Environments](ENVIRONMENTS.md#fighting)) *(1.1.5)*. All six
+modes ask the same rules.
 
 ## PvP, safe rooms, logging out
 

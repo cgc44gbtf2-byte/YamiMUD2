@@ -22,7 +22,9 @@ class TestMappingRoutes < Minitest::Test
     street(4, y: 1, prefix: "n")
     join("vale:s1", "north", "vale:n1")
     join("vale:s4", "north", "vale:n4")
-    know(walker("Aria", "vale:s1"), "vale:*")
+    a = know(walker("Aria", "vale:s1"), "vale:*")
+    @eco.issue(to: a, cur: "crowns", amount: 50, source: "test", op: "town")
+    a
   end
 
   def test_short_goes_around_a_toll_unless_it_may_pay
@@ -131,6 +133,70 @@ class TestMappingRoutes < Minitest::Test
     assert_equal %w[south], dirs(a, "vale:cellar")
     pump(40, step: 1.0)
     assert_match(/no way/, no_route(a, "vale:cellar"))
+  end
+
+  # (1.1.5) A route never goes by a service that would not take them: its
+  # conditions count as they do on boarding.
+  def test_services_that_do_not_take_them
+    pack("ways", PACK + <<~RUBY)
+      transport_service :barge, name: "The Pilgrims' Barge", kind: :boat, exit: "barge", stops: %w[vale:s1 vale:s4], requires: ["item:vale:pass", "flag:pilgrim"]
+      transport_service :night_cart, name: "The Night Cart", kind: :carriage, exit: "cart", stops: %w[vale:s1 vale:n4], requires: ["time:!day"]
+    RUBY
+    boot(["ways"])
+    street(4)
+    make("vale:n4", [4, 1, 0])
+    join("vale:s1", "barge", "vale:s4", back: "barge")
+    join("vale:s1", "cart", "vale:n4", back: "cart")
+    @world.create_prototype(area("vale"), "pass", "item", { "name" => "a pilgrim's pass", "keywords" => %w[pass] })
+    @m.definitions_changed!
+    a = know(walker("Aria", "vale:s1"), "vale:*")
+    # there is no other way that costs nothing: the barge is not offered
+    why = no_route(a, "vale:s4")
+    assert_match(/The Pilgrims' Barge does not take you: you need a pilgrim's pass\./, why)
+    refute_match(/item:|flag:|vale:/, why, "in words, not in the builders' names")
+    out = gmcp(a, "Yami.Map.Route", "to" => num("vale:s4"), "id" => 1).assoc("Route").last
+    assert_nil out["steps"]
+    assert_match(/Barge does not take you/, out["error"])
+    assert_match(/you need a pilgrim's pass/, type(a, "go barge"), "boarding says the same")
+    @world.spawn("vale:pass", into: a)
+    assert_match(/you do not meet its conditions/, no_route(a, "vale:s4"))
+    a.set_flag("pilgrim")
+    assert_equal %w[barge], dirs(a, "vale:s4")
+    type(a, "go barge")
+    assert_equal "vale:s4", a.room.id
+    # with another way there, that one is given
+    b = know(walker("Bram", "vale:s1"), "vale:*")
+    @eco.issue(to: b, cur: "crowns", amount: 5, source: "test", op: "b")
+    assert_equal %w[s2 s3 s4], path(b, "vale:s4", pay: true)
+    # hours of the day
+    hour = ->(h) { @engine.environment.define_singleton_method(:clock_for) { |r| super(r).tap { |c| c.define_singleton_method(:hour) { h } } } }
+    day = @world.unmet_requirement(["time:!day"], b, rm("vale:s1"))
+    assert_equal day.nil?, (dirs(b, "vale:n4") rescue nil) == %w[cart]
+    assert hour
+  end
+
+  # (1.1.5) Nor by a toll or fare they cannot pay.
+  def test_no_more_than_they_carry
+    a = town
+    assert_equal %w[s2 s3 s4], path(a, "vale:s4", pay: true)
+    b = know(walker("Bram", "vale:s1"), "vale:*")
+    assert_equal %w[n1 n2 n3 n4 s4], path(b, "vale:s4", pay: true), "round about, with an empty purse"
+    @world.unlink(rm("vale:n4"), "south")
+    assert_match(/You do not carry enough money: The bridge toll costs 3/, no_route(b, "vale:s4", pay: true))
+    assert_match(/Add 'pay'/, no_route(b, "vale:s4"))
+    # two tolls, money for one: together they are too much, unless there is a cheaper way
+    @eco.issue(to: b, cur: "crowns", amount: 4, source: "test", op: "b")
+    extra = Struct.new(:name, :id) { def [](k) = { "amount" => 3, "currency" => "crowns" }[k.to_s] }.new("The second gate", "g2")
+    @eco.tolls.register_toll_source(:test) { |_a, from, to, _h| from.id == "vale:s3" && to&.id == "vale:s4" ? [extra] : [] }
+    assert_match(/not carry enough money/, no_route(b, "vale:s4", pay: true))
+    make("vale:x1", [3, -1, 0])
+    make("vale:x2", [4, -1, 0])
+    join("vale:s3", "south", "vale:x1")
+    join("vale:x1", "east", "vale:x2")
+    join("vale:x2", "north", "vale:s4")
+    know(b, "vale:x1", "vale:x2")
+    assert_equal %w[s2 s3 x1 x2 s4], path(b, "vale:s4", pay: true)
+    assert_equal %w[s2 s3 s4], path(a, "vale:s4", pay: true), "who has the money takes the short way"
   end
 
   def test_the_nearest_of_several

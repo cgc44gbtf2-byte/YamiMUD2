@@ -15,11 +15,11 @@ module YamiMUD
     def self.from_h(h)
       zone = new(key: h.fetch("key"), level: h.fetch("level"), name: h["name"] || h["key"], parent: h["parent"])
       zone.description = h["description"].to_s
-      zone.replace_env(Attributes.join(h["env"], h["env_map"]))
+      zone.replace_env(Attributes.read(h, "env", "env_map"))
       zone.replace_rules(h["rules"] || {})
       zone.replace_restrictions(h["restrictions"] || [])
       zone.replace_owners(h["owners"] || [])
-      zone.props = Props.check!(h["props"] || {})
+      zone.props = Props.check!(Attributes.bare(h["props"]))
       zone.records.replace(Records.check_all(h["records"] || {}))
       zone
     end
@@ -46,9 +46,9 @@ module YamiMUD
     def replace_owners(list) = (@owners = Array(list).map { |o| o.to_s.downcase }.uniq.sort.freeze)
 
     def to_h
-      older, newer = Attributes.split(env)
+      older, newer, copy = Attributes.split(env)
       { "key" => key, "level" => level, "name" => name, "parent" => parent, "description" => description,
-        "env" => older, "env_map" => newer, "rules" => rules, "restrictions" => restrictions, "owners" => owners, "props" => props,
+        "env" => older, "env_map" => newer, "rules" => rules, "restrictions" => restrictions, "owners" => owners, "props" => Attributes.with_copy(props, copy),
         "records" => records }.reject { |_, v| v.nil? || v == "" || (v.respond_to?(:empty?) && v.empty?) }
     end
   end
@@ -178,11 +178,13 @@ module YamiMUD
     def to_h
       out = { "format" => FORMAT, "version" => def_version, "levels" => levels,
               "zones" => @zones.values.sort_by(&:key).map(&:to_h), "terrains" => @terrains, "records" => @records }
-      # (a terrain's map layer is kept apart: earlier versions do not know the field)
+      # (a terrain's map layer is kept apart: earlier versions do not know the
+      # field; and a second time among the records, which they do not lose)
       layers = @terrains.filter_map { |id, t| [id, t["layer"]] if t["layer"] }.to_h
       return out if layers.empty?
 
-      out.merge("terrains" => @terrains.transform_values { |t| t.except("layer") }, "terrain_layers" => layers)
+      out.merge("terrains" => @terrains.transform_values { |t| t.except("layer") }, "terrain_layers" => layers,
+                "records" => @records.merge(Attributes::COPY => { "terrain_layers" => layers }))
     end
 
     # strict: a document being checked (draft, revision): problems are kept
@@ -190,6 +192,7 @@ module YamiMUD
     def load(h, strict: false)
       return self unless h.is_a?(Hash)
 
+      h = Attributes.settled(h)
       @def_version = h["version"].to_i
 
       Array(h["zones"]).each do |zh|
@@ -205,9 +208,13 @@ module YamiMUD
         Log.warn("geography: zone #{z.key} has missing parent #{z.parent}; treated as top level")
         z.parent = nil
       end
-      layers = h["terrain_layers"] || {}
+      kept = (h["records"] || {})[Attributes::COPY]
+      kept = kept["terrain_layers"] if kept.is_a?(Hash)
+      layers = h["terrain_layers"] || (kept.is_a?(Hash) ? kept.select { |_, l| Attributes::ID.match?(l.to_s) } : {})
       (h["terrains"] || {}).each { |id, t| @terrains[id] = Terrain.check_data(id, layers[id] ? t.merge("layer" => layers[id]) : t) }
-      @records = Records.check_all(h["records"] || {})
+      @records = Records.check_all((h["records"] || {}).except(Attributes::COPY))
+      # (saved by 1.1.4, without the copies: saved again, with them)
+      mark_unsaved! if !strict && (Array(h["zones"]).any? { |z| Attributes.uncopied?(z, "env_map") } || (h["terrain_layers"] && kept.nil?))
       self
     end
   end

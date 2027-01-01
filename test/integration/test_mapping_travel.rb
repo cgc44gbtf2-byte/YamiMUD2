@@ -360,7 +360,7 @@ class TestMappingTravel < Minitest::Test
     assert_match(/not here\. The next one leaves in/, type(a, "go ferry"))
     at_departure(1)
     assert_match(/does not take you in or on that/, type(a, "go boat"))
-    assert_match(/vehicle cannot take the way/, no_route(a, "isle:s2", pay: true))
+    assert_match(/The Raft does not take you in or on that/, no_route(a, "isle:s2", pay: true))
     assert_equal [%w[ferry], { "crowns" => 2 }], [dirs(a, "isle:s1", pay: true), route(a, "isle:s1", pay: true).tolls]
     # the autopilot waits for it, pays once, and crosses in the ferry's time
     at_departure(7)
@@ -372,6 +372,47 @@ class TestMappingTravel < Minitest::Test
     assert_equal "isle:s1", jeep.room.id, a.heard.last(4).join("\n")
     assert_equal 18, purse(a)
     assert_nil @m.journey(a)
+  end
+
+  # (1.1.5) What a service asks can change while they are on their way: it is
+  # asked again at the stop, before anything is waited for or paid.
+  def test_a_service_that_no_longer_takes_them
+    a = town(4, pack: FERRY.sub("fare: 2", 'requires: ["flag:member"], fare: 2'))
+    street(2, "isle")
+    join("vale:s4", "ferry", "isle:s1", back: "ferry")
+    @m.definitions_changed!
+    know(a, "isle:*")
+    rich(a, 20)
+    assert_match(/does not take you: you do not meet its conditions/, type(a, "travel ##{num('isle:s2')} pay"))
+    a.set_flag("member")
+    type(a, "travel ##{num('isle:s2')} pay")
+    pump(0.6)
+    a.clear_flag("member")
+    pump(60)
+    assert_equal "vale:s4", a.room.id
+    assert_equal 20, purse(a)
+    refute_match(/You wait for/, a.heard.join("\n"), "it does not wait for what would refuse it")
+    assert_equal :paused, state(a)
+    a.set_flag("member")
+    type(a, "travel resume")
+    pump(40)
+    assert_equal ["isle:s2", 18], [a.room.id, purse(a)]
+  end
+
+  def test_a_full_ferry_is_waited_for
+    a = harbor
+    rich(a, 20)
+    b = know(walker("Bram", "vale:s4"), "vale:*", "isle:*")
+    rich(b, 20)
+    @world.move_actor(a, rm("vale:s4"))
+    at_departure
+    type(b, "ferry") # (it takes one)
+    type(a, "travel ##{num('isle:s1')} pay")
+    pump(2)
+    assert_match(/You wait for The Little Boat/, a.heard.join("\n"))
+    assert_equal :walking, state(a)
+    pump(26)
+    assert_equal ["isle:s1", 18], [a.room.id, purse(a)]
   end
 
   def test_a_crossing_that_a_restart_interrupts

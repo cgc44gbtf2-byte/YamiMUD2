@@ -112,7 +112,7 @@ module YamiMUD
     def load_extras(h)
       @parent = h["parent"]
       @description = h["description"].to_s
-      replace_env(Attributes.join(h["env"], h["env_map"]))
+      replace_env(Attributes.read(h, "env", "env_map"))
       replace_rules(h["rules"] || {})
       replace_restrictions(h["restrictions"] || [])
       @records = Records.check_all(h["records"] || {})
@@ -144,11 +144,11 @@ module YamiMUD
 
     # Everything but the rooms (key order matches to_h).
     def meta_h
-      older, newer = Attributes.split(env)
+      older, newer, copy = Attributes.split(env)
       {
         "format" => FORMAT, "key" => key, "name" => name, "parent" => parent, "description" => description,
         "version" => def_version, "builders" => builders, "reset_interval" => reset_interval,
-        "flags" => flags.to_a.sort, "props" => props, "env" => older, "env_map" => newer, "rules" => rules,
+        "flags" => flags.to_a.sort, "props" => Attributes.with_copy(props, copy), "env" => older, "env_map" => newer, "rules" => rules,
         "restrictions" => restrictions, "next_id" => next_id, "rooms" => nil,
         "prototypes" => prototypes.values.sort_by(&:id).map(&:to_h),
         "resets" => resets, "records" => records

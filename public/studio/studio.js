@@ -365,17 +365,17 @@ async function showZone(key) {
 // editors. TABS keeps the order and labels every older caller knows.
 const TABS = [["map", "Map"], ["objects", "Objects"], ["npcs", "NPCs"], ["dialogue", "Dialogue"], ["quests", "Quests"],
   ["mechanisms", "Mechanisms"], ["environment", "Environment"], ["statistics", "Statistics"], ["skills", "Skills"],
-  ["resources", "Resources"], ["equipment", "Equipment"], ["combat", "Combat"], ["vehicles", "Vehicles & Mounts"], ["economy", "Economy"],
+  ["resources", "Resources"], ["equipment", "Equipment"], ["combat", "Combat"], ["vehicles", "Vehicles & Mounts"], ["environs", "Water, Air & Space"], ["economy", "Economy"],
   ["appearance", "Appearance"], ["companions", "Companions"], ["parties", "Parties"], ["notes", "Notes & Boards"], ["extraction", "Extraction"], ["territory", "Territory"], ["property", "Property"], ["warfare", "Faction Warfare"], ["construction", "Construction"], ["achievements", "Achievements & Rankings"], ["presentation", "Presentation"], ["drafts", "Drafts"], ["deployment", "Updates & Deployment"]];
 const VIEWS = { map: () => viewMap(), objects: () => viewObjects(), npcs: () => viewNpcs(), dialogue: () => viewDialogue(), quests: () => viewQuests(),
   mechanisms: () => viewMechanisms(), environment: () => viewEnvironment(), statistics: () => viewStatistics(), skills: () => viewSkills(), resources: () => viewResources(),
-  equipment: () => viewEquipment(), combat: () => viewCombat(), vehicles: () => viewVehicles(), economy: () => viewEconomy(),
+  equipment: () => viewEquipment(), combat: () => viewCombat(), vehicles: () => viewVehicles(), environs: () => viewEnvirons(), economy: () => viewEconomy(),
   appearance: () => viewAppearance(), companions: () => viewCompanions(), parties: () => viewParties(), notes: () => viewNotes(), extraction: () => viewExtraction(), territory: () => viewTerritory(), property: () => viewProperty(), warfare: () => viewWarfare(), construction: () => viewConstruction(), achievements: () => viewAchievements(), presentation: () => viewPresentation(), drafts: () => viewDrafts(), deployment: () => viewDeployment() };
 const NAV = [
   ["World building", [["map", "◫", "Rooms, exits and placements on the map"], ["environment", "☁", "Terrains, climates, calendars"], ["mechanisms", "⚙", "Doors, levers, traps and machines"]]],
   ["Content creation", [["objects", "◇", "Object prototypes"], ["npcs", "☺", "NPC prototypes and live NPCs"], ["dialogue", "❝", "Conversation trees"], ["quests", "✦", "Quest definitions"], ["notes", "✎", "Notes, boards and moderation"]]],
   ["Character systems", [["statistics", "Σ", "Statistics, ranks and modifiers"], ["skills", "⚔", "Skills, techniques, trainers and progression"], ["appearance", "☻", "Appearance, effects and scenes"], ["companions", "♞", "Companions, bonds and growth"], ["parties", "⚇", "Parties and shared rewards"], ["achievements", "★", "Achievements, titles, records, leaderboards and seasons"]]],
-  ["Combat and gameplay", [["combat", "⚔", "Attacks, defences and simulation"], ["equipment", "⛨", "Equipment, sets, upgrades and loot"], ["vehicles", "⛵", "Vehicles and mounts"]]],
+  ["Combat and gameplay", [["combat", "⚔", "Attacks, defences and simulation"], ["equipment", "⛨", "Equipment, sets, upgrades and loot"], ["vehicles", "⛵", "Vehicles and mounts"], ["environs", "≈", "What places do to people; hulls, air, gravity and older areas"]]],
   ["Economy and resources", [["economy", "¤", "Currencies, shops and markets"], ["resources", "♦", "Resources and pools"], ["extraction", "⛏", "Deposits, gathering and yields"]]],
   ["Organizations and warfare", [["territory", "⚑", "Territories, claims and objectives"], ["property", "⌂", "Properties, estates and permissions"], ["warfare", "⚔", "Factions, diplomacy, wars, objectives and supplies"], ["construction", "⌂", "Blueprints, projects, structures and their owners"]]],
   ["Presentation", [["presentation", "▣", "Themes, messages, help, prompts and previews"]]],
@@ -2824,6 +2824,135 @@ async function vehLive(body) {
         el("td", {}, Object.entries(v.aboard).map(([p, l]) => `${p}: ${l.join(", ")}`).join("; ") +
           (v.mounted ? ` — ${v.mounted.rider} rides ${v.mounted.mode}: ${v.mounted.fighting === "rider" ? "fights in person" : "the mount fights"}` : "")),
         el("td", {}, el("button", { onclick: async () => { await api("/api/vehicles/restore", { id: v.id }); showTab("vehicles"); } }, "Restore"))))));
+}
+
+// ---------------------------------------------------------------- environments and vessels
+// Definitions are global records in the geography draft; the values of rooms
+// and what equipment says are fields in their area's draft: undo, review,
+// publishing and rollback are the ones everything else has.
+const ENV_NEW = { gravity_profile: { min: 0, max: 1 }, exposure: { when: { medium: "ground" }, stages: [{ at: 0, message: "" }] }, environment_type: { medium: "ground" }, movement_capability: { media: ["ground"] },
+  vehicle_drive: { charge: 10 }, hull_profile: { media: ["water"] }, life_support_system: { reserve: 120 }, combat_environment: { media: ["ground"] }, environment_trait: {}, atmosphere: { env: { oxygen: 100 } } };
+const ENV_WORD = { environment_type: "kind of environment", atmosphere: "atmosphere", gravity_profile: "gravity profile", movement_capability: "way of moving", exposure: "exposure", environment_trait: "trait", hull_profile: "hull",
+  life_support_system: "life support system", vehicle_drive: "long-distance drive", combat_environment: "rule for weapons" };
+async function viewEnvirons() {
+  const v = clear($("view")); S.envView = S.envView || "definitions";
+  const views = [["definitions", "Definitions"], ["places", "Places"], ["protos", "Equipment and vessels"], ["preview", "Preview"], ["live", "Live (admin)"]];
+  v.append(el("div", { class: "toolbar" }, ...views.map(([id, label]) => el("button", { class: "tool" + (S.envView === id ? " active" : ""), "aria-pressed": String(S.envView === id), onclick: () => { S.envView = id; showTab("environs"); } }, label))));
+  const body = el("div"); v.append(body);
+  const d = S.envDefs = await get("/api/environs/defs");
+  if (!d.active) body.append(el("p", { class: "warn" }, "Environments are not in use: water, air and space are only colors on the map. Add the \"environments\" pack to game.content_packs, or definitions of your own here."));
+  await ({ definitions: envDefinitions, places: envPlaces, protos: envProtos, preview: envPreview, live: envLive })[S.envView](body, d);
+}
+const envPairs = (h) => Object.entries(h || {}).map(([k, x]) => `${k.replace(/_/g, " ")} ${x}`).join(", ");
+function envSummary(type, x) {
+  const list = (l) => (Array.isArray(l) ? l.join("/") : "");
+  return ({
+    environment_type: () => [x.medium, envPairs(x.env), (x.needs || []).length && `needs ${x.needs.join(" or ")}`],
+    atmosphere: () => [Object.entries(x.composition || {}).map(([g, n]) => `${g.replace(/_/g, " ")} ${n}%`).join(", "), envPairs(x.env)],
+    gravity_profile: () => [`${x.min ?? "…"} to ${x.max ?? "…"} g`, x.cost != null && `cost ×${x.cost}`, x.falls != null && `falls ×${x.falls}`],
+    movement_capability: () => [list(x.media), x.everyone ? "everyone" : "only with a flag, equipment or a trait", x.max_depth && `to ${x.max_depth} m deep`, x.max_altitude && `to ${x.max_altitude} m high`, x.skill && `skill ${x.skill}`],
+    exposure: () => [x.measure ? `${x.measure.attribute} ${x.measure.above != null ? `above ${x.measure.above}` : `below ${x.measure.below}`}` : envPairs(Object.fromEntries(Object.entries(x.when || {}).map(([k, y]) => [k, JSON.stringify(y)]))), `up to ${x.severity || "damage"}`, `${(x.stages || []).length} stages`, x.enabled === false && "switched off"],
+    environment_trait: () => [list(x.breathes) && `breathes ${list(x.breathes)}`, (x.grants || []).length && `can ${x.grants.join(", ")}`, envPairs(x.protects)],
+    hull_profile: () => [list(x.media), x.max_depth && `to ${x.max_depth} m deep`, x.max_altitude && `to ${x.max_altitude} m high`, x.engine === false && "no engine", x.sealed && "sealed"],
+    life_support_system: () => [x.resource && `uses ${x.resource}`, x.reserve && `${x.reserve} s reserve`, envPairs(x.env)],
+    vehicle_drive: () => [x.range && `range ${x.range}`, x.charge && `charges ${x.charge} s`, envPairs(x.cost)],
+    combat_environment: () => [list(x.media), `${(x.weapons || []).length} rules`]
+  }[type] || (() => [x.description]))().filter(Boolean).join(" · ");
+}
+function envDefinitions(body, d) {
+  const defs = d.draft || d.live;
+  body.append(el("p", { class: "muted" }, `definitions version ${d.live.version}` + (d.draft ? " · showing the geography draft (publish or discard it in Drafts → Geography draft)" : " · live (edits start a geography draft)") + (d.can_edit ? "" : " · read-only: definitions are global records (admins)")));
+  if ((defs.problems || []).length) body.append(el("ul", {}, ...defs.problems.map((p) => el("li", { class: "error" }, p))));
+  const off = Object.entries(d.switches || {}).filter(([, on]) => !on).map(([k]) => k);
+  if (d.active) body.append(el("p", { class: "muted" }, off.length ? `Switched off in the configuration (environments.*): ${off.join(", ")}` : "Every mechanic is on (configuration: environments.*)."));
+  for (const type of Object.keys(d.record_types)) {
+    const list = defs[type] || []; const word = ENV_WORD[type] || type.replace(/_/g, " ");
+    const det = el("details", { open: type === (S.envOpen || "environment_type"), ontoggle: (ev) => { if (ev.target.open) S.envOpen = type; } }, el("summary", {}, `${word}${/s$/.test(word) ? "" : "s"} (${list.length})`));
+    if (d.can_edit) det.append(el("button", { onclick: () => formModal(`New ${word}`, [["id", ""]], (val) => statRecord(type, val.id.trim(), { name: val.id.trim().replace(/_/g, " "), ...(ENV_NEW[type] || {}) }), { help: "Lower-case letters, digits and _. It goes into the geography draft." }) }, "+ new"));
+    det.append(el("table", {}, ...list.map((x) => { const { id, origin, ...data } = x;
+      return el("tr", { title: x.description || "" }, el("td", {}, x.name || id), el("td", { class: "muted" }, id), el("td", { class: "muted" }, envSummary(type, x)), el("td", {}, el("span", { class: "chip" }, origin || "?")),
+        el("td", {}, d.can_edit ? el("button", { "aria-label": `Edit ${id}`, onclick: () => statRecord(type, id, data) }, "Edit") : "")); })));
+    body.append(det);
+  }
+}
+async function envAreaSelect(change) {
+  const r = await get("/api/environs/areas"); S.envArea = S.envArea && r.areas.some((a) => a.key === S.envArea) ? S.envArea : (r.areas.find((a) => Object.keys(a.unusual).length) || r.areas[0] || {}).key;
+  return el("select", { "aria-label": "Area", onchange: (ev) => { S.envArea = ev.target.value; change(); } }, ...r.areas.map((a) => el("option", { value: a.key, selected: a.key === S.envArea }, `${a.name} (${a.key})${Object.keys(a.unusual).length ? ` — ${Object.entries(a.unusual).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(", ")}` : ""}${a.ordinary ? " — older, not in use" : ""}`)));
+}
+async function envPlaces(body, d) {
+  const out = el("div"); const odd = el("input", { type: "checkbox", checked: S.envOdd !== false, onchange: (ev) => { S.envOdd = ev.target.checked; draw(); } });
+  const draw = async () => {
+    const r = await get("/api/environs/places", { area: S.envArea }); clear(out);
+    if (r.ordinary) out.append(el("p", { class: "warn" }, "This area is older than the environments of this game. Its rooms stay ordinary ones until an admin switches it on (Live)."));
+    const normal = { temperature: 15, pressure: 1, oxygen: 100, gravity: 1, radiation: 0, toxicity: 0, corrosion: 0 };
+    const rows = r.rooms.filter((x) => S.envOdd === false || x.medium !== "ground" || Object.entries(x.values).some(([k, [val]]) => k in normal && val !== normal[k]));
+    const cols = d.place_fields.filter((f) => ["map_layer", "temperature", "pressure", "oxygen", "gravity"].includes(f) || rows.some((x) => x.values[f]));
+    out.append(el("p", { class: "muted" }, `${rows.length} of ${r.total} rooms. Values in bold are the room's own; the rest come from its area, its atmosphere or its kind of place. Choose a value to change it; an empty value takes the room's own away.`),
+      el("div", { class: "dt-scroll" }, el("table", {}, el("tr", {}, el("th", {}, "room"), ...cols.map((c) => el("th", {}, c.replace("map_layer", "kind").replace(/_/g, " ")))),
+        ...rows.map((x) => el("tr", {}, el("td", {}, el("button", { class: "ghost", title: "Preview this place", onclick: () => { S.envRoom = x.id; S.envView = "preview"; showTab("environs"); } }, x.name), el("span", { class: "muted" }, ` ${x.id.split(":")[1]}`)),
+          ...cols.map((c) => { const [val, from] = x.values[c] || ["", ""]; const set = () => formModal(`${c.replace(/_/g, " ")} of ${x.name}`, [["value", from === "room" ? String(val) : ""]], async (n) => { await api("/api/room/set", { id: x.id, field: c, value: n.value.trim() || "none" }); draw(); },
+            { help: from && from !== "room" ? `Now ${val}, from its ${from}.` : "An empty value takes the room's own value away." });
+            return el("td", {}, el("button", { class: "ghost", "aria-label": `${c} of ${x.name}: ${val === "" ? "not set" : val}`, title: from ? `from the ${from}` : "not set", onclick: set }, from === "room" ? el("strong", {}, String(val)) : el("span", { class: "muted" }, val === "" ? "–" : String(val)))); }))))));
+  };
+  body.append(el("div", { class: "toolbar" }, await envAreaSelect(draw), el("label", {}, odd, " only unusual rooms"))); body.append(out); if (S.envArea) await draw();
+}
+async function envProtos(body, d) {
+  const kind = el("select", { "aria-label": "Kind", onchange: () => draw() }, ...[["", "All"], ["item", "Items"], ["npc", "NPCs"], ["vehicle", "Vehicles"]].map(([k, l]) => el("option", { value: k }, l)));
+  const all = el("input", { type: "checkbox", onchange: () => draw() }); const out = el("div");
+  const say = (h) => Object.entries(h).map(([k, x]) => `${k.replace(/_/g, " ")}: ${typeof x === "object" && !Array.isArray(x) ? envPairs(x) : Array.isArray(x) ? x.join(", ") : x}`).join(" · ");
+  const draw = async () => {
+    const r = await get("/api/environs/protos", { kind: kind.value, all: all.checked ? 1 : "" }); clear(out);
+    out.append(el("table", {}, el("tr", {}, ...["prototype", "name", "kind", "what it says", ""].map((h) => el("th", {}, h))), ...r.protos.map((p) => el("tr", {}, el("td", {}, p.id), el("td", {}, p.name), el("td", {}, p.kind), el("td", { class: "muted" }, say(p.environment) || "–"),
+      el("td", {}, el("button", { "aria-label": `Edit ${p.id}`, onclick: () => envProtoForm(p, d, draw) }, "Edit"))))));
+  };
+  body.append(el("p", { class: "muted" }, "What equipment, creatures and vehicles bring: protection, air, ways of moving, hulls, life support, firing arcs. It is kept in the prototype's area draft."),
+    el("div", { class: "toolbar" }, el("label", {}, "Show ", kind), el("label", {}, all, " also those that say nothing"))); body.append(out); await draw();
+}
+function envProtoForm(p, d, done) {
+  const h = JSON.parse(JSON.stringify(p.environment)); const live = d.draft || d.live; const err = el("p", { class: "error", role: "alert" });
+  const row = (label, input, help) => [el("label", { title: help || "" }, label), el("div", { class: "field" }, (() => { input.setAttribute("aria-label", label); return input; })(), help ? el("p", { class: "help" }, `e.g. ${help}`) : "")];
+  const text = (k) => el("input", { value: h[k] == null ? "" : typeof h[k] === "object" ? (Array.isArray(h[k]) ? h[k].join(", ") : Object.entries(h[k]).map(([a, b]) => `${a}=${b}`).join(", ")) : String(h[k]), oninput: (ev) => { const t = ev.target.value.trim(); h[k] = t === "" ? null : ENV_KIND[k] === "list" ? t.split(/[\s,]+/) : ENV_KIND[k] === "pairs" ? Object.fromEntries(t.split(/,/).map((x) => x.split("=").map((y) => y.trim())).filter((x) => x[0]).map(([a, b]) => [a, Number(b)])) : Number(t); } });
+  const pick = (k, type) => el("select", { onchange: (ev) => { h[k] = ev.target.value || null; } }, el("option", { value: "" }, "–"), ...(live[type] || []).map((x) => el("option", { value: x.id, selected: h[k] === x.id }, `${x.name || x.id} (${x.id})`)));
+  const tick = (k) => el("input", { type: "checkbox", checked: h[k] === true, onchange: (ev) => { h[k] = ev.target.checked ? true : null; } });
+  const f = p.kind === "item"
+    ? [row("Protects (what=how much)", text("protects"), "cold=30, pressure=5, vacuum=1"), row("Blocks (what=share 0 to 1)", text("blocks"), "radiation=0.7"), row("Gives ways of moving", text("grants"), "swim, dive, fly, glide, zero_g"), row("Lets one breathe", text("breathes"), "air, water, none"),
+      row("Air for (seconds)", el("input", { value: h.air ? h.air.seconds : "", oninput: (ev) => { h.air = ev.target.value.trim() ? { seconds: Number(ev.target.value) } : null; } })), row("Buoyancy", text("buoyancy")), row("Swimming speed ×", text("swim")), row("Parachute", tick("parachute")), row("Tether", tick("tether")), row("Its own gravity (g)", text("gravity")),
+      row("As a weapon it works in", el("input", { value: h.weapon ? (h.weapon.works || []).join(", ") : "", oninput: (ev) => { const l = ev.target.value.trim(); h.weapon = l ? { works: l.split(/[\s,]+/) } : null; } }), "ground, water, underwater, air, space"), row("Firing arcs", text("arc"), "fore, starboard, aft, port, up, down"), row("Point defense (0 to 1)", text("point_defense")), row("Long-distance drive", pick("drive", "vehicle_drive"))]
+    : [row("Hull", pick("hull", "hull_profile")), row("Life support", pick("life_support", "life_support_system")), row("Built-in drive", pick("drive", "vehicle_drive")), row("Breathes", text("breathes")), row("Ways of moving", text("grants")), row("Protects (what=how much)", text("protects")), row("Blocks (what=share 0 to 1)", text("blocks")), row("Not harmed by", text("immune")), row("Swimming speed ×", text("swim")), row("Rules apply although it is no companion", tick("exposed"))];
+  const save = async () => { err.textContent = ""; try { await api("/api/environs/proto", { id: p.id, environment: h }, { quiet: true }); toast(`${p.id} changed in the draft`); closeModal(); done(); } catch (e) { err.textContent = e.message || String(e); } };
+  UI.openModal([el("h2", {}, `Environment data of ${p.name}`), el("p", { class: "muted" }, p.id), el("div", { class: "fields" }, ...f.flat()), err, el("div", { class: "toolbar" }, el("button", { class: "primary", onclick: save }, "Save to the draft"), el("button", { onclick: closeModal }, "Cancel"))]);
+}
+const ENV_KIND = { protects: "pairs", blocks: "pairs", grants: "list", breathes: "list", immune: "list", arc: "list" };
+function envPreview(body, d) {
+  const room = UI.picker("room", S.envRoom || (S.envArea ? `${S.envArea}:` : ""), (v) => { S.envRoom = v; }, { label: "Room" }); const items = el("textarea", { rows: 3, cols: 50, placeholder: "what they wear: item prototypes, one per line", "aria-label": "Equipment" }, S.envItems || "");
+  const skills = el("input", { value: S.envSkills || "", placeholder: "diving=200, zero_gravity_maneuvering=100", "aria-label": "Proficiencies" }); const flags = el("input", { value: S.envFlags || "", placeholder: "flags: wings gills", "aria-label": "Flags" });
+  const values = el("input", { value: S.envValues || "", placeholder: "other values: temperature=-40, water_depth=60, atmosphere=toxic", "aria-label": "Other values" }); const useDraft = el("input", { type: "checkbox", checked: !!d.draft, disabled: !d.draft }); const out = el("div", { role: "status" });
+  const pairs = (t, num) => Object.fromEntries(t.split(",").map((x) => x.split("=").map((y) => y.trim())).filter((x) => x[0] && x[1] !== undefined && x[1] !== "").map(([k, x]) => [k, num || /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : x]));
+  const run = async () => {
+    S.envRoom = room.querySelector("input").value.trim().toLowerCase();
+    [S.envItems, S.envSkills, S.envFlags, S.envValues] = [items, skills, flags, values].map((x) => x.value.trim()); clear(out); let r;
+    try { r = await api("/api/environs/preview", { room: S.envRoom, items: S.envItems.split(/[\s,]+/).filter(Boolean), skills: pairs(S.envSkills, true), flags: S.envFlags.split(/[\s,]+/).filter(Boolean), values: pairs(S.envValues), draft: useDraft.checked }, { quiet: true }); }
+    catch (e) { out.append(el("p", { class: "error" }, e.message || String(e))); return; }
+    const dur = (n) => (n >= 60 ? `${Math.round(n / 6) / 10} min` : `${n} s`);
+    out.append(el("h3", {}, `${r.name}: ${r.can_go ? "they can go there" : "they cannot go there"}`), r.refusal ? el("p", { class: "warn" }, r.refusal) : "",
+      el("p", {}, { natural: "They can breathe.", thin: "The air is thin.", supply: `They breathe from what they carry, for ${dur(r.air || 0)}.`, none: "They cannot breathe there." }[r.breathing] || r.breathing),
+      el("table", {}, ...r.readings.map(([l, t, w]) => el("tr", {}, el("td", {}, l), el("td", { class: w ? "warn" : "" }, t)))),
+      el("h3", {}, "What it does to them"), r.exposures.length ? el("table", {}, el("tr", {}, ...["exposure", "strength", "goes as far as", "when", "first harm"].map((h) => el("th", {}, h))), ...r.exposures.map((x) => el("tr", {}, el("td", {}, x.name), el("td", {}, `×${x.strength}`), el("td", {}, x.severity),
+        el("td", {}, [x.holds ? `held off for ${dur(x.holds)}` : "", ...x.stages.map((s) => `${dur(s.after)}: ${s.name || "effects"}${s.takes ? ` (${envPairs(s.takes)}${s.every ? ` every ${s.every} s` : ""})` : ""}`)].filter(Boolean).join("; ")), el("td", {}, x.harm_after != null ? dur(x.harm_after) : "–")))) : el("p", { class: "muted" }, "Nothing."),
+      el("h3", {}, "How they can move there"), el("table", {}, ...r.ways.map((w) => el("tr", {}, el("td", {}, w.name), el("td", { class: "muted" }, w.problem || "yes")))));
+  };
+  body.append(el("p", { class: "muted" }, "Somebody with ordinary, full resources. Nothing is created and nobody goes there. Times are those of the definitions; proficiencies that raise Breath are not counted."),
+    el("div", { class: "toolbar" }, room, values), el("div", { class: "toolbar" }, items), el("div", { class: "toolbar" }, skills, flags, el("label", {}, useDraft, " use the draft's definitions"), el("button", { class: "primary", onclick: run }, "Work it out"))); body.append(out); if (S.envRoom) run();
+}
+async function envLive(body) {
+  let r; try { r = await get("/api/environs/live"); } catch (e) { body.append(el("p", { class: "error" }, e.message || String(e))); return; }
+  const areas = (await get("/api/environs/areas")).areas; const put = async (area, on) => { await api("/api/environs/switch", { area, on }); toast(on ? "Environments apply there now" : "Its rooms are ordinary ones now"); showTab("environs"); };
+  body.append(el("p", {}, `${r.summary.exposed} exposed · ${r.summary.vessels} vessels being looked after · ${r.summary.charging} drives charging`),
+    el("h3", {}, "Older areas"), el("p", { class: "muted" }, "Areas that were in the world before environments were stay as they are: every room in them is an ordinary one. Switch one on when it is ready. This takes effect at once."),
+    el("table", {}, ...areas.filter((a) => a.ordinary || Object.keys(a.unusual).length).map((a) => el("tr", {}, el("td", {}, a.name), el("td", { class: "muted" }, a.key), el("td", { class: "muted" }, Object.entries(a.unusual).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(", ") || "nothing unusual"), el("td", {}, el("button", { onclick: () => put(a.key, !!a.ordinary) }, a.ordinary ? "Switch on" : "Switch off"))))),
+    el("h3", {}, "Exposed now"), r.exposed.length ? el("table", {}, ...r.exposed.map((x) => el("tr", {}, el("td", {}, x.name), el("td", { class: "muted" }, x.room || "-"), el("td", {}, x.exposures.join(", ") || "recovering")))) : el("p", { class: "muted" }, "Nobody."),
+    el("h3", {}, "Vessels"), el("table", {}, el("tr", {}, ...["vessel", "where", "hull", "life support", "water", "compartments"].map((h) => el("th", {}, h))), ...r.vessels.map((x) => el("tr", {}, el("td", {}, `${x.name} `, el("span", { class: "muted" }, x.id)), el("td", {}, x.room || "-"), el("td", {}, (x.hull || {}).name || "-"),
+      el("td", {}, x.life_support ? `${x.life_support.state} ${x.life_support.level}%` : "-"), el("td", {}, x.sunk ? "sunk" : x.flooding ? `${x.flooding}%` : "-"), el("td", { class: "muted" }, (x.compartments || []).map((c) => `${c.name}: ${[c.breach && "breached", c.water && `${c.water}% water`, c.pressure != null && `${c.pressure} atm`, c.oxygen != null && `oxygen ${c.oxygen}%`].filter(Boolean).join(", ")}`).join("; ") || "-")))));
 }
 
 // ---------------------------------------------------------------- economy

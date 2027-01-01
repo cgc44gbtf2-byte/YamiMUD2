@@ -42,6 +42,7 @@ module YamiMUD
       include Achievements::PackDSL
       include Property::PackDSL
       include Mapping::PackDSL
+      include Environs::PackDSL
 
       # What the pack has declared so far (the loader reads these).
       attr_reader :pack_name, :root, :definitions, :commands, :hooks, :channels, :kinds, :timers, :msdp_variables, :gmcp_packages
@@ -60,7 +61,8 @@ module YamiMUD
         @gmcp_packages = []
         @included = Set.new
         (Registry::BUILTIN_KINDS - %i[help_topic help_details help_category presentation_theme message_template combat_narration web_theme web_client
-                                  map_space map_layer map_marker_type map_marker map_overlay transport_service world_level]).each { |k| add_kind_method(k) }
+                                  map_space map_layer map_marker_type map_marker map_overlay transport_service world_level] -
+           (Environs::Schema::KINDS + Environs::Schema::PACK_KINDS).map(&:to_sym)).each { |k| add_kind_method(k) }
       end
 
       # -- definitions -------------------------------------------------------
@@ -231,6 +233,19 @@ module YamiMUD
       # (1.1.2) Is that pack on, and before this one in game.content_packs?
       # For what a pack adds only beside another: pack?(:combat).
       def pack?(name) = @earlier_packs.include?(name.to_s)
+
+      # Names the packs this one builds on. Each has to be in
+      # game.content_packs before it; otherwise loading stops here and says
+      # what is missing, not later with a definition nobody finds.
+      def depends_on(*packs)
+        missing = packs.flatten.map(&:to_s) - @earlier_packs
+        (@dependencies ||= []).concat(packs.flatten.map(&:to_s))
+        return if missing.empty?
+
+        raise ContentError, "#{pack_name} needs #{missing.join(', ')}: put #{missing.size == 1 ? 'it' : 'them'} before #{pack_name} in game.content_packs"
+      end
+
+      def dependencies = @dependencies || []
 
       # Evaluates another Ruby file from inside this pack's directory.
       def include_file(relative)

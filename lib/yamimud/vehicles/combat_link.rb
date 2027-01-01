@@ -184,9 +184,11 @@ module YamiMUD
         return unless controllable?(v)
 
         o = e[:outcome]
-        amount = e[:amount].to_f
-        damage_components(v, o&.part, amount, e)
-        occupant_damage(v, amount, o, e)
+        amount = e[:amount].to_f - shield_took(v)
+        if amount >= 0.05
+          damage_components(v, o&.part, amount, e)
+          occupant_damage(v, amount, o, e)
+        end
         evaluate_damage(v)
         mark(v)
       end
@@ -433,6 +435,7 @@ module YamiMUD
         end
         evaluate_damage(v)
         prepare(v) if interior_def(v) && !interior_of(v)
+        @engine.environs.refitted(v)
         history!(v, by || "staff", "restored")
         dirty(v)
         mark(v)
@@ -443,7 +446,7 @@ module YamiMUD
 
       # A gunner (or the pilot) fires a hardpoint weapon at a target. The
       # weapon's channel is its slot: each turret works independently.
-      def gun(actor, target, hardpoint: nil)
+      def gun(actor, target, hardpoint: nil, part: nil)
         v = vehicle_of(actor) || vd_remote_of(actor) or raise ValidationError, "You aren't crewing anything."
         raise ValidationError, "Combat is not enabled here." unless combat.enabled?
 
@@ -470,7 +473,8 @@ module YamiMUD
         ranged = prof.values.any? { |p| p["range"] || p["ammo"] || p["rooms"] }
         action = ranged ? (combat.defs.actions_in("ranged_attack").first&.id || "shoot") : combat.policy("basic_action")
         combat.engage(v, target) unless combat.hostile?(v, target)
-        combat.act(actor, action, target: target, as: v, item: item, channel: controller(v).equal?(actor) && !hardpoint ? nil : channel)
+        combat.act(actor, action, target: target, as: v, item: item, data: part ? { part: part } : nil,
+                                  channel: controller(v).equal?(actor) && !hardpoint ? nil : channel)
       end
 
       # Ramming: a collision. Both take damage from the attacker's mass and

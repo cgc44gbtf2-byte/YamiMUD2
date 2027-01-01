@@ -58,7 +58,14 @@ module YamiMUD
         return {} unless room
 
         cache = (@env_cache ||= {})
-        cache[room.id] ||= compute_env(room)
+        hit = cache[room.id]
+        return hit[1] if hit && hit[0].equal?(room)
+
+        out = compute_env(room)
+        # (a draft's room has the id of the live one: it is worked out each
+        # time, and never kept in the live one's place)
+        cache[room.id] = [room, out] if self.room(room.id).equal?(room)
+        out
       end
 
       def terrain_of(room) = terrain(env(room)["terrain"] || "default")

@@ -155,6 +155,8 @@ module YamiMUD
       # -- help and prompts ------------------------------------------------------------------------------
 
       def help = (@help ||= Help.new(self))
+      # the game's policies and terms of service
+      def policies = (@policies ||= Policies.new(@engine))
       # the character score sheet
       def score = (@score ||= Score.new(@engine))
       def prompt(session) = Prompt.new(self).render(session)

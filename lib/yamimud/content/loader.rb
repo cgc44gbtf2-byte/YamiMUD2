@@ -15,6 +15,9 @@ module YamiMUD
 
       attr_reader :loaded
 
+      # Areas the last seeding brought into the world: {key => pack}.
+      def newly_seeded = @newly_seeded || {}
+
       # The content pack whose seed files define an area (nil for
       # areas builders made): the context in which names resolve
       # (Content::Names).
@@ -151,7 +154,7 @@ module YamiMUD
           problems << "command '#{cname}': invalid name" unless Commands::Registry::NAME_PATTERN.match?(cname)
           problems << "command '#{cname}': no handler" unless block
           existing = @engine.commands.find(cname)
-          if existing && existing.owner != owner && !opts[:override]
+          if existing && existing.owner != owner && !opts[:override] && !Commands::Registry::YIELDING.include?(existing.owner)
             problems << "command '#{cname}' already registered by #{existing.owner} (use override: true)"
           end
           unknown = opts.keys - %i[aliases capability category usage help priority abbrev hidden override]
@@ -235,6 +238,7 @@ module YamiMUD
         applied = store.read_json(World::SeedExpansion::APPLIED_FILE) || {}
         changed = false
         expansions_changed = false
+        @newly_seeded = {}
         @loaded.each_key do |name|
           changed = true if seed_zones(name, store, seeded)
           dir = File.join(pack_dir(name), "world")
@@ -265,6 +269,7 @@ module YamiMUD
             doc = doc.except("parent") if doc["parent"] && !zone_stored?(store, doc["parent"])
             store.write_json(target, doc) unless store.exist?(target)
             seeded[key] = { "pack" => name, "at" => Time.now.utc.iso8601 }
+            @newly_seeded[key] = name
             changed = true
             Log.info("seeded area #{key} from content pack #{name}")
           end

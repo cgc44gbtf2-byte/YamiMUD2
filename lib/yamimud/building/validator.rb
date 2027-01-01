@@ -17,7 +17,7 @@ module YamiMUD
       end
 
       BUILTIN_ROOM_FLAGS = %w[dark safe private solitary no_npc no_teleport no_recall no_map no_weather no_build
-                              indoors no_entry isolated].freeze
+                              indoors no_entry isolated vehicle_interior].freeze
 
       def initialize(engine)
         @engine = engine
@@ -57,6 +57,7 @@ module YamiMUD
         check_records
         check_reachability
         check_map
+        sort_findings(Environs::Checks.new(@engine).area(@area))
         Report.new(@errors, @warnings, @infos)
       end
 

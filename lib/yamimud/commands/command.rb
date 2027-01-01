@@ -42,6 +42,10 @@ module YamiMUD
     # the pack restores the original.
     class Registry
       NAME_PATTERN = /\A[a-z][a-z0-9_-]{0,23}\z/
+      # Owners whose commands a pack may shadow without `override: true`: names
+      # the engine took later than the games that use them (1.1.5: "swim",
+      # "wizlist").
+      YIELDING = %i[environs about].freeze
 
       def initialize
         @stacks = {}
@@ -54,7 +58,7 @@ module YamiMUD
         raise ContentError, "command '#{name}' needs a handler block" unless block
 
         stack = (@stacks[name] ||= [])
-        if !stack.empty? && !override && stack.last.owner != opts.fetch(:owner, :core)
+        if !stack.empty? && !override && stack.last.owner != opts.fetch(:owner, :core) && !YIELDING.include?(stack.last.owner)
           raise ContentError, "command '#{name}' already registered by #{stack.last.owner} (use override: true)"
         end
 

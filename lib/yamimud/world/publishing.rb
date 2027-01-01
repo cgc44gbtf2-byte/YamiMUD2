@@ -16,9 +16,10 @@ module YamiMUD
       def self.detached_area(doc)
         raise ValidationError, "not an area document" unless doc.is_a?(Hash)
 
+        doc = Attributes.settled(doc)
         area = Area.new(key: doc.fetch("key"), name: doc["name"] || doc["key"], builders: doc["builders"] || [],
                         reset_interval: doc["reset_interval"] || 600, flags: doc["flags"] || [],
-                        props: doc["props"] || {})
+                        props: Attributes.bare(doc["props"]))
         area.load_extras(doc)
         Array(doc["prototypes"]).each do |ph|
           proto = Prototype.from_h(ph)

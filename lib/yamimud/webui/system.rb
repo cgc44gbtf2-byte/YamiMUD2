@@ -212,6 +212,7 @@ module YamiMUD
         try("techniques") { @engine.autotech.send_techniques(char); @engine.autotech.send_protocol(char, force: true) } if @engine.combat.enabled?
         try("money") { session.gmcp("Char.Wallet", @engine.economy.wallet_payload(char)) } if @engine.economy.defs.currencies.any?
         try("vehicle") { @engine.vehicles.send_vehicle(session, force: true) } if @engine.vehicles.enabled?
+        try("environment") { @engine.environs.send_environment(session, force: true) } if @engine.environs.active?
         try("companions") { @engine.companions.send_protocol(char, force: true) } if @engine.companions.active?
         try("party") { @engine.parties.send_protocol(char, force: true) } if @engine.parties.active?
         try("achievements") { @engine.achievements.refresh_protocol(char) } if @engine.achievements.active?

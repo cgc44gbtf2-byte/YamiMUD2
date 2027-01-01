@@ -76,7 +76,7 @@ A pack's packages go when it is unloaded and are replaced when it is reloaded. T
 
 Names cover the messages under them: `Char.Login` is `Char.Login.Default`, `.Credentials` and `.Result`. `Core` (`Hello`, `Supports`, `Ping`, `Goodbye`) is always there and isn't listed.
 
-With every bundled pack loaded, 59:
+With every bundled pack loaded, 60:
 
 | From | Packages (all version 1) |
 |---|---|
@@ -85,7 +85,8 @@ With every bundled pack loaded, 59:
 | Statistics, resources, skills | `Char.Stats`, `Char.Vitals`, `Char.Resources`, `Char.Skills` |
 | Combat | `Char.Combat`, `Char.Techniques`, `Char.Autotech` |
 | Equipment | `Char.Equipment`, `Char.Inventory`, `Char.Crafting` |
-| Vehicles | `Char.Vehicle` |
+| Vehicles | `Char.Vehicle` (with `environment` for vessels, 1.1.5) |
+| Environments | `Char.Environment` ([what it says](ENVIRONMENTS.md#gmcp)), only with the pack `environments` *(1.1.5)* |
 | Economy | `Char.Wallet`, `Economy.Notice`, `Economy.Shop`, `Economy.Market`, `Economy.Business`, `Economy.Trade`, `Economy.Shipment` |
 | Appearance | `Room.Occupants`, `Char.Appearance`, `Char.Look` |
 | Companions | `Companion.List`, `Companion.Status`, `Companion.Stats`, `Companion.Resources`, `Companion.Abilities`, `Companion.Equipment`, `Companion.Bond`, `Companion.Progression`, `Companion.Appearance` |

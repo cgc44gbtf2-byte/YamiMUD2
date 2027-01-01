@@ -41,8 +41,10 @@ class TestWebclientBrowser < Minitest::Test
     check_errors
     check_signing_in
     check_what_is_shown
+    check_places
     check_injection
     check_fights
+    check_dragging_and_other_browsers
     check_command_line
     check_map
     check_settings
@@ -83,6 +85,21 @@ class TestWebclientBrowser < Minitest::Test
     refute_match(/javascript/, @r["panel"])
   end
 
+  # (1.1.5) Only what matters where the character is.
+  def check_places
+    e = @r["env"]
+    assert_equal [false, true, false], e.values_at("plain", "shown", "again"), "an ordinary place has no panel"
+    assert_match(/Under water \| Air: an air tank \| 5m 0s/, e["deep"])
+    assert_match(/Cold water \| strong.*Radiation \| level 12, wearing off/, e["deep"])
+    assert_match(/Depth \| 31 m.*Pressure \| 4.1 atm.*Current \| 3 east/, e["deep"])
+    assert_match(/You can \| diving\z/, e["deep"])
+    refute_match(/Gravity|Altitude|Oxygen/, e["deep"], "nothing about what is as usual")
+    assert_match(/In <b>space<\/b>.*You cannot breathe here.*Gravity \| 0 g/, e["space"])
+    assert_match(/Outside \| Underwater, 120 m deep.*Heading \| north.*Life support \| reserve, 4m 0s.*Water in it \| 13%, leaning 6°.*engine room: breached, 40% water, oxygen 80%.*Drive \| Jump drive/, e["vessel"])
+    refute_match(/Life support|Outside|Heading/, e["jeep"], "a car has none of it")
+    assert_equal "left", e["old"].to_s
+  end
+
   def check_injection
     i = @r["injection"]
     assert_nil i["hit"]
@@ -109,6 +126,28 @@ class TestWebclientBrowser < Minitest::Test
     assert_equal ["perform heavy strike"], @r["hot_click"]
     assert_equal ["perform heavy strike @aaaaaaaaaaaa"], @r["aimed"]
     refute @r["fight_after"]
+  end
+
+  # (1.1.5) The same with a mouse in Chromium, as DuckDuckGo's app has it on
+  # Android and Windows (Chromium's engine without notifications), without what
+  # only Chromium has and with buttons that cannot be dragged (as in Firefox),
+  # and where nothing may be stored. YAMIMUD_BROWSER=firefox runs all of this
+  # file in Playwright's Firefox, webkit in its WebKit, where installed.
+  def check_dragging_and_other_browsers
+    refute_empty @r["others"]
+    @r["others"].each do |as, o|
+      first = o["before"].first(2)
+      row = ->(at) { [*first, *([""] * 7)].tap { |l| l[at] = "steel sword" } }
+      assert_equal [1, 1], o["seen"], "#{as}: a label follows the mouse, and one place is marked"
+      assert_equal row[6], o["item"], "#{as}: an item from the panel to the hotbar"
+      assert_empty o["clicked"], "#{as}: which is no click"
+      assert_equal [row[4]] * 3, o.values_at("moved", "escaped", "nowhere"), "#{as}: to another place; Escape and an empty place change nothing"
+      assert_equal ["wear sword"], o["works"], as
+      assert_equal ["left:stats", "right:stats", 1], o["panel"], "#{as}: a panel by its title, to before the map"
+      assert_equal ["true", 0, "minimalist", true, ["look"], true], o.values_at("folded", "ghosts", "theme", "atlas", "after", "signin"), as
+      assert_equal as != "duckduckgo", o["desktop"], "#{as}: messages on the desktop are offered only where there are such"
+      assert_equal "nebula", o["again"], "#{as}: with nothing kept, the game's own look"
+    end
   end
 
   def check_command_line

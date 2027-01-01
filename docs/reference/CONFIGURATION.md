@@ -2,9 +2,9 @@
 
 # Configuration Reference
 
-Every setting of YamiMUD 1.1.4, from the annotated [config/yamimud.yml](../../config/yamimud.yml) (copy it, or set only what you change: everything has a default). Running a server: [Server Administration](../guides/SERVER_ADMINISTRATION.md), [OPERATIONS.md](../OPERATIONS.md#configuration).
+Every setting of YamiMUD 1.1.5, from the annotated [config/yamimud.yml](../../config/yamimud.yml) (copy it, or set only what you change: everything has a default). Running a server: [Server Administration](../guides/SERVER_ADMINISTRATION.md), [OPERATIONS.md](../OPERATIONS.md#configuration).
 
-[server](#server) · [network](#network) · [storage](#storage) · [security](#security) · [scripts](#scripts) · [metrics](#metrics) · [game](#game) · [showcase](#showcase) · [appearance](#appearance) · [vehicles](#vehicles) · [parties](#parties) · [extraction](#extraction) · [territory](#territory) · [warfare](#warfare) · [achievements](#achievements) · [construction](#construction) · [property](#property) · [notes](#notes) · [gear](#gear) · [localization](#localization) · [presentation](#presentation) · [rpg](#rpg) · [studio](#studio) · [ai](#ai) · [env](#env) · [world](#world) · [mapping](#mapping) · [tls](#tls) · [websocket](#websocket) · [webclient](#webclient) · [protocols](#protocols) · [mssp](#mssp) · [mudlet](#mudlet) · [logging](#logging) · [deployment](#deployment) · [combat](#combat)
+[server](#server) · [network](#network) · [storage](#storage) · [security](#security) · [scripts](#scripts) · [metrics](#metrics) · [game](#game) · [showcase](#showcase) · [appearance](#appearance) · [vehicles](#vehicles) · [parties](#parties) · [extraction](#extraction) · [territory](#territory) · [warfare](#warfare) · [achievements](#achievements) · [construction](#construction) · [property](#property) · [notes](#notes) · [gear](#gear) · [localization](#localization) · [presentation](#presentation) · [rpg](#rpg) · [studio](#studio) · [ai](#ai) · [env](#env) · [world](#world) · [mapping](#mapping) · [environments](#environments) · [tls](#tls) · [websocket](#websocket) · [webclient](#webclient) · [protocols](#protocols) · [mssp](#mssp) · [mudlet](#mudlet) · [logging](#logging) · [deployment](#deployment) · [combat](#combat)
 
 ## server
 
@@ -14,8 +14,12 @@ Every setting of YamiMUD 1.1.4, from the annotated [config/yamimud.yml](../../co
 | `server.pulse` | `0.1` | max seconds the loop sleeps between wake-ups |
 | `server.prompt_quiet` | `0.8` | output nobody typed for (a fight) shares one prompt, once quiet this long (0: a prompt after every line) |
 | `server.prompt_hold` | `3` | ...and at least this often while it goes on |
-| `server.banner_file` | `null` | optional text shown before login (%{name}, %{version}, %{online}); null: a plain line |
+| `server.banner_file` | `null` | optional text shown before login (%{name}, %{version}, %{online}, %{logo}); null: the greeting below |
+| `server.banner_art` | `true` | greet with the YamiMUD logo in text while the name above begins with YamiMUD; false, or another name: one line |
 | `server.motd_file` | `null` | optional text shown after entering the game; null: none |
+| `server.policy_file` | `null` | the policies and terms of service that 'policies' shows; null: docs/POLICIES.md, while the name above begins with YamiMUD |
+| `server.policy_contact` | `null` | whom to ask about personal data, e.g. "privacy@example.org"; shown in their section on privacy |
+| `server.policy_retention` | `null` | how long which data are kept, in a sentence; shown there too |
 
 ## network
 
@@ -107,7 +111,7 @@ Every setting of YamiMUD 1.1.4, from the annotated [config/yamimud.yml](../../co
 |---|---|---|
 | `game.start_room` | `"sanctum:hall"` |  |
 | `game.content_dir` | `"auto"` | auto: the current release's content under bin/yamimud-supervisor, else content/ |
-| `game.content_packs` |  |  |
+| `game.content_packs` |  | The 24 engine packs, the four optional environment packs and the showcase. The order matters. Without the environment packs, water, air and space are only colors on the map. "environments" is the base of the three after it; each of those works without the other two (docs/ENVIRONMENTS.md). |
 | `game.strict_content` | `true` | refuse to boot if any pack fails to load; false: skip it and go on |
 | `game.content_pinning` | `"auto"` | auto: if data/content.lock exists, refuse changed packs (bin/yamimud --pin-content) |
 | `game.suggestions` | `true` | required: refuse any unpinned pack; off: never check a mistyped command or name is answered with near ones ("Did you mean 'equipment'?"); never run |
@@ -378,6 +382,33 @@ Every setting of YamiMUD 1.1.4, from the annotated [config/yamimud.yml](../../co
 | `mapping.max_notes` | `100` | notes about places, |
 | `mapping.max_bookmarks` | `100` | bookmarks |
 | `mapping.max_routes` | `30` | and saved routes |
+
+## environments
+
+| Setting | Default | |
+|---|---|---|
+| `environments.enabled` | `true` | false: attributes such as gravity are shown on maps and do nothing |
+| `environments.aquatic` | `true` | swimming, diving, currents, waves |
+| `environments.aviation` | `true` | flying, falling, height limits, wind |
+| `environments.space` | `true` | weightlessness, orbit, drives |
+| `environments.oxygen` | `true` | breath, air supplies, drowning, suffocation |
+| `environments.atmosphere` | `true` | poisonous and corrosive air or water |
+| `environments.gravity` | `true` | weight, effort, falls and blows by gravity |
+| `environments.radiation` | `true` |  |
+| `environments.pressure` | `true` | the deep, thin air, vacuum, depth limits of hulls |
+| `environments.temperature` | `true` | cold and heat |
+| `environments.buoyancy` | `true` | what floats and what sinks |
+| `environments.flooding` | `true` | water in damaged hulls |
+| `environments.vehicle_damage` | `true` | breaches, crushing, crashes |
+| `environments.life_support` | `true` | air, warmth and gravity aboard, and what they use |
+| `environments.combat` | `true` | weapons under water and without weight |
+| `environments.severity` | `death` | how far places may harm anyone: warn, penalty, damage (never the last point) or death |
+| `environments.sinking` | `wreck` | a sinking vessel, unless its hull says: event, strand, wreck (lies on the bottom) or destroy |
+| `environments.npcs` | `companions` | who besides players is affected: companions, all or none |
+| `environments.offline` | `false` | does exposure go on for someone whose connection is lost? |
+| `environments.interval` | `2.0` | seconds between looks at someone who is exposed; nobody else is looked at |
+| `environments.vehicle_interval` | `4.0` | the same for a vessel with a leak, a fire in its life support or people breathing its air |
+| `environments.gmcp` | `true` | Char.Environment |
 
 ## tls
 

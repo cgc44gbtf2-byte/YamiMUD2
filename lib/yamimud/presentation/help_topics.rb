@@ -260,9 +260,9 @@ module YamiMUD
 
             'avoid' leaves out what you name: a terrain, a hazard or 'hostile'. Example: travel harbor avoid swamp hostile.
 
-            While you travel, every step is an ordinary move. You walk at the usual speed, spend stamina as usual and never skip a room. You stop, and are told why, when a fight starts, when you are stunned, when a door is locked, when you may not enter a room, or when you type a direction yourself. If a way has changed, another one is looked for.
+            While you travel, every step is an ordinary move. You walk at the usual speed, spend stamina as usual and never skip a room. You stop, and are told why, when a fight starts, when you are stunned, when a door is locked, when you may not enter a room, or when you type a direction yourself. The way ahead is checked before every step. If it has changed, another one is looked for. In a vehicle the autopilot does the same.
 
-            Tolls and fares are never paid without your permission. Add 'pay' to allow them; you never pay more than the route said at the start.
+            Tolls and fares are never paid without your permission. Add 'pay' to allow them; you never pay more than the route said at the start, and no route costs more than the money you carry. A ferry or train is part of a route only if you meet its conditions. If you do not, you are shown another way, or told why there is none.
 
             Your journey pauses when you lose your connection or the game restarts. Nothing moves you until you type 'travel resume'.
           TEXT
@@ -311,9 +311,9 @@ module YamiMUD
           text: <<~TEXT,
             A transport service connects two places, for example a ferry between two piers. You use it like an exit: type its name in the room where it stops. The game may have ferries, trains, lifts, portals or other kinds.
 
-            Some services take only travelers on foot, others also mounts or vehicles. Some services leave at fixed times. If you type the exit too early, you are told how long the wait is. Some have a limited number of seats, and some ask for a fare, which is taken when you board.
+            Some services take only travelers on foot, others also mounts or vehicles. Some ask for more, for example a pass that you must carry. Some services leave at fixed times. If you type the exit too early, you are told how long the wait is. Some have a limited number of seats, and some ask for a fare, which is taken when you board.
 
-            'map transport' lists the services you know, with their stops, fares and next departures. You know a service once you have seen one of its stops. 'route' and 'travel' use them too: waiting time is counted, and the fare is paid only if you add 'pay'.
+            'map transport' lists the services you know, with their stops, fares and next departures. You know a service once you have seen one of its stops. 'route' and 'travel' use them too: waiting time is counted, the fare is paid only if you add 'pay', and a service that would not take you is left out.
           TEXT
           commands: [["map transport", "the services you know"], ["route <place>", "the way there, services included"], ["travel <place> pay", "go there and pay fares and tolls"]],
           examples: [["map transport", "when does the ferry leave?"], ["travel island pay", "take the ferry and pay for it"]],
@@ -500,7 +500,9 @@ module YamiMUD
         "look" => { examples: ["look", "look guard", "look in chest"], related: %w[exits map examine], arguments: { "<target>" => "something or someone here" } },
         "say" => { examples: ["say hello there"], related: %w[tell chat emote] },
         "tell" => { examples: ["tell Aria meet me at the gate"], related: %w[say reply chat] },
-        "who" => { related: %w[tell chat] },
+        "who" => { related: %w[tell chat wizlist] },
+        "wizlist" => { examples: %w[wizlist], related: %w[who tell policies] },
+        "policies" => { examples: ["policies", "policies 3", "policies fair play", "policies all"], related: %w[wizlist getting_started] },
         "help" => { examples: ["help", "help combat", "help search equipment", "help companion", "help topics", "help newplayer"],
                     related: %w[getting_started preferences], arguments: { "<topic>" => "a topic, command or category", "<words>" => "words to look for" } },
         "inventory" => { examples: %w[inventory], related: %w[equipment get drop give] },

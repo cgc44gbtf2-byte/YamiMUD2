@@ -12,7 +12,11 @@ module YamiMUD
         "name" => "YamiMUD",
         "pulse" => 0.1,
         "banner_file" => nil,
-        "motd_file" => nil
+        "banner_art" => true,            # the logo in text at sign-in, while the name is the engine's
+        "motd_file" => nil,
+        "policy_file" => nil,            # the policies and terms of service; nil: docs/POLICIES.md while the name is the engine's
+        "policy_contact" => nil,         # what stands behind "Privacy contact:" there
+        "policy_retention" => nil        # and behind "Data retention:"
       },
       "localization" => {
         "locale" => "en"                 # the game's language (docs/LOCALIZATION.md)
@@ -296,6 +300,20 @@ module YamiMUD
         "gmcp" => true,                # Yami.Map for clients other than the web client
         "max_marks" => 100, "max_notes" => 100, "max_bookmarks" => 100, "max_routes" => 30 # per character
       },
+      # Environments (docs/ENVIRONMENTS.md); they need a pack with definitions
+      "environments" => {
+        "enabled" => true,
+        "aquatic" => true, "aviation" => true, "space" => true,                          # whole mechanics
+        "oxygen" => true, "atmosphere" => true, "gravity" => true, "radiation" => true, "pressure" => true, "temperature" => true,
+        "buoyancy" => true, "flooding" => true, "vehicle_damage" => true, "life_support" => true, "combat" => true,
+        "severity" => "death",         # how far places may harm: warn, penalty, damage, death
+        "sinking" => "wreck",          # what sinking means where a hull does not say: event, strand, wreck, destroy
+        "npcs" => "companions",        # who besides players: companions, all, none
+        "offline" => false,            # does exposure go on while the connection is lost?
+        "interval" => 2.0,             # seconds between looks at someone who is exposed
+        "vehicle_interval" => 4.0,     # and at a vessel that needs it
+        "gmcp" => true                 # Char.Environment
+      },
       "protocols" => {
         "gmcp" => true, "msdp" => true, "mssp" => true, "mccp" => true, "mxp" => true,
         "charset" => true, "eor" => true, "mtts" => true, "naws" => true, "new_environ" => true,
@@ -533,6 +551,11 @@ module YamiMUD
       integer("mapping.route_rooms", 100, 1_000_000)
       integer("mapping.max_searches", 1, 1000)
       %w[marks notes bookmarks routes].each { |k| integer("mapping.max_#{k}", 0, 1000) }
+      number("environments.interval", 0.25)
+      number("environments.vehicle_interval", 0.5)
+      { "severity" => Environs::Schema::SEVERITIES, "sinking" => Environs::Schema::SINKING, "npcs" => %w[companions all none] }.each do |k, list|
+        raise ConfigError, "environments.#{k} must be one of #{list.join(', ')}" unless list.include?(self["environments.#{k}"].to_s)
+      end
       raise ConfigError, "webclient.terms must be a mapping" unless self["webclient.terms"].is_a?(Hash)
       unless %w[TLS1 TLS1_1 TLS1_2 TLS1_3].include?(self["tls.min_version"].to_s)
         raise ConfigError, "tls.min_version must be TLS1_2 or TLS1_3"

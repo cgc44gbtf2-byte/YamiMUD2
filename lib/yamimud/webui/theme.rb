@@ -18,7 +18,7 @@ module YamiMUD
       COMBAT = %w[you_hit hit_you companion ally hostile others heal critical miss dodge parry block absorb interrupt
                   ability enemy_ability telegraph boss environment vehicle status transform defeat reward].freeze
       # Panel and control names a game may call something else.
-      TERMS = %w[resources statistics effects equipment inventory map occupants target party companions vehicle
+      TERMS = %w[resources statistics effects equipment inventory map occupants target party companions vehicle environment
                  journal quests achievements proficiencies techniques round settings wallet].freeze
       TABS = %w[general tells party faction trade roleplay system].freeze
       COLOR = /\A#[0-9a-fA-F]{6}\z/

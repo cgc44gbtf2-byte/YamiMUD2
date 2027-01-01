@@ -26,10 +26,12 @@ const HERO = (name) => [
   ["Char.Inventory", { items: [{ id: "i1", name: "a steel sword", qty: 1 }], encumbrance: { weight: 3, capacity: 50, state_name: "Unencumbered" } }]
 ];
 
+const { KIND, launch, context } = require("./browsers.js");
+
 (async () => {
-  const b = await pw.chromium.launch({ args: ["--no-proxy-server"] });
+  const b = await launch(pw);
   const fresh = async (options = {}) => {
-    const ctx = await b.newContext(options.context || { viewport: options.viewport || { width: 1440, height: 900 } });
+    const ctx = await context(b, options.context || { viewport: options.viewport || { width: 1440, height: 900 } }, options.as); if (options.before) await ctx.addInitScript(options.before);
     const p = await ctx.newPage(); const s = { p, ctx, socks: [], got: [], errors: [], opened: 0 };
     p.on("pageerror", (e) => s.errors.push(String(e))); p.on("console", (m) => { if (m.type() === "error") s.errors.push(m.text()); });
     p.on("request", (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) s.errors.push(`outside request: ${r.url()}`); });
@@ -103,6 +105,28 @@ const HERO = (name) => [
     out.fight_errors = s.errors.slice(); await s.ctx.close();
   }
 
+  // -- dragging, by the mouse: techniques and items to the hotbar, from slot to slot, panels. Also where buttons cannot be dragged,
+  //    without notifications, and where nothing may be stored or somebody wipes it meanwhile ----------------------------------------
+  out.browser = { kind: KIND, version: b.version() }; out.others = {};
+  for (const as of KIND === "chromium" ? ["chromium", "duckduckgo", "like-firefox", "nothing-stored"] : [KIND]) {
+    const s = await fresh({ as, before: as === "nothing-stored" ? () => { for (const n of ["localStorage", "sessionStorage"]) Object.defineProperty(window, n, { get() { throw new DOMException("Access is denied for this document.", "SecurityError"); } }); } : null });
+    const { p } = s; const o = (out.others[as] = {}); await s.play(); await s.wait(200);
+    const arrived = async (is) => { for (let i = 0; i < 60 && !is(); i++) await s.wait(50); }; // (on a busy machine it takes longer)
+    const middle = async (sel) => { const r = await p.locator(sel).first().boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+    const drag = async (a, z, how = {}) => { const [x, y] = await middle(a); const [u, v] = await middle(z); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 9, y + 3); await p.mouse.move((x + u) / 2, (y + v) / 2, { steps: 4 }); await p.mouse.move(u, v, { steps: 3 }); const seen = await p.evaluate(() => [document.querySelectorAll(".ghost").length, document.querySelectorAll(".over").length]); if (how.escape) await p.keyboard.press("Escape"); await p.mouse.up(); await s.wait(120); return seen; };
+    const bar = () => p.$$eval("#hotbar .hot-page:not([aria-hidden=true]) .hot, #hotbar .hot", (l) => [...new Set(l)].slice(0, 9).map((e) => e.children[1].textContent));
+    let n = s.got.length; o.before = await bar(); o.seen = await drag("#body-inventory .item", "#hotbar .hot >> nth=6"); o.item = await bar(); o.clicked = s.sent(n);
+    await drag("#hotbar .hot >> nth=6", "#hotbar .hot >> nth=4"); o.moved = await bar(); await drag("#hotbar .hot >> nth=4", "#hotbar .hot >> nth=0", { escape: true }); o.escaped = await bar(); await drag("#hotbar .hot >> nth=4", "#top"); o.nowhere = await bar();
+    n = s.got.length; await p.click("#hotbar .hot >> nth=4"); await s.wait(80); await arrived(() => s.sent(n).length); o.works = s.sent(n);
+    const order = () => p.$$eval("#left > .panel, #right > .panel", (l) => l.map((e) => `${e.parentNode.id}:${e.dataset.panel}`)); const was = await order(); await drag("#panel-stats .fold", "#panel-map .fold"); const now = await order(); o.panel = [was.find((x) => x.endsWith(":stats")), now.find((x) => x.endsWith(":stats")), now.indexOf("right:map") - now.indexOf("right:stats")]; o.folded = await p.getAttribute("#panel-stats .fold", "aria-expanded");
+    o.ghosts = await p.evaluate(() => document.querySelectorAll(".ghost, .over, .lifted").length + (document.body.className ? 1 : 0));
+    await p.click("#open-settings"); await p.selectOption(".pref-body select", "minimalist"); await p.click(".pref-tabs [data-p=chat]"); o.desktop = await p.$$eval(".pref-body label", (l) => l.some((e) => /On my desktop/.test(e.textContent))); await p.keyboard.press("Escape"); o.theme = await p.evaluate(() => document.documentElement.dataset.theme);
+    await p.click("#body-map button:text('Atlas')"); await s.wait(200); o.atlas = await p.isVisible(".atlas"); await p.keyboard.press("Escape");
+    // what is stored is wiped while the page is open (DuckDuckGo's fire button), then the page is loaded anew
+    await p.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* nothing there */ } }); await p.fill("#cmd", "look"); await p.press("#cmd", "Enter"); await s.wait(80); await arrived(() => s.sent(0).at(-1) === "look"); o.after = s.sent(0).slice(-1); await p.reload(); await s.wait(300); s.g("Yami.UI.Welcome", { v: 1, game: "Test Game", key: "test", login: { new: true } }); s.g("Char.Login.Default", { type: ["password-credentials"] }); await s.wait(150); o.signin = await p.isEnabled("#signin-form button[type=submit]"); await s.play(); o.again = await p.evaluate(() => document.documentElement.dataset.theme);
+    out[`${as}_errors`] = s.errors.slice(); await s.ctx.close();
+  }
+
   // -- the command line ------------------------------------------------------------------------------
   {
     const s = await fresh(); const { p } = s; await s.play();
@@ -167,6 +191,24 @@ const HERO = (name) => [
     await p.click("#panel-map .move"); await p.click(".menu button:text('Hide')"); await s.wait(80); out.hidden = await p.isVisible("#panel-map"); await p.click("#panel-stats .move"); await p.click(".menu button:text('Move to the right side')"); await s.wait(80); out.moved = await p.$eval("#panel-stats", (e) => e.parentNode.id);
     await p.click("#open-settings"); await p.click("button:text('Reset to default')"); await p.click("button:text('Yes, reset them all')"); await s.wait(100); await p.keyboard.press("Escape"); out.reset = { theme: await p.evaluate(() => document.documentElement.dataset.theme), map: await p.isVisible("#panel-map"), stats: await p.$eval("#panel-stats", (e) => e.parentNode.id) };
     out.settings_errors = s.errors.slice(); await s.ctx.close();
+  }
+
+  // -- places and vessels --------------------------------------------------------------------------------
+  {
+    const s = await fresh(); const { p } = s; await s.play(); const e = (out.env = {});
+    const seen = () => p.isVisible("#panel-environment");
+    s.g("Char.Environment", { type: "surface", name: "Open land", medium: "ground", temperature: 15, plain: true }); await s.wait(120); e.plain = await seen();
+    s.g("Char.Environment", { type: "underwater", name: "Under water", medium: "underwater", temperature: 9.2, pressure: 4.1, depth: 31, current: ["east", 3], breathing: "supply", supply: { name: "an air tank", seconds: 300, of: 900 },
+      exposures: [{ id: "cold_water", name: "Cold water", strength: 2.4, level: 0 }, { id: "radiation", name: "Radiation", level: 12, fading: true }], ways: [{ id: "dive", name: "Diving", here: true }, { id: "fly", name: "Flying", here: false }], warnings: ["Pressure: 4.1 atm"] });
+    await s.wait(150); e.deep = await s.text("#panel-environment"); e.shown = await seen();
+    s.g("Char.Environment", { type: "space", name: "In <b>space</b>", medium: "space", temperature: -150, pressure: 0, gravity: 0, oxygen: 0, radiation: 2, breathing: "none", exposures: "x", ways: null }); await s.wait(120); e.space = await s.text("#panel-environment");
+    s.g("Char.Vehicle", { id: "v2", name: "the submarine", state: "running", resources: {}, crew: {}, components: [], weapons: [], environment: { hull: { name: "Submarine", max_depth: 400 }, outside: { medium: "underwater", depth: 120 }, heading: "north",
+      life_support: { state: "reserve", level: 50, reserve: 240 }, flooding: 12.5, list: 6, anchored: false, compartments: [{ name: "engine room", breach: 1, water: 40, pressure: 1, oxygen: 80 }], drive: "Jump drive" } }); await s.wait(150);
+    e.vessel = await s.text("#panel-vehicle dl"); s.g("Char.Vehicle", { id: "v1", name: "a jeep", state: "running", resources: {}, crew: {}, components: [], weapons: [] }); await s.wait(120); e.jeep = await s.text("#panel-vehicle");
+    s.g("Char.Environment", { plain: true, name: "Open land" }); await s.wait(120); e.again = await seen(); out.env_errors = s.errors.slice(); await s.ctx.close();
+    // a layout saved by an older client, which had no such panel, gets it where a new one has it
+    const o = await fresh(); await o.p.evaluate(() => { localStorage.setItem("yami.test.mira.layout", JSON.stringify({ left: ["stats", "resources", "effects", "equipment", "inventory"], right: ["map", "target", "occupants", "party", "companions", "vehicle", "journal"], hidden: ["techniques", "wallet"] })); });
+    await o.p.reload(); await o.wait(300); await o.play("Mira"); e.old = await o.p.evaluate(() => JSON.parse(localStorage.getItem("yami.test.mira.layout")).left.includes("environment") || document.querySelector("#panel-environment").parentNode.id); await o.ctx.close();
   }
 
   // -- losing the connection ------------------------------------------------------------------------------

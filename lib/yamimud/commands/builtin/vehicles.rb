@@ -32,8 +32,8 @@ module YamiMUD
           "takeoff" => [%w[], "takeoff", "Take off (to the vehicle's air movement)."],
           "eject" => [%w[bail], "eject", "Eject: leave at once, wherever the vehicle is."],
           "sensors" => [%w[contacts], "sensors", "What the vehicle's sensors show."],
-          "lockon" => [%w[], "lockon <contact>", "Lock the sensors on a contact (aimed attacks at it are easier)."],
-          "gun" => [%w[fireat], "gun <target> [hardpoint]", "Fire a mounted weapon at a target (gunners: your own station's weapon)."],
+          "lockon" => [%w[], "lockon <contact>", "Lock the sensors on a contact: attacks at it are easier, and possible where nobody can see it."],
+          "gun" => [%w[fireat], "gun <target> [hardpoint] [at <part>]", "Fire a mounted weapon at a target (gunners: your own station's weapon), or at one part of it."],
           "ram" => [%w[], "ram <target>", "Ram someone or something with the vehicle you control."],
           "vehicle" => [%w[veh], "vehicle [status|history|mode <m>|move <mode>|shutdown|list|buy <x>|rent <x> <days>|sell|share <who> <access>|" \
                                        "revoke <who>|transfer <who>|register|repair [part]|salvage <wreck>] [vehicle]",
@@ -106,7 +106,8 @@ module YamiMUD
           return current(ctx, s, me, need: need) if name.empty?
 
           hit = Targeting.find(nearby(s, me), name) || by_name(nearby(s, me), name.split)
-          hit ||= (v = s.vehicle_of(me)) && v.matches?(name) ? v : nil
+          # (the one they are aboard needs no light to be found)
+          hit ||= [s.vehicle_of(me), s.vehicle_of_room(me.room)].compact.find { |v| v.matches?(name) }
           ctx.fail!("You don't see #{name} here.") if need && !hit
           hit
         end
@@ -292,13 +293,19 @@ module YamiMUD
           ctx.require_args!
           v = current(ctx, s, me)
           words = ctx.argv.dup
+          at = words.rindex { |w| w.casecmp?("at") }
+          part = words.slice!(at..).drop(1).join("_").downcase if at && at.positive? && at < words.size - 1 # (its engines, its weapons)
           hp = words.size > 1 && s.installed(v).any? { |_, ks| ks.any? { |k| k.start_with?(words.last.downcase) } } ? words.pop.downcase : nil
           name = words.join(" ")
           t = Targeting.find(v.room.contents.select { |c| c.is_a?(Actor) || c.is_a?(Vehicle) } - [v, me] - s.occupants_of(v), name)
           t ||= s.sensor_find(v, me, name)&.entity
           ctx.fail!("#{v.name} has nothing called #{name} in range.") unless t
-          s.gun(me, t, hardpoint: hp)
-          ctx.reply("You open fire on #{t.pn}.")
+          if part
+            parts = ctx.engine.combat.parts_of(t).keys
+            ctx.fail!("#{t.pn} has no part called #{part}#{" (#{parts.map { |x| x.tr('_', ' ') }.join(', ')})" unless parts.empty?}.") unless parts.include?(part)
+          end
+          s.gun(me, t, hardpoint: hp, part: part)
+          ctx.reply("You open fire on #{t.pn}#{", aiming for the #{part.tr('_', ' ')}" if part}.")
         end
 
         def cmd_ram(ctx, s, me)

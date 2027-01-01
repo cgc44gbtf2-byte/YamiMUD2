@@ -7,9 +7,18 @@ const blank = () => ({
   name: "", key: "", title: "", vitals: {}, resources: [], stats: [], skills: [], techniques: [], extra: {}, combat: CALM(), effects: [],
   slots: [], sets: [], ranks: [], unlocks: [], order: [], items: new Map(), weight: {}, wallet: [], accounts: [],
   room: {}, things: [], dark: false, info: {}, areas: [], here: {}, party: { in_party: false }, members: [], invites: [], companions: new Map(),
-  vehicle: null, machine: null, quests: { active: [], completed: [] }, achievements: {}, titles: { titles: [] }, season: null, unread: 0,
+  vehicle: null, machine: null, env: null, quests: { active: [], completed: [] }, achievements: {}, titles: { titles: [] }, season: null, unread: 0,
   channels: [], commands: [], controls: {}, property: null, crafting: [], occupants: [], round: null, playing: false
 });
+
+// A vessel's hull and what goes on in it, for those aboard ("environment" of Char.Vehicle).
+const vessel = (x) => {
+  const d = obj(x); if (!Object.keys(d).length) return null;
+  const T = (n) => (v) => str(v, n); const o = obj(d.outside); const s = obj(d.life_support);
+  return { hull: str(obj(d.hull).name, 40), deepest: num(obj(d.hull).max_depth), outside: { ...row(o, { medium: T(20), depth: num, altitude: num }) }, support: s.state ? row(s, { state: T(20), level: num, reserve: num }) : null,
+    flooding: num(d.flooding), list: num(d.list), ballast: num(d.ballast), anchored: !!d.anchored, sunk: !!d.sunk, charging: !!d.charging, heading: str(d.heading, 12), drive: str(d.drive, 40), gravity: num(d.gravity),
+    rooms: arr(d.compartments, 20).map((c) => ({ ...row(c, { name: T(60), breach: num, water: num }), pressure: typeof obj(c).pressure === "number" ? c.pressure : null, oxygen: typeof obj(c).oxygen === "number" ? c.oxygen : null })) };
+};
 
 const State = {
   me: blank(), account: "", characters: null,
@@ -119,8 +128,17 @@ const Packages = {
   "Char.Vehicle": (d, me) => {
     me.vehicle = d.id ? { ...row(d, { id: T(40), name: T(100), category: T(40), nature: T(20), state: T(20), movement: T(20), mode: T(20), speed: num, throttle: num, moving: Boolean, position: T(40), controlling: Boolean, cargo: num, combat: Boolean, lock: T(100) }),
       states: arr(d.states, 20).map(T(40)), disabled: arr(d.disabled, 20).map(T(40)), weapons: arr(d.weapons, 20).map(T(80)), resources: Object.entries(obj(d.resources)).slice(0, 20).map(([k, v]) => ({ id: str(k, 40), name: words(str(k, 40)), value: num(arr(v)[0]), max: num(arr(v)[1]) })),
-      crew: Object.entries(obj(d.crew)).slice(0, 20).map(([k, v]) => [words(str(k, 40)), arr(v, 20).map(T(60))]), components: arr(d.components, 40).map((c) => row(c, { slot: T(40), name: T(80), kind: T(40), ok: Boolean, condition: num })) } : null;
+      crew: Object.entries(obj(d.crew)).slice(0, 20).map(([k, v]) => [words(str(k, 40)), arr(v, 20).map(T(60))]), components: arr(d.components, 40).map((c) => row(c, { slot: T(40), name: T(80), kind: T(40), ok: Boolean, condition: num })), env: vessel(d.environment) } : null;
     return "vehicle";
+  },
+  // What the place around the character is like. A plain place says so, and nothing more is shown.
+  "Char.Environment": (d, me) => {
+    const pair = (x) => (Array.isArray(x) ? [str(x[0], 20), num(x[1])] : null); const maybe = (x) => (typeof x === "number" ? x : null);
+    me.env = d.plain || !d.name ? null : { ...row(d, { type: T(40), name: T(60), medium: T(20), breathing: T(20), gait: T(40), stance: T(20) }), temperature: num(d.temperature),
+      ...Object.fromEntries(["pressure", "gravity", "oxygen", "radiation", "toxicity", "corrosion", "depth", "altitude", "waves", "share"].map((k) => [k, maybe(d[k])])), wind: pair(d.wind), current: pair(d.current),
+      air: d.supply ? row(d.supply, { name: T(80), seconds: num, of: num }) : null, warnings: arr(d.warnings, 12).map(T(120)),
+      exposures: arr(d.exposures, 20).map((x) => row(x, { id: T(40), name: T(60), strength: num, level: num, fading: Boolean })), ways: arr(d.ways, 20).map((x) => row(x, { id: T(40), name: T(60), here: Boolean })) };
+    return "environment";
   },
   "Yami.UI.Vehicle": (d, me) => { me.machine = d.id ? { id: str(d.id, 40), mount: !!d.mount, stats: arr(d.stats, 24).map((s) => row(s, { name: T(40), abbrev: T(8), value: num, rank: T(20) })), resources: bars(d.resources) } : null; return "vehicle"; },
   "Yami.UI.Quests": (d, me) => {
@@ -135,7 +153,7 @@ const Packages = {
   "Notes.Unread": (d, me) => { me.unread = num(d.total !== undefined ? d.total : d.unread); return "who"; },
   "Comm.Channel.List": (d, me) => { me.channels = arr(d, 60).map((c) => row(c, { name: T(40), caption: T(40), command: T(40) })); return "chat"; },
   "Yami.UI.Commands": (d, me) => { me.commands = arr(d.commands, 1000).map((c) => ({ name: str(arr(c)[0], 40), aliases: arr(arr(c)[1], 6).map(T(40)), category: str(arr(c)[2], 40), usage: str(arr(c)[3], 160) })); return "commands"; },
-  "Yami.UI.Controls": (d, me) => { me.controls = { detail: arr(d.detail, 6).map(T(20)) }; for (const k of ["companion", "party", "vehicle", "mount", "combat"]) me.controls[k] = acts(d[k]); return "all"; }
+  "Yami.UI.Controls": (d, me) => { me.controls = { detail: arr(d.detail, 6).map(T(20)) }; for (const k of ["companion", "party", "vehicle", "vessel", "mount", "combat"]) me.controls[k] = acts(d[k]); return "all"; }
 };
 for (const part of ["List", "Status", "Resources", "Stats", "Bond", "Progression", "Abilities", "Equipment", "Appearance"]) {
   Packages[`Companion.${part}`] = (d, me) => {

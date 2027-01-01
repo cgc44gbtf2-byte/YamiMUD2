@@ -8,7 +8,7 @@ module YamiMUD
         def enter(session)
           @step = :name
           @attempts = 0
-          session.send_line(session.engine.banner)
+          session.send_line(session.engine.banner(session))
         end
 
         def prompt(_session)
@@ -33,12 +33,15 @@ module YamiMUD
             name = line.strip
             return if name.empty?
             return session.close("Goodbye.") if name.casecmp?("quit")
+            return policies(session, $1) if name =~ /\Apolicies(?:\s+(.+))?\z/i && !accounts.exists?("policies")
 
             unless session.secure? || engine.config["security.allow_plaintext_login"]
               tls = engine.server.port("tls")
               return session.close("This server only accepts logins over an encrypted connection#{tls ? " (TLS port #{tls})" : ''}.")
             end
             unless accounts.valid_name?(name)
+              return session.send_line("The name '#{name}' is reserved. Choose another account name.") if Account.valid_name?(name)
+
               return session.send_line("Account names are 3-20 letters or digits and start with a letter.")
             end
 
@@ -63,6 +66,7 @@ module YamiMUD
           when :confirm_new
             if line.strip.downcase.start_with?("y")
               @step = :new_password
+              session.send_line("Please read the policies of this game too: 'policies' shows them once you are in it.") if engine.presentation.policies.any?
               session.send_line("Passwords must be at least #{engine.config['security.min_password_length']} characters.")
               session.echo_off!
             else
@@ -134,6 +138,14 @@ module YamiMUD
         end
 
         private
+
+        # Before there is an account: what one agrees to live with. In whole
+        # sections, because there are no pages yet.
+        def policies(session, asked)
+          p = session.engine.presentation
+          asked = nil if asked.to_s.strip.casecmp?("all")
+          session.send_line("#{p.policies.text(p.format_for(session), asked)}\n")
+        end
 
         def login_failed(session, reason)
           @attempts += 1

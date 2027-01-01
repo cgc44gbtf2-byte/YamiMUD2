@@ -41,6 +41,7 @@ module YamiMUD
 
     include DirtyTracking
     include Persistence
+    include EarlierSaves
     include Inheritance
     include Spatial
     include Movement

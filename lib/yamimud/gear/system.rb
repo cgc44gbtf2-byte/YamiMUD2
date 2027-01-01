@@ -39,6 +39,9 @@ module YamiMUD
         init_crafting
       end
 
+      # ->(actor) { factor on the weight carried }, or nil
+      attr_accessor :weight_hook
+
       def world = @engine.world
       def api = @engine.api
       def rpg = @engine.rpg

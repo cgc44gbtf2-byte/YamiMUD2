@@ -47,6 +47,8 @@ module YamiMUD
       def presentation = (@presentation ||= Presentation::System.new(self))
       # Maps, routes, markers and automatic travel (Mapping::System).
       def mapping = (@mapping ||= Mapping::System.new(self))
+      # Environments, exposure, swimming, flying, hulls and life support (Environs::System); dormant without definitions.
+      def environs = (@environs ||= Environs::System.new(self))
       # What the web client needs besides GMCP (WebUI::System).
       def webui = (@webui ||= WebUI::System.new(self))
       # live updates and deployments (Deployment::System).
@@ -71,6 +73,7 @@ module YamiMUD
         achievements.rebuild!
         @world&.geo_changed! # terrain definitions may have changed
         mapping.rebuild!
+        environs.rebuild!
         @gameplay&.records_changed! # record types may have changed
         @presentation&.records_changed!
         @world_systems_ready && restart_world_systems
@@ -123,6 +126,7 @@ module YamiMUD
         construction.start
         achievements.start
         mapping.start
+        environs.start
         @world_systems_ready = true
         restart_world_systems
         @world.routine_runner = @routines if config["world.routines"] != false
@@ -159,6 +163,7 @@ module YamiMUD
         @construction&.definitions_changed!
         @achievements&.definitions_changed!
         @mapping&.definitions_changed!
+        @environs&.definitions_changed!
         return unless @world_systems_ready
 
         @world_events.start

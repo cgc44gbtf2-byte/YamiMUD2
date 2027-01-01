@@ -195,6 +195,7 @@ module YamiMUD
           end
         end
         @world.exit_changed(room, ex)
+        @engine.events.publish(:door_changed, room: room, exit: ex, actor: nil)
       end
 
       # -- durability ------------------------------------------------------------------

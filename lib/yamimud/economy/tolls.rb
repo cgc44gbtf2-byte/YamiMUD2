@@ -177,7 +177,8 @@ module YamiMUD
 
         v = e[:vehicle]
         plan = e[:plan]
-        driver = e[:by].is_a?(Actor) ? e[:by] : nil
+        # (whoever steers, or sent it with "travel" and allowed what it costs)
+        driver = [e[:by], e[:ordered_by]].find { |x| x.is_a?(Actor) }
         # (autopilot, remote control: the owner pays, if in the game)
         driver ||= @s.engine.vehicles.owners(v).find { |o| o.start_with?("c:") }&.then { |o| @s.world.character(o.delete_prefix("c:")) }
         list = due(plan.from, plan.exit&.direction, plan.to, "vehicle", actor: driver)

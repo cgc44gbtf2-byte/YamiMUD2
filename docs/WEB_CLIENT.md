@@ -24,7 +24,7 @@ The engine serves a browser client of its own: open `http://<server>:4080/` (`we
 | Under the text | the fight while there is one, the hotbar, the command line |
 | Bottom | communication tabs, and an event log if you turn it on |
 
-A panel is there when it has something to show: effects, party, target, companions and a mount or vehicle come and go by themselves. Drag a panel by its title, or use the ⋮ that appears on it, to move, resize or hide it. Drag the lines between the parts to change their size. *Panels* turns each on or off, also techniques and money, which start hidden. A title with a + is folded: press it.
+A panel is there when it has something to show: effects, party, target, companions, a mount or vehicle, and *Surroundings* (what an unusual place is like, your air, what it does to you, 1.1.5) come and go by themselves. Aboard a vessel its panel also has life support, water, pressure and oxygen in the compartments, and buttons for its orders. Drag a panel by its title, or use the ⋮ that appears on it, to move, resize or hide it. Drag the lines between the parts to change their size. *Panels* turns each on or off, also techniques and money, which start hidden. A title with a + is folded: press it.
 
 **On a phone** the text has the whole width. Under it are your resources, directions and buttons; swipe the buttons for more. In a fight the buttons turn to your techniques. The row at the bottom has five places: *Game*; *Self* (status, items, journal); *Map*; *People* here; and *Talk*. While you type, only the text and the command line stay.
 
@@ -45,6 +45,30 @@ A panel is there when it has something to show: effects, party, target, companio
 **Logs** are off until you turn them on, stay in your browser, keep the last 4,000 lines of each kind, and can be saved as text or cleared. Passwords, and what staff commands and staff channels say, are never logged.
 
 The earlier, simpler client is still at `/classic`.
+
+## Browsers
+
+Any browser of the last few years: Chrome, Edge and what is built on them from 111, Firefox from 113 (a small thing in the Studio's layout needs 121), Safari from 16.2. The scripts are plain ES2020 without anything to build, and nothing comes from another address, so blockers of trackers have nothing to block.
+
+**DuckDuckGo's own browser** has no engine of its own. On Android and Windows it shows pages with Chromium's, on iPhones and Macs with Apple's WebKit. It has no messages on the desktop, so that setting is not shown there. Its fire button wipes what the client keeps in the browser: settings, layouts, aliases, chat logs. Characters, map markers and notes are on the server and are not touched. The same holds for private windows, which forget when they are closed. Where a browser allows nothing to be stored, the client works and forgets.
+
+**How each was checked** *(1.1.5)*
+
+| | |
+|---|---|
+| Chromium | the whole client, the Studio's map and its water, air and space tab, by mouse, keyboard and touch, at desktop and phone sizes |
+| DuckDuckGo on Android and Windows | the same tests in Chromium, with that app's identification, no notifications, Global Privacy Control, and storage that is wiped while the page is open. Not the app itself |
+| Firefox | the same tests in Chromium without what only Chromium has, and with buttons that cannot be dragged; the requests Firefox sends, against the server; the files looked through for what Firefox does not have. Not Firefox itself |
+| DuckDuckGo on iPhone and Mac, Safari | their requests against the server, and the files looked through. No WebKit was run |
+
+With Playwright's browsers installed (`npx playwright install firefox webkit`), the same tests run in the real engines:
+
+```sh
+YAMIMUD_BROWSER=firefox ruby -Ilib -Itest test/integration/test_webclient_browser.rb
+YAMIMUD_BROWSER=webkit  ruby -Ilib -Itest test/integration/test_webclient_browser.rb
+```
+
+`test/integration/test_browsers.rb` needs no browser. It fails when a script or style sheet begins to use something that only one browser has.
 
 ## For the game's maker
 
@@ -157,4 +181,4 @@ Tests: `test_webui.rb` (the server's side, against the world), `test_webui_asset
 - No sound. The engine's `Client.Media` is for clients that take it.
 - Rooms without coordinates are drawn by the directions between them; where a world bends, the drawing shifts a room.
 - Settings, marks, notes and logs belong to one browser. They are not carried to another.
-- Checked in Chromium, at desktop and phone sizes. Firefox and Safari follow the same standards but were not run here.
+- Real Firefox, Safari and DuckDuckGo were not run when this version was made ([what was](#browsers)).

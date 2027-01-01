@@ -15,6 +15,7 @@ module YamiMUD
       end
 
       def [](key) = @data[key.to_s]
+      def dig(key, *more) = more.empty? ? self[key] : self[key]&.dig(*more)
       def name = @data["name"] || @id.tr("_", " ").capitalize
       def to_h = @data.merge("id" => @id, "origin" => @origin)
     end

@@ -88,10 +88,10 @@ const FONTS = {
   mono: "\"JetBrains Mono\", ui-monospace, \"Cascadia Mono\", \"SF Mono\", Menlo, Consolas, \"DejaVu Sans Mono\", monospace"
 };
 
-const PANELS = ["resources", "stats", "effects", "equipment", "inventory", "map", "occupants", "target", "party", "companions", "vehicle", "journal", "techniques", "wallet"];
+const PANELS = ["resources", "environment", "stats", "effects", "equipment", "inventory", "map", "occupants", "target", "party", "companions", "vehicle", "journal", "techniques", "wallet"];
 const DEFAULTS = {
   look: { theme: "", colors: {}, combat: {}, rarity: {}, resources: {}, font: "", title_font: "", text_font: "", size: 15, ui: 14, leading: 1.45, letter: 0, background: "plain", vision: "off", motion: "auto" },
-  layout: { left: ["resources", "effects", "stats", "equipment", "inventory"], right: ["map", "target", "occupants", "party", "companions", "vehicle", "journal"],
+  layout: { left: ["resources", "environment", "effects", "stats", "equipment", "inventory"], right: ["map", "target", "occupants", "party", "companions", "vehicle", "journal"],
     hidden: ["techniques", "wallet"], closed: ["journal"], heights: {}, leftWidth: 256, rightWidth: 288, chatHeight: 148, chat: true, events: false, leftOpen: true, rightOpen: true },
   play: { echo: true, prompt: false, scrollback: 3000, keysWhenEmpty: false, moveKeys: "off", movePad: "auto", combatText: "", combatMarks: true, percent: false, emptySlots: false, warnAt: 25,
     speak: "all", chatInTerminal: true, targetSelected: true },
@@ -127,7 +127,8 @@ const Settings = {
     const l = this.data.layout;
     const seen = new Set();
     for (const side of ["left", "right", "hidden"]) l[side] = l[side].filter((p) => PANELS.includes(p) && !seen.has(p) && seen.add(p));
-    for (const p of PANELS) if (!seen.has(p)) l.hidden.push(p);
+    // (a panel this version has and the saved layout does not know goes where a new character has it)
+    for (const p of PANELS) if (!seen.has(p)) { const side = DEFAULTS.layout.left.includes(p) ? "left" : DEFAULTS.layout.right.includes(p) ? "right" : "hidden"; l[side].splice(side === "hidden" ? l.hidden.length : DEFAULTS.layout[side].indexOf(p), 0, p); }
     l.leftWidth = clamp(num(l.leftWidth, 256), 180, 520); l.rightWidth = clamp(num(l.rightWidth, 288), 180, 560); l.chatHeight = clamp(num(l.chatHeight, 148), 80, 600);
     const k = this.data.look;
     k.size = clamp(num(k.size, 15), 10, 32); k.ui = clamp(num(k.ui, 14), 11, 24); k.leading = clamp(num(k.leading, 1.45), 1, 2.4); k.letter = clamp(num(k.letter, 0), 0, 3);

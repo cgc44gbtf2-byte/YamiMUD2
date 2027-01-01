@@ -35,6 +35,10 @@ while i < ARGV.size
   when "--once" then once = true
   when "--status" then action = :status
   when "--clear-intervention" then action = :clear
+  when "--help", "-h"
+    # (before, the server was started to answer this, and a baseline registered)
+    puts File.readlines(__FILE__).drop_while { |l| !l.start_with?("# Usage:") }.take_while { |l| l.start_with?("#") }.map { |l| l.sub(/\A# ?/, "") }, "", "Server options: bin/yamimud --help"
+    exit 0
   when "--config", "-c"
     config_path = ARGV[i + 1]
     i += 1

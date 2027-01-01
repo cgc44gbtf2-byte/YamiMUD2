@@ -178,6 +178,7 @@ module YamiMUD
             (target = ctx.world.room(ex.to)) && target.area&.room_changed(target)
           end
           ctx.room.area&.room_changed(ctx.room)
+          ctx.engine.events.publish(:door_changed, room: ctx.room, exit: ex, actor: ctx.actor)
         end
 
         def toggle_container(ctx, item, action)

@@ -83,6 +83,8 @@ body { margin: 0; font: 1rem/1.45 var(--font); background: var(--bg); color: var
 input, select, textarea, button { font: inherit; color: inherit; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 3px 7px; min-height: var(--row-h); }
 input[type="checkbox"], input[type="radio"] { min-height: 0; accent-color: var(--accent); }
 input[type="color"] { padding: 1px; width: 34px; }
+/* (an iPhone enlarges the page when a field with smaller text is touched) */
+@media (hover: none) and (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
 textarea { width: 100%; min-height: 4.5em; font-family: var(--mono); font-size: var(--fs-sm); resize: vertical; }
 select { padding-right: 4px; }
 button { cursor: pointer; background: var(--bg-3); white-space: nowrap; transition: background var(--t), border-color var(--t); }
@@ -141,7 +143,8 @@ pre { white-space: pre-wrap; font: var(--fs-sm)/1.4 var(--mono); background: var
   grid-template-areas: "top top top top" "nav explorer work inspector" "nav activity activity activity"; }
 #app.nav-collapsed { --nav-w: 44px; }
 #app.explorer-hidden { --explorer-w: 0px; }
-#app.inspector-hidden, #app:has(#inspector:empty) { --inspector-w: 0px; } /* (nothing to inspect yet: the editor has the room) */
+#app.inspector-hidden { --inspector-w: 0px; }
+#app:has(#inspector:empty) { --inspector-w: 0px; } /* (nothing to inspect yet: the editor has the room. A rule of its own: a browser without :has() drops the whole rule) */
 #app:has(#inspector:empty) .splitter[aria-label="Resize the inspector"] { display: none; }
 .top { grid-area: top; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--bg-1); border-bottom: 1px solid var(--line); min-width: 0; }
 .top .brand { display: flex; align-items: center; gap: 6px; font: 500 1rem var(--title); white-space: nowrap; margin-right: 4px; }
@@ -158,7 +161,7 @@ pre { white-space: pre-wrap; font: var(--fs-sm)/1.4 var(--mono); background: var
 #nav .nav-search { padding: 6px; border-bottom: 1px solid var(--line); }
 #nav .nav-search input { width: 100%; }
 #nav .nav-body { overflow: auto; flex: 1; padding: 4px 0 8px; }
-.nav-group > summary { list-style: none; cursor: pointer; padding: 6px 10px 3px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); font-weight: 600; display: flex; align-items: center; gap: 4px; user-select: none; }
+.nav-group > summary { list-style: none; cursor: pointer; padding: 6px 10px 3px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); font-weight: 600; display: flex; align-items: center; gap: 4px; -webkit-user-select: none; user-select: none; }
 .nav-group > summary::-webkit-details-marker { display: none; }
 .nav-group > summary::before { content: "▾"; font-size: 9px; }
 .nav-group:not([open]) > summary::before { content: "▸"; }
@@ -216,7 +219,7 @@ pre { white-space: pre-wrap; font: var(--fs-sm)/1.4 var(--mono); background: var
 
 /* -------- sections (inspectors, forms) */
 details.section { border-bottom: 1px solid var(--line); }
-details.section > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 7px 0 5px; font-weight: 600; color: var(--fg-2); user-select: none; }
+details.section > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 7px 0 5px; font-weight: 600; color: var(--fg-2); -webkit-user-select: none; user-select: none; }
 details.section > summary::-webkit-details-marker { display: none; }
 details.section > summary::before { content: "▾"; font-size: 10px; color: var(--fg-3); width: 10px; }
 details.section:not([open]) > summary::before { content: "▸"; }
@@ -227,6 +230,7 @@ details.section > .sec-b { padding: 0 0 8px; }
 .fields { display: grid; grid-template-columns: minmax(84px, 34%) minmax(0, 1fr); gap: 5px 8px; align-items: start; }
 .fields > label { color: var(--fg-2); font-size: var(--fs-sm); padding-top: 4px; word-break: break-word; }
 .fields input, .fields textarea, .fields select { width: 100%; }
+.fields input[type="checkbox"] { width: auto; }
 .field { min-width: 0; }
 .field .ctl { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .field .ctl > input:not([type="checkbox"]):not([type="color"]), .field .ctl > select { flex: 1; min-width: 4em; }
@@ -274,7 +278,7 @@ tr:hover td { background: var(--bg-2); }
 .dt-bar { display: flex; gap: 6px; align-items: center; padding: 6px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .dt-bar input[type="search"] { flex: 1; min-width: 10em; max-width: 26em; }
 .dt-scroll { overflow: auto; max-height: 64vh; }
-.dt thead th { position: sticky; top: 0; z-index: 1; cursor: default; user-select: none; }
+.dt thead th { position: sticky; top: 0; z-index: 1; cursor: default; -webkit-user-select: none; user-select: none; }
 .dt thead th.sortable { cursor: pointer; }
 .dt thead th.sorted::after { content: " ▾"; } .dt thead th.sorted.asc::after { content: " ▴"; }
 .dt td.sel, .dt th.sel { width: 26px; text-align: center; }
@@ -310,7 +314,7 @@ tr:hover td { background: var(--bg-2); }
 
 /* -------- map */
 .map-wrap { position: relative; }
-svg.map { background: var(--map-bg); width: 100%; height: calc(100vh - 190px); min-height: 280px; border: 1px solid var(--line); border-radius: var(--radius-lg); user-select: none; display: block; touch-action: none; }
+svg.map { background: var(--map-bg); width: 100%; height: calc(100vh - 190px); min-height: 280px; border: 1px solid var(--line); border-radius: var(--radius-lg); -webkit-user-select: none; user-select: none; display: block; touch-action: none; }
 #app.activity-open svg.map { height: calc(100vh - 190px - var(--activity-h)); }
 svg.map.draft { border-color: var(--draft); }
 svg .gridline { stroke: var(--map-grid); stroke-width: 1; }

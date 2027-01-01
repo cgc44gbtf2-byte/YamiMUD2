@@ -76,8 +76,10 @@ module YamiMUD
       # [state Def or nil, {mod id => spec}]
       def encumbrance_state(actor)
         return [nil, {}] unless policy("encumbrance") && !@defs.all(:encumbrance).empty?
+        return [nil, {}] if actor.is_a?(Vehicle) && !@engine.vehicles.biological?(actor) # (a machine has its own mass and payload)
 
         w, = carried(actor)
+        w *= @weight_hook.call(actor) if @weight_hook # (what gravity makes of it: Environs)
         cap = carry_capacity(actor)
         pct = cap.positive? ? 100.0 * w / cap : (w.positive? ? Float::INFINITY : 0)
         d = @defs.all(:encumbrance).values.sort_by { |e| e["above"].to_f }.select { |e| pct > e["above"].to_f }.last

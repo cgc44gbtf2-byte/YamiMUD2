@@ -5,23 +5,34 @@ module YamiMUD
     # Connections becoming sessions, characters entering and leaving the
     # game, name reservation, link-dead handling and announcements.
     module SessionManagement
-      def banner
+      # What a connection reads first. The logo in text where the game goes by
+      # the engine's name (server.banner_art: false leaves it out); not for the
+      # browser, whose sign-in page has it already.
+      def banner(session = nil)
         file = config.path_for("server.banner_file")
         return banner_fill(File.read(file)) if file && File.file?(file)
 
-        # (the engine's own name as its logo has it; hex: the nearest colour
-        # where a client has sixteen)
-        name = config["server.name"].to_s.sub(/\AYamiMUD\b/, "Yami{#ff3b57}MUD{bwhite}")
-        "\n{bwhite}#{name}{x}  {dim}powered by YamiMUD #{VERSION}{x}\n" \
-          "Enter your account name, or a new name to create an account.\n"
+        name = config["server.name"].to_s
+        ask = "Enter your account name, or a new name to create an account.\n"
+        ask += "Type 'policies' to read the policies and terms of service first.\n" if presentation.policies.any?
+        about = "{dim}Version #{VERSION}  -  #{online_words}{x}"
+        browser = session&.connection.respond_to?(:websocket?) && session.connection.websocket?
+        unless browser || config["server.banner_art"] == false || Presentation::Brand.logo(name).nil?
+          return "\n#{Presentation::Brand.picture(name, config['webclient.tagline'] && "{white}#{ANSI.escape(config['webclient.tagline'].to_s)}{x}", about)}\n\n#{ask}"
+        end
+        "\n{bwhite}#{Presentation::Brand.name(name)}{x}  {dim}powered by YamiMUD #{VERSION}{x}\n#{ask}"
       end
 
-      # A banner file may say %{name}, %{version} and %{online}
-      # (how many players are in the game).
+      # A banner file may say %{name}, %{version}, %{online} (how many players
+      # are in the game) and %{logo} (the engine's, in text).
       def banner_fill(text)
+        text.gsub("%{logo}") { Presentation::Brand.picture("YamiMUD") }
+            .gsub("%{name}", config["server.name"].to_s).gsub("%{version}", VERSION).gsub("%{online}", online_words)
+      end
+
+      def online_words
         n = @world.players.size
-        online = n.zero? ? "No one is online yet" : "#{n} player#{'s' unless n == 1} online"
-        text.gsub("%{name}", config["server.name"].to_s).gsub("%{version}", VERSION).gsub("%{online}", online)
+        n.zero? ? "No one is online yet" : "#{n} player#{'s' unless n == 1} online"
       end
 
       def motd

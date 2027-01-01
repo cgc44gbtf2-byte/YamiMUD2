@@ -83,7 +83,7 @@ const Small = {
   on: false,
   GROUPS: { game: [], map: ["map"], people: ["target", "occupants", "party", "companions", "vehicle"] },
   // (the character's panels, a page at a time)
-  PAGES: { status: ["Status", ["effects", "stats", "resources", "wallet"]], items: ["Items", ["equipment", "inventory"]], journal: ["Journal", ["journal", "techniques"]] },
+  PAGES: { status: ["Status", ["environment", "effects", "stats", "resources", "wallet"]], items: ["Items", ["equipment", "inventory"]], journal: ["Journal", ["journal", "techniques"]] },
   page: "status",
   start() {
     this.nav = $("nav"); this.view = "game"; this.query = matchMedia("(max-width: 820px)");

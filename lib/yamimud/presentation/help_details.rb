@@ -91,6 +91,7 @@ module YamiMUD
         "dock" => "The carrier must be here, have a free bay large enough and be willing to take you in. Docked, you travel wherever it goes and can step out into it; 'undock' leaves again.",
         "dodge" => "You move out of the way of one attack that you can see coming. It depends on your Reflexes and Speed, and is harder when you carry a lot. Use 'defend dodge' to dodge by yourself every time you can.",
         "down" => WALK, "east" => WALK, "north" => WALK, "northeast" => WALK, "northwest" => WALK, "south" => WALK, "southeast" => WALK,
+        "policies" => "They say how people treat one another here, what counts as fair play, what staff may and may not do, and what happens to accounts and data. Without a number you get the list of sections; 'policies 3' or 'policies fair play' opens one. You can also read them before you have an account, by typing 'policies' instead of an account name.",
         "route" => "It shows how many rooms away the place is, how long the way takes, what tolls it costs and which directions to take. You do not move. " \
                    "Only rooms and exits you know are used, and only those you may enter. 'route' looks for the shortest way unless you name another kind: safe, fast or economical. " \
                    "'help navigation' explains all of them.",
@@ -158,7 +159,7 @@ module YamiMUD
         "mind" => "It answers why an NPC does what it does: every activity it could choose is listed with its score. 'think' makes it decide again now, which is handy after a change to its needs.",
         "more" => "Long answers stop after a screenful and wait for you. Any other command puts the rest away. How long a page is, and whether there are pages at all, is set with 'display'.",
         "mount" => "The animal has to trust you, belong to you or be free for anyone to use. While you ride, you use its speed and stamina and not yours. Fighting while you ride takes practice.",
-        "navigate" => "The autopilot keeps to ways the vehicle can use and stops if one is closed, if fuel runs low or if you are attacked. Taking the controls yourself pauses it; 'navigate resume' goes on.",
+        "navigate" => "The autopilot keeps to ways the vehicle can use and stops if one is closed, if fuel runs low or if you are attacked. If an exit leads to a different room than before, it looks for another way once, and only through places you know. Taking the controls yourself pauses it; 'navigate resume' goes on.",
         "oedit" => "A change reaches the copies already in the world as well as new ones, except for what has been changed on one of them alone. Equipment has more settings than are shown here: use the Studio for those.",
         "offer" => TRADE, "accept" => TRADE,
         "open" => "Name the door, its direction or the container. If it is locked, you need the key: use 'unlock' first. Some doors close again by themselves.",
@@ -295,8 +296,9 @@ module YamiMUD
         "weather" => "Weather changes how the world works. In rain and fog you see less and shoot worse, storms make travel harder, and cold or heat can hurt you if you wear the wrong clothes.",
         "wevent" => "The list shows when each will next run by itself. 'fire' runs one now, with everything it does to the live world, so be sure that is what you want.",
         "where" => "You see every player with the room they are in, also those who hide from others. With a name it searches creatures and things too, which helps to find something that got lost.",
-        "who" => "Everyone who is online and doesn't hide is listed, with their title if they wear one. It doesn't tell you where they are. To talk to one of them, use 'tell'.",
+        "who" => "Everyone who is online and doesn't hide is listed, with their title if they wear one. Staff have their role behind their name. It doesn't tell you where they are. To talk to one of them, use 'tell'.",
         "withdraw" => "You have to be at a branch of the bank, and the account must allow you to take money out. Coins are heavy, so take only what you need. Use 'bank transfer' to move money between accounts.",
+        "wizlist" => "It lists the owners, administrators and builders of this game, also those who are not online. The list comes from the roles people have now, so it changes as soon as somebody gets a role or loses it. 'who' shows which of them are online. If you need help, 'tell' one of them.",
         "write" => "The item has to be of a kind that can be written on. Longer texts go on more pages, and without '=' an editor opens for them. 'sign' it when you are done if others should know it is yours.",
         "xedit" => "Everything about a way can be set: a door, who may pass, what it costs, whether it is hidden, how long it lasts. It applies to this side only, so look at the other one as well.",
         "zcreate" => "Zones hold areas and other zones, and pass on weather, light and rules to everything inside. Begin with the largest and give each its parent; '-' puts it at the top.",

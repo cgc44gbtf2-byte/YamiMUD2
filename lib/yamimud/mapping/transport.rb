@@ -88,23 +88,61 @@ module YamiMUD
       def clock = @clock ? @clock.call : Time.now.to_f
       attr_writer :clock # (tests)
 
-      # Why someone cannot get on now (nil: they can). mode: how they come.
-      def boarding_problem(actor, service, room, at: clock, mode: "foot")
+      # Why a service does not take someone, however long they wait (nil: it
+      # does). mode: how they come. The one place that says so: routes leave
+      # such a service out, travel and the autopilot ask again at the stop,
+      # and boarding refuses.
+      def service_refusal(actor, service, room, mode: "foot")
         unless service.takes?(mode)
           return mode == "foot" ? "#{service.name} takes nobody on foot." : "#{service.name} does not take you in or on that. Get off first."
         end
-        if service["requires"] && (why = world.unmet_requirement(service["requires"], actor, room))
-          return "#{service.name} does not take you (#{why})."
-        end
-        wait = service.wait(at)
-        return "#{service.name} is not here. The next one leaves in #{Mapping.seconds(wait)}." if wait.positive?
+        return nil unless service["requires"] && (cond = world.unmet_requirement(service["requires"], actor, room))
 
-        cap = service["capacity"].to_i
-        if cap.positive? && service.scheduled?
-          used = @boarded[[service.id, room.id]]
-          return "#{service.name} is full. The next one leaves in #{Mapping.seconds(service.every - ((at - service['offset'].to_f) % service.every))}." if used && used[0] == service.departure(at) && used[1] >= cap
+        "#{service.name} does not take you: #{condition_words(cond)}."
+      end
+
+      # An unmet condition ("item:vale:pass") for players, without the names
+      # builders use.
+      def condition_words(cond)
+        m = Exit::CONDITION.match(cond.to_s) or return "you do not meet its conditions"
+        no = m[:neg] ? true : false
+        value = m[:value].tr("_", " ")
+        case m[:kind]
+        when "item"
+          name = (pr = world.prototype(m[:value])) ? ANSI.strip(pr.name.to_s) : "something you do not have"
+          no ? "you may not carry #{name}" : "you need #{name}"
+        when "time" then no ? "it does not run at this time (#{value})" : "it runs only at #{value}"
+        when "season" then no ? "it does not run in #{value}" : "it runs only in #{value}"
+        when "weather" then no ? "it does not run in this weather (#{value})" : "it runs only in this weather: #{value}"
+        else "you do not meet its conditions"
         end
-        nil
+      end
+
+      # Seconds until one can get on here (0: now): the next departure, or the
+      # one after when this one is full.
+      def boarding_wait(service, room, at: clock)
+        wait = service.wait(at)
+        return wait if wait.positive? || !full?(service, room, at)
+
+        service.every - ((at - service["offset"].to_f) % service.every)
+      end
+
+      def full?(service, room, at = clock)
+        cap = service["capacity"].to_i
+        return false unless cap.positive? && service.scheduled?
+
+        used = @boarded[[service.id, room.id]]
+        used && used[0] == service.departure(at) && used[1] >= cap ? true : false
+      end
+
+      # Why someone cannot get on now (nil: they can). mode: how they come.
+      def boarding_problem(actor, service, room, at: clock, mode: "foot")
+        why = service_refusal(actor, service, room, mode: mode) and return why
+
+        wait = boarding_wait(service, room, at: at)
+        return nil unless wait.positive?
+
+        "#{service.name} is #{full?(service, room, at) ? 'full' : 'not here'}. The next one leaves in #{Mapping.seconds(wait)}."
       end
 
       # :before_move, before what is charged (tolls come last).
@@ -123,8 +161,15 @@ module YamiMUD
 
         plan = e[:plan]
         s = service_for(plan.from, plan.exit.direction) or return
-        why = boarding_problem(e[:by] || e[:vehicle], s, plan.from, mode: vehicle_mode(e[:vehicle]))
+        why = boarding_problem(passenger_of(e), s, plan.from, mode: vehicle_mode(e[:vehicle]))
         e.cancel!(why) if why
+      end
+
+      # Who a service's conditions are asked of when a vehicle comes: whoever
+      # drives it or sent it, else who sits at its controls, else itself.
+      def passenger_of(e)
+        v = e[:vehicle]
+        [e[:by], e[:ordered_by], @engine.vehicles.controller(v)].find { |x| x.is_a?(Actor) } || v
       end
 
       def vehicle_mode(v) = @engine.vehicles.current_mode(v).to_s

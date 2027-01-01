@@ -15,6 +15,8 @@ module YamiMUD
         generator world_action record_type
         personality need activity occupation dialogue mechanism resource condition_type
         map_space map_layer map_marker_type map_marker map_overlay transport_service world_level
+        environment_type atmosphere gravity_profile movement_capability exposure environment_trait hull_profile life_support_system
+        vehicle_drive combat_environment environment_policy environs_change
       ].freeze
 
       def initialize

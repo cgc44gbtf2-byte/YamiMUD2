@@ -1,6 +1,6 @@
 # The showcase
 
-An optional pack, `content/showcase`, for a server that shows what the engine does. It joins the demonstration areas of the 24 engine packs into one world to walk through, and gives visitors a place to sit, eat and watch. Nothing in the engine or its packs needs it or knows of it. To do without it, take `showcase` out of `game.content_packs`.
+An optional pack, `content/showcase`, for a server that shows what the engine does. It joins the demonstration areas of the 28 engine packs into one world to walk through, and gives visitors a place to sit, eat and watch. Nothing in the engine or its packs needs it or knows of it. To do without it, take `showcase` out of `game.content_packs`.
 
 ## The world
 
@@ -8,6 +8,8 @@ An optional pack, `content/showcase`, for a server that shows what the engine do
 - **The visitors' rooms**, south of the Hall of Arrival: Visitor Lounge, Cafeteria, Terrace, Viewing Gallery, Guest Rooms, Bath House. `help visitors` explains them in the game.
 
 - **Tidegate** *(1.1.4)*, reached from the Hall of Lands (west): three areas that show [maps and navigation](MAPPING.md#the-demonstration). Tidegate Harbor has three floors, an inn, a private cottage, a lighthouse, and a bridge one can walk under. The Undertide below it is a map space of its own, behind a secret way, with tunnels that do not add up, a flooded stair and a chute out that goes one way. Lantern Isle is across the water, by a ferry with a timetable and a fare. `help tidegate` is their guide. They need no other pack; the ferry's fare, the cottage's owner and the isle's contested territory appear with the packs `economy`, `property` and `territory`.
+
+- **Saltmere**, **Skyfield** and the **Starport** *(1.1.5)*, reached from the Hall of Lands (northeast, northwest and up): the sea, the air and space, each with a school, a shop and vessels ([what is where](ENVIRONMENTS.md#the-demonstration-areas)).
 
 The ways between the areas are made when the server starts: only where both rooms exist, so any selection of packs is whole, and never over an exit someone built. An existing world is joined the same way. A world saved by the ready-made copy of 1.1.1, which had these rooms in the `sanctum` area, keeps them as they are; the commands work there too.
 

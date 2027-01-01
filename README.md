@@ -6,7 +6,7 @@ A modular, content-agnostic MUD engine in pure Ruby.
 
 YamiMUD keeps the live world in memory, serves many players from a single non-blocking event loop, and persists everything to flat JSON files through a write-ahead journal. The engine itself ships with **no gameplay**: statistics, resources, equipment, combat and vehicles are optional systems switched on by content packs written in a Ruby DSL, so one engine can host very different universes.
 
-- **Version:** 1.1.4 ([what is new and how it was checked](docs/reports/1.1.4-release.md)): the standalone engine, with every fix and engine feature made since 1.0.0 ([changelog](CHANGELOG.md)). The pack DSL, script API, events, GMCP, settings, commands and data format are kept through 1.x ([stability](docs/STABILITY.md))
+- **Version:** 1.1.5 ([what is new and how it was checked](docs/reports/1.1.5-release.md); [1.1.4](docs/reports/1.1.4-release.md)): the standalone engine, with every fix and engine feature made since 1.0.0 ([changelog](CHANGELOG.md)). The pack DSL, script API, events, GMCP, settings, commands and data format are kept through 1.x ([stability](docs/STABILITY.md))
 - **Requires:** Ruby 3.1+ and its standard library only. No database, no gems ([some are used for development](docs/DEVELOPMENT.md)).
 - **Clients:** any Telnet MUD client (Mudlet gets GMCP, maps and auto-login), TLS, WebSocket, and a full [web client](docs/WEB_CLIENT.md) for computers and phones, served by the engine itself.
 
@@ -19,11 +19,11 @@ open http://localhost:4080/    # browser client
 rake test                      # the full test suite
 ```
 
-This copy is ready to play: `config/yamimud.yml` has all 24 packs on, round-based combat, the World Building Studio (this machine only), updates from local archives, strict content checking, and the optional [showcase](docs/SHOWCASE.md), which joins the example areas into one world. Take packs out of `game.content_packs` to do without them ([what each needs](docs/PACKS.md)). With updates in use, start `bin/yamimud-supervisor` instead of `bin/yamimud`.
+This copy is ready to play: `config/yamimud.yml` has all 28 packs on, round-based combat, the World Building Studio (this machine only), updates from local archives, strict content checking, and the optional [showcase](docs/SHOWCASE.md), which joins the example areas into one world. Take packs out of `game.content_packs` to do without them ([what each needs](docs/PACKS.md)). With updates in use, start `bin/yamimud-supervisor` instead of `bin/yamimud`.
 
 On first start the server prints a one-time owner token (also in `data/bootstrap_token`): log in and type `bootstrap <token>`. The World Building Studio (builders' web editor) is at `http://127.0.0.1:4100/`. In the game, `help` lists your commands and `help newbie` is a first guide.
 
-More: [running a server](docs/OPERATIONS.md) (launcher options, hot reboot, [backups and restores](docs/OPERATIONS.md#backups-and-restores), [upgrading](docs/OPERATIONS.md#upgrading), benchmarks).
+More: [installing on a fresh server](docs/INSTALL.md); [running a server](docs/OPERATIONS.md) (launcher options, hot reboot, [backups and restores](docs/OPERATIONS.md#backups-and-restores), [upgrading](docs/OPERATIONS.md#upgrading), benchmarks).
 
 **Updating:** put a release (a folder, `.zip` or `.tar.gz`) on the server and use the in-game `update` commands: it is tested on a copy of your data, backed up, installed without disconnecting anyone, watched, and can be rolled back. Nothing needs the internet. [How](docs/DEPLOYMENT.md#local-releases); [recovery](docs/RECOVERY.md).
 
@@ -45,6 +45,7 @@ More: [running a server](docs/OPERATIONS.md) (launcher options, hot reboot, [bac
 | **Equipment** (pack `equipment`) | slots, durability, sets, crafting, loot, merchants | [Equipment](docs/EQUIPMENT.md) |
 | **Combat** (pack `combat`) | timed actions or rounds, ranged fire across rooms, projectiles, injuries, AI, simulator | [Combat](docs/COMBAT.md) |
 | **Vehicles** (pack `vehicles`) | mounts, vehicles, mechs, ships with interiors, drones | [Vehicles](docs/VEHICLES.md) |
+| **Water, air and space** (packs `environments`, `aquatic`, `aviation`, `space`, 1.1.5) | one framework for what places are like and what they do: swimming, diving, flying, weightlessness, cold, pressure, breath, radiation, and what protects; boats, ships and submarines with flooding and pumps; aircraft; spacecraft with life support, airlocks, shields and jump drives; every part can be switched off | [Environments](docs/ENVIRONMENTS.md) |
 | **Economy** (pack `economy`) | currencies and a double-entry ledger, banks, merchants, taxes, trading, marketplaces and auctions, businesses and player banks, contracts, production, warehouses and freight, trade routes and tolls | [Economy](docs/ECONOMY.md) |
 | **Skills** (pack `skills`, 1.0.0) | a classless skill framework on the statistics library: configurable categories, branches and specializations with cycle checks, independent per-skill progression with rank ladders, statistic scaling and caps, techniques, abilities and spells opened by thresholds (learned at once, from trainers, books, quests, or only with the right equipment), combinations of skills, passive modifiers, practice from combat, crafting, gathering, treatment and travel with anti-exploit limits, temporary access from equipment, sets, ascension, transformations and packs, NPC trainers with fees and materials, `Char.Skills` | [Skills](docs/SKILLS.md) |
 | **Equipment ascension** (pack `ascension`, 1.0.0) | configurable ascension tiers on advancement tracks with their own costs and classless requirements, attribute capacities, data-driven specializations, ascended set thresholds, resonance and rank contributions, text appearance effects, previewed reversion with recorded refunds; atomic and idempotent | [Ascension](docs/ASCENSION.md) |
@@ -122,4 +123,4 @@ Not yet included: MSP over Telnet option 90 (sound works through GMCP `Client.Me
 
 ## Copyright
 
-Copyright (c) 2026 LaWaylon Battles (Yami). All rights reserved. YamiMUD is private: see [LICENSE](LICENSE). The typefaces in [public/client/fonts](public/client/fonts/README.md) are by others, under the SIL Open Font License.
+Copyright © 2026 LaWaylon Battles (Yami). All Rights Reserved. YamiMUD is private, proprietary software: see the [YamiMUD Proprietary Software License, Version 1.0](LICENSE). Possession of a copy does not grant a license to use it. The [policies and terms of service](docs/POLICIES.md) are for players of the game. The typefaces in [public/client/fonts](public/client/fonts/README.md) are by others, under the SIL Open Font License.

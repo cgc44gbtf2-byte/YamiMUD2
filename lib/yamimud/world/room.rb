@@ -18,9 +18,9 @@ module YamiMUD
     def self.kind = "room"
 
     def self.from_h(h, area: nil)
-      room = new(**base_args(h), area: area)
+      room = new(**base_args(h), props: Attributes.bare(h["props"]), area: area)
       Array(h["exits"]).each { |eh| room.add_exit(Exit.from_h(eh)) }
-      room.load_attrs(Attributes.join(h["attrs"], h["map"]))
+      room.load_attrs(Attributes.read(h, "attrs", "map"))
       room.load_coords(h["coords"])
       room
     end
@@ -113,9 +113,10 @@ module YamiMUD
 
     def to_h
       h = super.merge("exits" => Directions.sort(@exits.keys).map { |d| @exits[d].to_h })
-      older, newer = Attributes.split(@attrs)
+      older, newer, copy = Attributes.split(@attrs)
       h["attrs"] = older unless older.empty?
       h["map"] = newer if newer
+      h["props"] = Attributes.with_copy(h["props"], copy) if copy
       h["coords"] = @coords if @coords
       h
     end

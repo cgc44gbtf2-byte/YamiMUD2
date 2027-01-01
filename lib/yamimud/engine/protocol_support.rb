@@ -146,7 +146,7 @@ module YamiMUD
         # (the web client's own messages; sent only after its Yami.UI.Hello)
         register_gmcp_package("Yami.UI") { |client| client.nil? || client.ws_mode == :gmcp }
         [rpg, combat, gear, vehicles, economy, appearance, companions, parties, notes, extraction, territories, properties,
-         warfare, construction, achievements, mapping].each(&:register_gmcp)
+         warfare, construction, achievements, mapping, environs].each(&:register_gmcp)
       end
 
       # EXPERIMENTAL: tells a client that has just agreed to GMCP what the

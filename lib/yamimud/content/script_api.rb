@@ -298,6 +298,7 @@ module YamiMUD
       def construction = @engine.construction # blueprints, projects, structures, utilities (docs/CONSTRUCTION.md)
       def achievements = @engine.achievements # records, achievements, titles, leaderboards, hall of fame (docs/ACHIEVEMENTS.md)
       def properties = @engine.properties # property ownership, real estate, leases (docs/PROPERTY.md)
+      def environs = @engine.environs # what places are like and do, swimming, flying, hulls, life support (docs/ENVIRONMENTS.md)
       def map = @engine.mapping # maps, places a character knows, routes, travel (docs/MAPPING.md)
 
       # Output laid out for one viewer (docs/PRESENTATION.md#formatting):

@@ -88,8 +88,12 @@ module YamiMUD
           @danger = {}
           @known = {}
           @avoided = {}
+          @served = {}
+          @purse = {}
           @tolls = sys.engine.economy.tolls
           @keys = nil
+          @environs = sys.engine.environs
+          @fit = {}
         end
 
         def unit = { "short" => 1.0, "safe" => 1.0, "fast" => @pace }.fetch(@options[:mode], 0.0)
@@ -103,10 +107,13 @@ module YamiMUD
             next if ex.dynamic? || done.key?(ex.to)
 
             to = @world.room(ex.to) or next
-            next unless @known.fetch(to.id) { @known[to.id] = @sys.known?(@char, to) }
+            next unless knows?(to)
 
             why = blocked(room, ex, to)
             next if why && !blame(why, to)
+
+            service = @sys.service_for(room, ex.direction)
+            next if service && !taken?(service, room, to)
 
             tolls = dues(room, ex, to)
             next if tolls && !@options[:pay] && !blame(:toll, to)
@@ -114,16 +121,52 @@ module YamiMUD
             cost, seconds = @world.move_figures(@char, room, ex, @world.terrain_of(to))
             seconds = @pace if seconds < @pace
             seconds += @pace if ex.closed? # (opening it)
-            service = @sys.service_for(room, ex.direction)
-            next if service && !service.takes?
-
             seconds += service.every / 2 if service&.scheduled?
             yield ex, to, seconds, cost, tolls, ex.closed?, service
           end
         end
 
+        # The way a step was to take, looked at again before it is made. nil: it
+        # still leads there and may be taken. Else why not: :changed (it is
+        # gone, or leads somewhere else), :unknown (that room is on their map
+        # no longer), or a reason as in #blocked and :service.
+        def changed(room, dir, to)
+          ex = room.get_exit(dir)
+          return :changed unless ex && !ex.dynamic? && ex.to == to.id && open_way?(room, ex)
+          return :unknown unless knows?(to)
+
+          why = blocked(room, ex, to) and return why
+          service = @sys.service_for(room, dir)
+          service && !taken?(service, room, to) ? :service : nil
+        end
+
+        def open_way?(room, ex) = @sys.ways(@char, room).include?(ex)
+        def knows?(room) = @known.fetch(room.id) { @known[room.id] = @sys.known?(@char, room) }
+
+        # How they come to a service.
+        def mode = "foot"
+
+        # Would the service take them here? (its kind of traveller, its
+        # conditions: Transport#service_refusal)
+        def taken?(service, room, to)
+          why = @served.fetch([service.id, room.id]) { |k| @served[k] = @sys.service_refusal(@char, service, room, mode: mode) } or return true
+          @said ||= why
+          blame(:service, to)
+        end
+
+        # Can they pay this much ({currency => amount})?
+        def affords?(sums)
+          sums.all? { |cur, n| n <= @purse.fetch(cur) { @purse[cur] = @sys.engine.economy.carried(@char, cur) } }
+        end
+
+        def broke(tolls, to)
+          @short ||= tolls
+          blame(:money, to)
+        end
+
         # What kept the search from going on, by reason: told when it fails.
         def reasons = (@reasons ||= {})
+        attr_reader :said, :short
 
         def blame(why, room)
           reasons[why] ||= room
@@ -135,6 +178,8 @@ module YamiMUD
           return :locked if !ex.flags.empty? && ex.locked? && ex.closed? && !key?(ex)
           return :condition if !ex.requires.empty? && @world.failed_condition(ex, @char, room)
           return :avoid if @options[:avoid] && @avoided.fetch(to.id) { @avoided[to.id] = avoided?(to) }
+
+          return :environment if @environs.active? && @fit.fetch(to.id) { @fit[to.id] = @environs.route_problem(@char, to) }
 
           @closed.fetch(to.id) { @closed[to.id] = @sys.closed?(@char, to) } ? :closed : nil
         end
@@ -175,8 +220,16 @@ module YamiMUD
           super(sys, char, options)
           @v = vehicle
           @vs = sys.engine.vehicles
+          @moves = @vs.current_mode(vehicle).to_s
           @mode = @vs.defs.mode(@vs.current_mode(vehicle))
+          @towed = @vs.towed(vehicle)
           @mode_spec = @vs.modes(vehicle)[@vs.current_mode(vehicle)] || {}
+          @hull = !sys.engine.environs.hull_of(vehicle).nil?
+          @fits = {}
+          @ways = @vs.modes(vehicle)
+          @drive = @vs.drive_factor(vehicle)
+          @times = {}
+          @still_there = {}
           @open = {}
         end
 
@@ -189,30 +242,65 @@ module YamiMUD
 
         def each_way(room, done = NOTHING)
           room.exits.each_value do |ex|
-            next if ex.dynamic? || done.key?(ex.to) || ex.expired? || ex.secret? || ex.hidden?
+            next if ex.dynamic? || done.key?(ex.to) || !open_way?(room, ex)
 
             to = @world.room(ex.to) or next
-            next unless @sys.known?(@char, to)
-            next blame(:locked, to) if ex.closed?
-            next blame(:condition, to) if ex.requires.any? && @world.failed_condition(ex, @char, room)
-            next blame(:avoid, to) if avoided?(to)
-            next blame(:vehicle, to) unless open?(to) && @vs.fit_problem(@v, ex, to).nil?
+            next unless knows?(to)
+
+            why = blocked(room, ex, to)
+            next if why && !blame(why, to)
 
             service = @sys.service_for(room, ex.direction)
-            next blame(:vehicle, to) if service && !service.takes?(@sys.vehicle_mode(@v))
+            next if service && !taken?(service, room, to)
 
             tolls = dues(room, ex, to)
             next if tolls && !@options[:pay] && !blame(:toll, to)
 
-            seconds = (service && service["duration"] || @vs.step_seconds(@v, @mode_spec, @mode, ex, to)).to_f
+            seconds = (service && service["duration"] || step_seconds(room, ex, to)).to_f
             seconds += service.every / 2 if service&.scheduled?
             yield ex, to, seconds, ex.cost.to_f + @world.terrain_of(to).movement_cost.to_f, tolls, false, service
           end
         end
 
+        def mode = @moves
+
+        # [mode, its figures] for a room: a vessel with a hull changes its way
+        # of moving where it has to (Vehicles::Movement#mode_into).
+        def way_into(room)
+          return [@mode, @mode_spec] unless @hull
+
+          @fits[room.id] ||= @vs.mode_into(@v, room, @ways).then { |m| [@vs.defs.mode(m), @ways[m] || {}] }
+        end
+
+        def step_seconds(room, exit, dest)
+          mode, spec = way_into(dest)
+          return @vs.step_seconds(@v, spec, mode, exit, dest, @vs.next_speed(@v, spec), 1.0, @drive) unless @hull
+
+          # (where neither wind nor current blows it is the same from every side)
+          key = @still_there.fetch(dest.id) { @still_there[dest.id] = @environs.still_air_and_water?(dest) } ? dest.id : [dest.id, exit.direction]
+          base = !room.equal?(@v.room) && @times[key]
+          return base + exit.duration.to_f if base
+
+          slower, = @environs.step_factors(@v, room, exit.direction, dest)
+          s = @vs.step_seconds(@v, spec, mode, exit, dest, @vs.next_speed(@v, spec), slower, @drive)
+          @times[key] = s - exit.duration.to_f unless room.equal?(@v.room)
+          s
+        end
+
+        def open_way?(_room, ex) = !(ex.expired? || ex.secret? || ex.hidden?)
+
+        def blocked(room, ex, to)
+          return :locked if ex.closed?
+          return :condition if !ex.requires.empty? && @world.failed_condition(ex, @char, room)
+          return :avoid if @options[:avoid] && @avoided.fetch(to.id) { @avoided[to.id] = avoided?(to) }
+          return :vehicle unless open?(to) && @vs.fit_problem(@v, ex, to).nil? && (@towed.nil? || @vs.fit_problem(@towed, ex, to).nil?)
+
+          nil
+        end
+
         def open?(room)
           @open.fetch(room.id) do
-            ok = @vs.mode_problem(@v, @mode, room).nil? && !room.flag?("no_vehicles")
+            ok = @vs.mode_problem(@v, way_into(room)[0], room).nil? && !room.flag?("no_vehicles")
             ts = @sys.engine.territories
             ok &&= ts.permit?(@char, "vehicles", room) if ts.active?
             @open[room.id] = ok
@@ -240,6 +328,7 @@ module YamiMUD
         out.concat(Array(env["hazards"]).map { |h| h.tr("_", " ") })
         out << "fighting between players" if !room.flag?("safe") && (room.flag?("pvp") || room.flag?("arena"))
         out << "hostile territory" if hostile?(char, room)
+        out.concat(@engine.environs.dangers(char, room)) if @engine.environs.active?
         cond = @engine.environment&.conditions(room)
         out.concat(cond.keys.map { |c| c.tr("_", " ") }) if cond && !cond.empty?
         (area_markers(room.area)[room.id] || []).each { |m| out << m.name if %w[boss elite danger].include?(m.kind) && marker_open?(char, m) } if room.area
@@ -313,7 +402,16 @@ module YamiMUD
         if goals.include?(start)
           return Route.new(from: start, to: start, mode: options[:mode], steps: [], searched: 0, vehicle: vehicle, version: map_version(char), options: options)
         end
-        search(t, start, goals, options, token).then do |steps, searched|
+        found = begin
+          search(t, start, goals, options, token)
+        rescue NoRoute => e
+          # (they cannot pay for that way: is there one with lower tolls?)
+          raise unless e.kind == "money" && options[:mode] != "frugal"
+
+          t = traveller(char, options)
+          search(t, start, goals, options.merge(mode: "frugal"), token)
+        end
+        found.then do |steps, searched|
           Route.new(from: start, to: steps.last.to, mode: options[:mode], steps: steps, searched: searched, vehicle: vehicle, version: map_version(char), options: options)
         end
       end
@@ -324,8 +422,9 @@ module YamiMUD
         limit = config("route_rooms", 20_000).to_i
         want = goals.to_h { |g| [g.id, true] }
         safe = options[:mode] == "safe"
-        estimate = estimator(t, goals)
+        estimate = estimator(t, goals) unless options[:mode] == "frugal" # (nearer is not cheaper there)
         best = { start.id => 0.0 }
+        spent = {} # {room id => {currency => amount}}: tolls on the way there
         came = {}
         done = {}
         heap = World::Spatial::MinHeap.new
@@ -344,6 +443,11 @@ module YamiMUD
           end
           g = best[room.id]
           t.each_way(room, done) do |ex, to, seconds, cost, tolls, door, service|
+            sums = spent[room.id]
+            if tolls
+              sums = tolls.each_with_object(sums ? sums.dup : Hash.new(0)) { |x, h| h[x[:currency]] += x[:amount] }
+              next t.broke(tolls, to) unless t.affords?(sums)
+            end
             danger = safe ? t.dangers(to) : nil # (otherwise only told of: see #trace)
             w = weight(options[:mode], seconds, cost, tolls, danger, t.pace)
             total = g + w
@@ -351,12 +455,13 @@ module YamiMUD
             next if old && old <= total
 
             best[to.id] = total
+            sums ? spent[to.id] = sums : spent.delete(to.id)
             came[to.id] = [room, Step.new(dir: ex.direction, to: to, seconds: seconds, cost: cost, tolls: tolls, dangers: danger, door: door ? true : nil, service: service)]
             heap.push(estimate ? total + estimate.call(to) : total, to)
           end
           heap.trim { |r| !done.key?(r.id) }
         end
-        raise NoRoute.new(no_way(t), t.reasons.key?(:toll) ? "toll" : "none")
+        raise NoRoute.new(no_way(t), %i[toll money].find { |k| t.reasons.key?(k) }&.to_s || "none")
       end
 
       # What one step weighs in a mode. The small parts only decide between
@@ -365,6 +470,7 @@ module YamiMUD
         case mode
         when "fast" then seconds
         when "safe" then 1.0 + (danger ? DANGER_STEPS * danger.size : 0) + (seconds * 0.001)
+        when "frugal" then 0.001 + (tolls ? tolls.sum { |x| x[:amount] } : 0) # (find_route: when money is short)
         when "economical" then cost + 0.001 + (seconds * 0.0001) + (tolls ? TOLL_COST + (tolls.sum { |x| x[:amount] } * 0.01) : 0)
         else 1.0 + ((seconds - pace).clamp(0, 60) * 0.0001)
         end
@@ -400,12 +506,24 @@ module YamiMUD
 
       REASONS = { toll: "The only way you know costs a toll or a fare. Add 'pay' to allow it.",
                   locked: "A locked door is in the way.", closed: "You may not enter a place on the way.",
-                  condition: "A way there cannot be used now.", avoid: "What you want to avoid is in the way.",
+                  condition: "A way there cannot be used now.", service: nil, money: nil,
+                  environment: "You cannot get about in a place on the way (water, air or space).", avoid: "What you want to avoid is in the way.",
                   vehicle: "Your vehicle cannot take the way you know." }.freeze
 
       def no_way(t)
         found = REASONS.keys & t.reasons.keys
-        ["You know no way there.", *found.first(2).map { |k| REASONS[k] }].join(" ")
+        ["You know no way there.", *found.first(2).map { |k| reason_text(t, k) }].join(" ")
+      end
+
+      def reason_text(t, why)
+        case why
+        when :service then t.said
+        when :money
+          x = t.short.first
+          sum = YamiMUD.best_effort("route: fare") { @engine.economy.fmt(x[:currency], x[:amount]) } || x[:amount].to_s
+          "You do not carry enough money: #{x[:name]} costs #{sum}."
+        else REASONS[why]
+        end
       end
 
       # -- for people and clients --------------------------------------------------------------------

@@ -336,7 +336,7 @@ module YamiMUD
       # coordinates, in a straight line within the blueprint's size; without,
       # in the same area.
       def link_geography!(bp, a, b, dir)
-        if a.coords && b.coords && world.map_space(a.area) == world.map_space(b.area)
+        if a.coords && b.coords && world.room_space(a) == world.room_space(b)
           v = VECTORS[dir] or raise ValidationError, "A #{bp.name.downcase} runs in a compass direction, up or down."
           delta = a.coords.zip(b.coords).map { |x, y| y - x }
           n = delta.zip(v).filter_map { |dl, vv| vv.zero? ? nil : dl / vv }.first.to_i
@@ -369,7 +369,7 @@ module YamiMUD
             queue << t
           end
         end
-        space = world.map_space(room.area)
+        space = world.room_space(room)
         taken = others.flat_map { |p| p["space"] == space ? (p["coords"] || {}).values : [] }
         at.each_value do |xyz|
           raise ValidationError, "Something already stands where it would go." if world.room_at(space, xyz) || xyz == room.coords

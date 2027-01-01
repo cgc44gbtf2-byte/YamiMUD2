@@ -51,6 +51,7 @@ module YamiMUD
         end
         dest = destination(room, ex, actor) or raise ValidationError, "That way leads nowhere."
         check_entry!(actor, dest)
+        @passage&.check!(actor, room, ex, dest)
         terrain = terrain_of(dest)
         check_terrain!(actor, dest, terrain)
         cost, duration = move_figures(actor, room, ex, terrain)
@@ -64,11 +65,15 @@ module YamiMUD
         crossing = @crossing_hook&.call(room, ex) # (a ferry's own time: Mapping::Transport)
         duration = crossing || (ex.duration.to_f + terrain.travel_time.to_f)
         duration = @move_time_hook.call(actor, duration).to_f if @move_time_hook && crossing.nil? # Gear: encumbrance
+        cost, duration = @passage.figures(actor, room, ex, room(ex.to), cost, duration) if @passage && crossing.nil? && !ex.dynamic?
         [cost.round(2), duration.clamp(0, MAX_TRAVEL_SECONDS)]
       end
 
       # ->(room, exit) { seconds, or nil for the usual }
       attr_accessor :crossing_hook
+      # Environments (Environs::System): whether someone can get about in a
+      # place, and what their way of moving makes of the cost and time.
+      attr_accessor :passage
 
       # Destination of an exit for this traversal (dynamic exits choose one).
       def destination(room, ex, actor = nil)
@@ -104,7 +109,7 @@ module YamiMUD
       # movement_rule of that name, or by an actor flag of that name.
       def check_terrain!(actor, dest, terrain)
         terrain.requires.each do |req|
-          next if req == "none"
+          next if req == "none" || @passage&.satisfies?(actor, req, dest)
 
           defn = @content&.get(:movement_rule, req)
           ok = if defn&.hook?(:check)

@@ -169,6 +169,10 @@ module YamiMUD
           ok = engine.rpg.guarded("condition #{val}") { hook.call(entity, engine.api) }
           ok ? [true, nil] : [false, val.to_s.tr("_", " ")]
         else
+          # (where one is and what one can do there: Environs::Links)
+          known = engine.respond_to?(:environs) && engine.environs.condition(entity, key, val, room)
+          return known if known
+
           hook = engine.gear.requirement_types[key]
           return [false, "#{key} #{val} (not available in this game yet)"] unless hook
 

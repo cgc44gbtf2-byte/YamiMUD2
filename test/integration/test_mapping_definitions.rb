@@ -218,6 +218,167 @@ class TestMappingDefinitions < Minitest::Test
     assert_equal back, @world.room_at("undercity", [0, 0, 0])
   end
 
+  # (1.1.5) A game goes back to 1.1.3, is built on there, and comes forward
+  # again. What 1.1.3 does to a document it saves: it leaves out "map",
+  # "env_map" and "terrain_layers", which it does not know; props and records
+  # it keeps.
+  def as_113(doc)
+    doc = doc.except("env_map", "terrain_layers")
+    doc["zones"] = doc["zones"].map { |z| z.except("env_map") } if doc["zones"]
+    doc["rooms"] = doc["rooms"].map { |r| r.except("map") } if doc["rooms"]
+    JSON.parse(JSON.generate(doc))
+  end
+
+  def attributed
+    boot_pack
+    a = area("vale")
+    a.replace_env({ "gravity" => 0.5, "lighting" => 40 })
+    a.dirty = true
+    make("vale:a", [0, 0, 0], attrs: { "terrain" => "plains", "map_space" => "undercity", "map_layer" => "underwater", "water_depth" => 3 })
+    make("vale:b", [1, 0, 0], attrs: { "oxygen" => 20 })
+    make("vale:c", [2, 0, 0], attrs: { "terrain" => "plains" })
+    @world.areas["vale"]
+  end
+
+  def test_rooms_and_areas_edited_under_1_1_3_keep_their_new_attributes
+    old = JSON.parse(JSON.generate(attributed.to_h))
+    old = as_113(old)
+    refute_match(/"env_map"|"map":/, JSON.generate(old))
+    old["rooms"].each { |r| r["description"] = "Written under 1.1.3." }
+    old["rooms"][0]["attrs"]["terrain"] = "forest"
+    old["rooms"][0]["props"]["note"] = "kept"
+    back = YamiMUD::World::Publishing.detached_area(old)
+    a, b, c = back.rooms.values_at("vale:a", "vale:b", "vale:c")
+    assert_equal({ "terrain" => "forest", "map_space" => "undercity", "map_layer" => "underwater", "water_depth" => 3 }, a.attrs)
+    assert_equal "Written under 1.1.3.", a.description
+    assert_equal({ "note" => "kept" }, a.props, "nobody sees the copy")
+    assert_equal({ "oxygen" => 20 }, b.attrs)
+    assert_equal({ "terrain" => "plains" }, c.attrs)
+    assert_equal({ "gravity" => 0.5, "lighting" => 40 }, back.env)
+    assert_empty back.props
+    # and the same through a restart: the file as 1.1.3 left it
+    @engine.save_all!
+    @engine.shutdown!
+    f = Dir[File.join(@root, "**", "world", "areas", "vale.json")].reject { |x| x.include?("/backups/") }.first
+    File.write(f, JSON.generate(old))
+    boot(["maps"])
+    assert_equal 3, rm("vale:a").attrs["water_depth"]
+    assert_equal rm("vale:a"), @world.room_at("undercity", [0, 0, 0])
+    assert_equal "underwater", @world.env(rm("vale:a"))["map_layer"]
+    assert_equal 0.5, @world.env(rm("vale:c"))["gravity"]
+    assert_equal "Written under 1.1.3.", rm("vale:b").description
+    # once more, saved by this version, everything is where 1.1.4 reads it
+    again = JSON.parse(JSON.generate(@world.areas["vale"].to_h))
+    assert_equal({ "map_space" => "undercity", "map_layer" => "underwater", "water_depth" => 3 }, again["rooms"][0]["map"])
+    assert_equal({ "gravity" => 0.5 }, again["env_map"])
+  end
+
+  def test_what_is_taken_away_does_not_come_back_from_the_copy
+    doc = JSON.parse(JSON.generate(attributed.to_h))
+    # 1.1.4, which knows nothing of the copies, has unset one room's attributes
+    doc["rooms"][1].delete("map")
+    back = YamiMUD::World::Publishing.detached_area(doc)
+    assert_empty back.rooms["vale:b"].attrs
+    assert_empty back.rooms["vale:b"].props
+    assert_equal 3, back.rooms["vale:a"].attrs["water_depth"]
+    # taken away here, the copy goes too
+    rm("vale:a").set_attr("water_depth", nil)
+    rm("vale:b").set_attr("oxygen", nil)
+    doc = as_113(JSON.parse(JSON.generate(@world.areas["vale"].to_h)))
+    back = YamiMUD::World::Publishing.detached_area(doc)
+    assert_equal({ "terrain" => "plains", "map_space" => "undercity", "map_layer" => "underwater" }, back.rooms["vale:a"].attrs)
+    assert_empty back.rooms["vale:b"].attrs
+  end
+
+  # The attributes of 1.1.5 are in the copy alone: 1.1.4 refuses a room that
+  # has them among its own.
+  def test_what_came_with_1_1_5_is_where_1_1_4_keeps_it
+    attributed
+    r = rm("vale:c")
+    r.set_attr("humidity", 80)
+    r.set_attr("wind", "west 40")
+    rm("vale:a").set_attr("salinity", 35)
+    @world.areas["vale"].replace_env({ "gravity" => 0.5, "atmosphere" => "thin" })
+    doc = JSON.parse(JSON.generate(@world.areas["vale"].to_h))
+    known = %w[terrain climate calendar lighting indoors temperature elevation size capacity visibility cover hazards resources owner] + YamiMUD::Attributes::MAPPING
+    doc["rooms"].each { |x| assert_empty ((x["attrs"] || {}).keys + (x["map"] || {}).keys) - known }
+    assert_nil doc["rooms"][2]["map"]
+    assert_equal({ "gravity" => 0.5 }, doc["env_map"])
+    [doc, as_113(doc)].each do |d|
+      back = YamiMUD::World::Publishing.detached_area(d)
+      assert_equal({ "terrain" => "plains", "humidity" => 80, "wind" => "west 40" }, back.rooms["vale:c"].attrs)
+      assert_equal [35, 3], back.rooms["vale:a"].attrs.values_at("salinity", "water_depth")
+      assert_equal({ "gravity" => 0.5, "atmosphere" => "thin" }, back.env)
+      assert_empty back.props
+    end
+    # 1.1.4 took the older ones away: only those are gone
+    doc["rooms"][0].delete("map")
+    back = YamiMUD::World::Publishing.detached_area(doc)
+    assert_equal({ "terrain" => "plains", "salinity" => 35 }, back.rooms["vale:a"].attrs)
+    # a change of one shows in the comparison of a draft
+    one = JSON.parse(JSON.generate(r.to_h))
+    r.set_attr("humidity", 81)
+    assert_equal %w[environment], YamiMUD::Attributes.changed_fields(one, JSON.parse(JSON.generate(r.to_h)))
+  end
+
+  def test_a_spoiled_copy_harms_nothing
+    doc = as_113(JSON.parse(JSON.generate(attributed.to_h)))
+    doc["rooms"][0]["props"]["map_attrs"] = { "water_depth" => "very", "map_layer" => "underwater", "terrain" => "lava", "bogus" => 1 }
+    doc["rooms"][1]["props"]["map_attrs"] = "x"
+    back = YamiMUD::World::Publishing.detached_area(doc)
+    assert_equal({ "terrain" => "plains", "map_layer" => "underwater" }, back.rooms["vale:a"].attrs)
+    assert_empty back.rooms["vale:b"].attrs
+  end
+
+  def test_zones_and_terrains_edited_under_1_1_3
+    boot_pack
+    g = YamiMUD::Geography.new(levels: YamiMUD::Geography::DEFAULT_LEVELS)
+    g.load({ "format" => 1, "version" => 3,
+             "zones" => [{ "key" => "deep", "level" => "region", "name" => "The Deep", "env" => { "terrain" => "plains" }, "env_map" => { "map_layer" => "underwater", "pressure" => 4 } },
+                         { "key" => "high", "level" => "region", "name" => "The High", "env_map" => { "gravity" => 1 } }],
+             "terrains" => { "ooze" => { "name" => "Ooze", "symbol" => "%" } }, "terrain_layers" => { "ooze" => "underwater" } })
+    assert g.dirty, "saved by 1.1.4: saved again, with the copies"
+    doc = JSON.parse(JSON.generate(g.to_h))
+    assert_equal({ "ooze" => "underwater" }, doc["terrain_layers"], "1.1.4 reads it there")
+    old = as_113(doc)
+    old["zones"][0]["description"] = "Written under 1.1.3."
+    read = ->(d) { YamiMUD::Geography.new(levels: YamiMUD::Geography::DEFAULT_LEVELS).load(d) }
+    back = read.(old)
+    z = back.zones["deep"]
+    assert_equal [{ "terrain" => "plains", "map_layer" => "underwater", "pressure" => 4 }, "Written under 1.1.3."], [z.env, z.description]
+    assert_empty z.props
+    assert_equal "underwater", back.terrains["ooze"]["layer"]
+    refute back.records.key?("map_attrs")
+    refute back.dirty
+    # a zone whose attributes 1.1.4 took away
+    doc["zones"].find { |x| x["key"] == "high" }.delete("env_map")
+    assert_empty read.(doc).zones["high"].env
+    # a spoiled copy
+    old["records"]["map_attrs"] = "x"
+    assert_nil read.(old).terrains["ooze"]["layer"]
+  end
+
+  # An update from 1.1.4: its documents have no copies yet. They are written
+  # at the next save, and an open draft of the area is still current.
+  def test_what_1_1_4_saved_gets_its_copies
+    attributed
+    @engine.save_all!
+    @engine.shutdown!
+    f = Dir[File.join(@root, "**", "world", "areas", "vale.json")].reject { |x| x.include?("/backups/") }.first
+    doc = JSON.parse(File.read(f))
+    doc["props"] = {}
+    doc["rooms"].each { |r| r["props"] = {} }
+    File.write(f, JSON.generate(doc))
+    boot(["maps"])
+    assert_equal doc["version"], @world.areas["vale"].def_version, "no change of its definition"
+    @engine.save_all!
+    @engine.shutdown!
+    now = JSON.parse(File.read(f))
+    assert_equal({ "oxygen" => 20 }, now["rooms"][1]["props"]["map_attrs"])
+    assert_equal doc["rooms"].map { |r| r.except("props") }, now["rooms"].map { |r| r.except("props") }
+    assert_equal doc["version"], now["version"]
+  end
+
   def test_zones_can_be_shipped_with_a_pack_once
     pack("maps", PACK)
     File.write(File.join(@root, "content", "maps", "geography.json"),

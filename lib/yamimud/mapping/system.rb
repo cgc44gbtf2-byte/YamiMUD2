@@ -104,12 +104,13 @@ module YamiMUD
         # everything has been: see Transport)
         on.call(:before_move, priority: -70) { |e| boarding(e) }
         on.call(:before_move, priority: -120) { |e| boarded(e[:from], e[:exit], e[:actor]) unless e.cancelled? || e[:exit].nil? }
+        on.call(:vehicle_departing, priority: 90) { |e| vehicle_checks(e) unless e.cancelled? }
         on.call(:vehicle_departing, priority: -70) { |e| vehicle_boarding(e) }
         on.call(:vehicle_departing, priority: -95) { |e| vehicle_departing(e) unless e.cancelled? }
         on.call(:vehicle_departing, priority: -120) { |e| boarded(e[:plan].from, e[:plan].exit) unless e.cancelled? }
         on.call(:vehicle_moved) { |e| vehicle_moved(e[:vehicle], e[:to]) }
         on.call(:vehicle_route_done) { |e| vehicle_arrived(e[:vehicle]) }
-        on.call(:vehicle_route_failed) { |e| vehicle_gave_up(e[:vehicle], e[:reason]) }
+        on.call(:vehicle_route_failed) { |e| vehicle_gave_up(e) }
         on.call(:economy_toll_paid) { |e| toll_paid(e[:actor], e[:currency], e[:amount]) }
         on.call(:command, priority: 50) { |e| command_typed(e) }
         on.call(:actor_entered, priority: -80) { |e| entered(e[:actor], e[:room]) }

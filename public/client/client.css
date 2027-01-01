@@ -18,6 +18,8 @@ body { overflow: hidden; }
 h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
 h1, h2, h3 { font-size: 1em; font-weight: 500; font-family: var(--title-font); }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* (an iPhone enlarges the page when a field with smaller text is touched) */
+@media (hover: none) and (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
 button { background: var(--raised); border: 1px solid transparent; border-radius: var(--radius); padding: 6px 12px; cursor: pointer; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:hover { background: color-mix(in srgb, var(--raised) 88%, white); }
 button:active { background: color-mix(in srgb, var(--accent) 22%, var(--raised)); }
@@ -108,7 +110,7 @@ html[data-background=grain] body { background-image: repeating-linear-gradient(1
 .hot { position: relative; min-height: 40px; padding: 5px 4px; overflow: hidden; font-size: .88em; line-height: 1.15; display: flex; align-items: center; justify-content: center; } .hot > * { pointer-events: none; }
 .hot .key { position: absolute; left: 5px; top: 2px; font-size: .76em; color: var(--muted); opacity: .8; } .hot .note { position: absolute; right: 5px; top: 2px; font-size: .8em; font-weight: 700; color: var(--accent); } .hot .label { overflow: hidden; text-overflow: ellipsis; overflow-wrap: break-word; max-height: 2.3em; } .hot.long .label { font-size: .86em; letter-spacing: -.02em; }
 .hot .fill { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); }
-.hot.empty { background: transparent; border: 1px dashed var(--line); color: var(--muted); } .hot.cooling .label, .hot.out .label { opacity: .5; } .hot.out { border: 1px dashed var(--border); } .hot.next { border-color: var(--accent); } .hot.over { outline: 2px solid var(--focus); }
+.hot.empty { background: transparent; border: 1px dashed var(--line); color: var(--muted); } .hot.cooling .label, .hot.out .label { opacity: .5; } .hot.out { border: 1px dashed var(--border); } .hot.next { border-color: var(--accent); } .hot.over { outline: 2px solid var(--focus); outline-offset: -2px; }
 .hot-side { display: flex; flex-direction: column; gap: 2px; justify-content: center; } #hot-dots { display: flex; gap: 2px; } #hot-dots:empty { display: none; } .dot { padding: 0 6px; background: none; color: var(--muted); } .dot[aria-current] { color: var(--accent); }
 #hot-tools { grid-column: 1 / -1; color: var(--muted); }
 #movepad { display: grid; grid-template-columns: repeat(3, minmax(42px, 1fr)); gap: 5px; padding: 8px 4px 8px 12px; } #movepad button { min-height: 40px; padding: 0 4px; } #movepad .shut { opacity: .32; } #movepad .shut[data-corner=yes] { visibility: hidden; }
@@ -123,8 +125,8 @@ html[data-background=grain] body { background-image: repeating-linear-gradient(1
 #suggest li { display: flex; gap: 14px; padding: 5px 10px; border-radius: 5px; cursor: pointer; } #suggest li span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #suggest li[aria-selected=true], #suggest li:hover { background: var(--button); color: var(--button-text); } #suggest li[aria-selected=true] span, #suggest li:hover span { color: inherit; }
 
 /* -- panels: a title and what is in it ------------------------------------------- */
-.panel { background: var(--panel); border-radius: 10px; flex: none; min-width: 0; overflow: hidden; } .panel.auto-off { display: none; } .panel.lifted { opacity: .5; } .panel.landing { box-shadow: 0 -3px 0 var(--accent); }
-.panel > header { display: flex; align-items: center; cursor: grab; } .panel > header h2 { flex: 1; min-width: 0; }
+.panel { background: var(--panel); border-radius: 10px; flex: none; min-width: 0; overflow: hidden; } .panel.auto-off { display: none; } .panel.lifted { opacity: .5; } .panel.over { box-shadow: 0 -3px 0 var(--accent); } .ghost { position: fixed; left: 0; top: 0; z-index: 60; max-width: 240px; padding: 4px 10px; border-radius: var(--radius); border: 1px solid var(--accent); background: var(--raised); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; } body.dragging, body.dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+.panel > header { display: flex; align-items: center; cursor: grab; -webkit-user-select: none; user-select: none; } .panel > header h2 { flex: 1; min-width: 0; }
 .fold { width: 100%; background: none; padding: 8px 12px 6px; text-align: left; color: var(--muted); border-radius: 0; } .fold:hover, .fold:active { background: none; color: var(--text); } .fold[aria-expanded=false] { padding-bottom: 8px; } .fold[aria-expanded=false]::after { content: " +"; }
 .move { opacity: 0; } .panel:hover .move, .move:focus-visible { opacity: 1; } @media (hover: none) { .move { opacity: 1; } }
 .body { padding: 0 12px 11px; max-height: 420px; overflow: auto; } .panel:hover .body { resize: vertical; } .body[style*=height] { max-height: none; } #body-inventory, #body-techniques { max-height: 330px; }

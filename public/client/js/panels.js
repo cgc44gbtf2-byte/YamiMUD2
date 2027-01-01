@@ -59,6 +59,22 @@ const Panels = {
         none(b, me.effects.length, "No effects.");
       } },
 
+    environment: { on: ["environment"], title: "Surroundings", auto: (me) => !!me.env,
+      build(b) { b.name = b.appendChild(h("p", { class: "big" })); b.air = b.appendChild(h("div")); b.warn = b.appendChild(h("ul", { class: "plain" })); b.facts = b.appendChild(h("dl")); },
+      draw(b, me) {
+        const e = me.env; toggle(b, "gone", !e); if (!e) return;
+        setText(b.name, e.name);
+        const breath = { none: "You cannot breathe here", thin: "The air is thin", supply: "" }[e.breathing] || "";
+        keyed(b.air, e.air ? [{ id: "air", name: `Air: ${e.air.name}`, value: e.air.seconds, max: e.air.of }] : [], (r) => r.id, () => bar(), (el, r) => { drawBar(el, r, { percent: false }); setText(el.firstChild.lastChild, clock(r.value)); });
+        const list = [...(breath ? [{ id: "breath", name: breath }] : []), ...e.exposures];
+        keyed(b.warn, list, (x) => x.id, () => h("li", { class: "effect" }, h("span", { class: "n" }), h("span", { class: "v" })), (el, x) => { setText(el.children[0], `\u25be ${x.name}`); setText(el.children[1], [x.level ? `level ${Math.round(x.level)}` : "", x.fading ? "wearing off" : x.strength > 2 ? "strong" : ""].filter(Boolean).join(", ")); toggle(el, "good", !!x.fading); });
+        const way = (p, unit) => (p && p[1] ? `${short(p[1])}${unit}${p[0] ? ` ${p[0]}` : ""}` : "");
+        const facts = [["Temperature", `${Math.round(e.temperature)} \u00b0C`], ["Depth", e.depth === null ? "" : Panels.meters(e.depth)], ["Altitude", e.altitude === null ? "" : Panels.meters(e.altitude)], ["Pressure", e.pressure === null ? "" : `${short(e.pressure)} atm`], ["Gravity", e.gravity === null ? "" : `${e.gravity} g`],
+          ["Oxygen", e.oxygen === null ? "" : `${e.oxygen}%`], ["Radiation", e.radiation ? short(e.radiation) : ""], ["Poison", e.toxicity ? `${e.toxicity}%` : ""], ["Corrosion", e.corrosion ? `${e.corrosion}%` : ""], ["Current", way(e.current, "")], ["Wind", way(e.wind, " km/h")], ["Waves", e.waves ? Panels.meters(e.waves) : ""],
+          ["You can", e.ways.filter((w) => w.here).map((w) => w.name.toLowerCase()).join(", ")]].filter((f) => f[1]);
+        keyed(b.facts, facts, (f) => f[0], (f) => h("div", {}, h("dt", {}, f[0]), h("dd")), (x, f) => setText(x.lastChild, f[1]));
+      } },
+
     equipment: { on: ["equipment", "items"], title: "Equipment", more: () => [[Settings.data.play.emptySlots ? "Hide empty slots" : "Show empty slots", () => { Settings.data.play.emptySlots = !Settings.data.play.emptySlots; Settings.save("play"); }]],
       build(b) { b.list = b.appendChild(h("div", { class: "slots" })); b.more = b.appendChild(h("p", { class: "sum" })); },
       draw(b, me) {
@@ -205,11 +221,11 @@ const Panels = {
         const m = me.machine && me.machine.id === v.id ? me.machine : null; const mount = m ? m.mount : v.nature === "biological";
         setText(b.name, cap(v.name)); setText(b.state, [v.state, v.controlling ? "you have the controls" : v.position ? `you are ${v.position}` : "", v.combat ? "fighting" : ""].filter(Boolean).join(" \u00b7 "));
         const known = Object.fromEntries((m ? m.resources : []).map((r) => [r.id, r]));
-        keyed(b.bars, v.resources.map((r) => ({ ...known[r.id], ...r, name: (known[r.id] || {}).name || r.name })), (r) => r.id, () => bar(), drawBar);
-        const facts = [["Speed", `${short(v.speed)}${v.moving ? ", moving" : ""}`], ["Throttle", mount ? "" : `${Math.round(v.throttle * 100)}%`], ["Movement", v.movement], ["State", (v.states || []).map(words).join(", ")], ["Damaged", v.disabled.map(words).join(", ")], ["Its statistics", m ? m.stats.map((s) => `${s.abbrev || s.name} ${short(s.value)}`).join(", ") : ""],
+        keyed(b.bars, v.resources.map((r) => ({ ...known[r.id], ...r, name: (known[r.id] || {}).name || r.name })), (r) => r.id, () => bar(), (el, r) => drawBar(el, r, { load: r.id === "heat" }));
+        const facts = [...Panels.vesselFacts(v.env), ["Speed", `${short(v.speed)}${v.moving ? ", moving" : ""}`], ["Throttle", mount ? "" : `${Math.round(v.throttle * 100)}%`], ["Movement", v.movement], ["State", (v.states || []).map(words).join(", ")], ["Damaged", v.disabled.map(words).join(", ")], ["Its statistics", m ? m.stats.map((s) => `${s.abbrev || s.name} ${short(s.value)}`).join(", ") : ""],
           ["Weapons", v.weapons.join(", ")], ["Locked on", v.lock], ["Aboard", v.crew.map(([k, l]) => `${k}: ${l.join(", ")}`).join("; ")], ["Parts", v.components.map((c) => `${c.name} ${c.ok === false ? "broken" : `${short(c.condition)}%`}`).join(", ")], ["Cargo", v.cargo ? plural(v.cargo, "item") : ""]].filter((f) => f[1]);
         keyed(b.facts, facts, (f) => f[0], (f) => h("div", {}, h("dt", {}, f[0]), h("dd")), (x, f) => setText(x.lastChild, f[1]));
-        keyed(b.acts, me.controls[mount ? "mount" : "vehicle"] || [], (a) => a[1], (a) => act(a));
+        keyed(b.acts, [...(me.controls[mount ? "mount" : "vehicle"] || []), ...(v.env ? me.controls.vessel || [] : [])], (a) => a[1], (a) => act(a));
       } },
 
     journal: { on: ["journal"], title: "Journal",
@@ -268,6 +284,17 @@ const Panels = {
     this.splitters(); this.arrange();
   },
 
+  meters(n) { return n >= 10000 ? `${short(Math.round(n / 100) / 10)} km` : `${short(n)} m`; },
+
+  // Hull, air and water aboard: only what there is something to say about.
+  vesselFacts(e) {
+    if (!e) return [];
+    const s = e.support; const room = (c) => `${c.name}: ${[c.breach ? "breached" : "", c.water ? `${c.water}% water` : "", c.pressure !== null && c.pressure < 0.6 ? `${c.pressure} atm` : "", c.oxygen !== null && c.oxygen < 95 ? `oxygen ${c.oxygen}%` : ""].filter(Boolean).join(", ") || "recovering"}`;
+    return [["Outside", [words(e.outside.medium || ""), e.outside.depth ? `${this.meters(e.outside.depth)} deep` : "", e.outside.altitude ? this.meters(e.outside.altitude) : ""].filter(Boolean).join(", ")], ["Heading", e.heading],
+      ["Life support", s ? { on: s.level >= 95 ? "working" : `${s.level}%`, reserve: `reserve, ${clock(s.reserve)}`, off: "off" }[s.state] || s.state : ""], ["Water in it", e.flooding ? `${Math.round(e.flooding)}%${e.list ? `, leaning ${e.list}\u00b0` : ""}` : ""],
+      ["Compartments", e.rooms.map(room).join("; ")], ["Status", [e.sunk ? "sunk" : "", e.anchored ? "at anchor" : "", e.ballast ? `ballast ${e.ballast}%` : "", e.charging ? "drive charging" : ""].filter(Boolean).join(", ")], ["Drive", e.drive]];
+  },
+
   title(id) { return Settings.term(id === "stats" ? "statistics" : id, this.defs[id].title); },
 
   make(id) {
@@ -275,12 +302,8 @@ const Panels = {
     const head = h("button", { type: "button", class: "fold", "aria-expanded": "true", "aria-controls": `body-${id}`, click: () => { const c = Settings.data.layout.closed; Settings.data.layout.closed = c.includes(id) ? c.filter((x) => x !== id) : [...c, id]; Settings.save("layout"); } });
     const top = h("header", {}, h("h2", {}, head), h("button", { type: "button", class: "mini move", "aria-label": `Arrange ${this.defs[id].title}`, click: () => this.arrangeMenu(id) }, "\u22ee"));
     const el = h("section", { class: "panel", id: `panel-${id}`, "data-panel": id, "aria-label": this.defs[id].title }, top, body);
-    top.draggable = true;
-    top.addEventListener("dragstart", (e) => { this.moving = id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", this.title(id)); el.classList.add("lifted"); });
-    top.addEventListener("dragend", () => { this.moving = null; el.classList.remove("lifted"); document.querySelectorAll(".landing").forEach((x) => x.classList.remove("landing")); });
-    el.addEventListener("dragover", (e) => { if (!this.moving || this.moving === id) return; e.preventDefault(); e.stopPropagation(); el.classList.add("landing"); });
-    el.addEventListener("dragleave", () => el.classList.remove("landing"));
-    el.addEventListener("drop", (e) => { if (!this.moving) return; e.preventDefault(); e.stopPropagation(); this.move(this.moving, this.side(id), Settings.data.layout[this.side(id)].indexOf(id)); });
+    Drag.from(top, () => { el.classList.add("lifted"); return { kind: "panel", label: this.title(id), id }; }, () => el.classList.remove("lifted"));
+    Drag.onto(el, "panel", (p) => { if (p.id !== id) this.move(p.id, this.side(id), Settings.data.layout[this.side(id)].indexOf(id)); });
     if (window.ResizeObserver) new ResizeObserver(() => { const s = body.style.height; if (s && Settings.data.layout.heights[id] !== s) { Settings.data.layout.heights[id] = s; clearTimeout(this.ht); this.ht = setTimeout(() => Settings.save("layout", true), 500); } }).observe(body);
     this.defs[id].build(body);
     this.boxes[id] = { el, body, head };
@@ -338,7 +361,7 @@ const Panels = {
       bar.addEventListener("keydown", (e) => { const d = { ArrowLeft: axis === "x" ? -16 : 0, ArrowRight: axis === "x" ? 16 : 0, ArrowUp: axis === "y" ? -16 : 0, ArrowDown: axis === "y" ? 16 : 0 }[e.key]; if (d) { e.preventDefault(); set(Settings.data.layout[key] + sign * d); Settings.save("layout", true); } });
     };
     grab($("split-left"), "leftWidth", 1, "x", 180, 520); grab($("split-right"), "rightWidth", -1, "x", 180, 560); grab($("split-chat"), "chatHeight", -1, "y", 80, 600);
-    for (const side of ["left", "right"]) { const col = $(side); col.addEventListener("dragover", (e) => { if (this.moving) e.preventDefault(); }); col.addEventListener("drop", (e) => { if (this.moving) { e.preventDefault(); this.move(this.moving, side); } }); }
+    for (const side of ["left", "right"]) Drag.onto($(side), "panel", (p) => this.move(p.id, side));
   },
 
   // -- items ---------------------------------------------------------------------

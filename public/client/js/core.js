@@ -90,6 +90,67 @@ const Frame = {
   }
 };
 
+// Things dragged with a mouse or a pen: techniques and items to the hotbar,
+// slots, panels. Not with the browsers' own drag and drop, because Firefox
+// does not drag buttons (its bug 568313), and buttons are what these are.
+//
+//   Drag.from(el, start, end)   start() gives {kind, label, ...}, or nothing
+//   Drag.onto(el, kind, drop)   drop(what) when it is let go there
+//
+// A finger scrolls instead; whatever can be dragged can also be done by a
+// button or a menu, with the keyboard too.
+const Drag = {
+  spots: new WeakMap(), what: null, ghost: null, over: null,
+
+  from(el, start, end) {
+    el.addEventListener("dragstart", (e) => e.preventDefault());
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.pointerType === "touch" || this.what) return;
+      const [x, y] = [e.clientX, e.clientY];
+      const move = (m) => {
+        if (m.pointerId !== e.pointerId) return;
+        if (!this.what) {
+          if (Math.hypot(m.clientX - x, m.clientY - y) < 6) return;
+          this.what = start(); if (!this.what) { stop(); return; }
+          this.ghost = h("div", { class: "ghost", "aria-hidden": "true" }, this.what.label); document.body.append(this.ghost); document.body.classList.add("dragging");
+          const s = window.getSelection(); if (s) s.removeAllRanges();
+        }
+        m.preventDefault(); this.at(m.clientX, m.clientY);
+      };
+      const up = (m) => { if (m.pointerId === e.pointerId) stop(m.type === "pointerup"); };
+      const key = (k) => { if (k.key === "Escape" && this.what) { k.preventDefault(); k.stopPropagation(); stop(); } };
+      const stop = (drop) => {
+        window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); window.removeEventListener("keydown", key, true); window.removeEventListener("blur", stop0);
+        const { what, over } = this; this.what = null; this.mark(null);
+        if (!what) return;
+        this.ghost.remove(); this.ghost = null; document.body.classList.remove("dragging");
+        // (letting go is not a click on what is there)
+        const quiet = (c) => { c.stopPropagation(); c.preventDefault(); }; window.addEventListener("click", quiet, true); setTimeout(() => window.removeEventListener("click", quiet, true), 0);
+        if (drop && over) this.spots.get(over)[what.kind](what);
+        if (end) end();
+      };
+      const stop0 = () => stop();
+      window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up); window.addEventListener("keydown", key, true); window.addEventListener("blur", stop0);
+    });
+    return el;
+  },
+
+  onto(el, kind, drop) { this.spots.set(el, { ...(this.spots.get(el) || {}), [kind]: drop }); return el; },
+
+  at(x, y) {
+    this.ghost.style.transform = `translate(${x + 12}px, ${y + 10}px)`;
+    const under = document.elementFromPoint(x, y);
+    let el = under;
+    while (el && !(this.spots.has(el) && this.spots.get(el)[this.what.kind])) el = el.parentElement;
+    this.mark(el);
+    // (near the end of a column of panels, on it goes)
+    const col = under && under.closest("#left, #right"); if (!col) return;
+    const r = col.getBoundingClientRect(); if (y < r.top + 32) col.scrollTop -= 12; else if (y > r.bottom - 32) col.scrollTop += 12;
+  },
+
+  mark(el) { if (el === this.over) return; if (this.over) this.over.classList.remove("over"); this.over = el; if (el) el.classList.add("over"); }
+};
+
 // What a screen reader is told that is not in the game's own text.
 function announce(text, urgent) {
   const el = $(urgent ? "say-now" : "say");

@@ -2,6 +2,85 @@
 
 Each system has its own document in [docs/](docs/README.md), with its design, configuration, measured performance and tests.
 
+## 1.1.5 — Water, air and space
+
+Four new packs and one framework under them: people swim, dive, fly and float without weight; boats, submarines, aircraft and spacecraft go where cars do not; and places do something to whoever is not prepared. [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md). Pure Ruby, no new service, and nothing changes in a game that does not use it. With it come the corrections to maps and navigation that a review of 1.1.4 asked for. How it was checked, and what was not: [docs/reports/1.1.5-release.md](docs/reports/1.1.5-release.md).
+
+**For players**
+
+- *Water.* `swim`, `dive`, `surface`, `float`, `sink`, `depth`, `water`. Breath that runs out, tanks and rebreathers, cold and pressure, currents that carry one off, equipment that floats or pulls down, a slow way up and a fast one.
+- *Air.* Wings, hang gliders, flying mounts and spells; falls and parachutes; heights where the air gets thin; wind.
+- *Space.* Orbits, a station, asteroids, a derelict ship, a moon. Weightlessness, thrusters, magnetic boots, tethers and suits.
+- *Vessels.* Rafts, boats under oars and sail, launches, freighters, submarines, planes, gliders, helicopters, airships, shuttles, freighters and tugs. Hulls that leak, compartments with doors to shut, pumps, ballast, anchors, sinking, wrecks to dive to and to raise; life support, airlocks, shields, jump drives.
+- *Fights* under water, on the sea, in the air and in space, in all six modes: harpoons, torpedoes, missiles, lasers; guns that point one way; target locks that need no light; `gun <target> at engine`; decoys and defense lasers.
+- `environment` tells what a place is like and what it does, `gait` how one moves. 22 proficiencies with trainers. Otters, hawks and drones as companions, each with limits of its own.
+- Three areas to try it: Saltmere, Skyfield, the Starport, from the Hall of Lands.
+- The web client has a panel *Surroundings* and shows a vessel's state; both appear only where there is something to say. Seven more overlays on maps. Routes go only where the traveler can go.
+- 15 new help pages.
+- `policies` (or `rules`) shows YamiMUD's [policies and terms of service](docs/POLICIES.md), section by section; at the sign-in prompt too, for somebody who has no account yet. A game with its own name has its own file ([how](docs/OPERATIONS.md#configuration)).
+- `wizlist` lists the staff: name and position. It is made from the roles accounts have now: whoever is promoted, demoted or banned is there or gone at once.
+- The greeting shows the YamiMUD logo in text, with the version and how many are online. `who` is headed by the game's name and says how many of those online are staff. A game with a name of its own has that instead of the logo.
+
+**License**
+
+- [LICENSE](LICENSE) is now the YamiMUD Proprietary Software License, Version 1.0. YamiMUD stays private and all rights stay with LaWaylon Battles (Yami).
+
+**For builders**
+
+- Places: `atmosphere`, `wind`, `waves`, `humidity`, `toxicity`, `corrosion`, `salinity`, `turbidity` beside the attributes of 1.1.4, all inherited.
+- Definitions: `environment_type`, `atmosphere`, `gravity_profile`, `movement_capability`, `exposure`, `environment_trait`, `hull_profile`, `life_support_system`, `vehicle_drive`, `combat_environment`, `environment_policy`.
+- Any requirement of the game can ask for `medium`, `environment`, `gravity`, `pressure`, `depth`, `altitude`, `capability`, `transformation`, `combat_state`, `aboard`. Blueprints ask it of their site. Extraction has gases, liquids and frozen volatiles.
+- The Studio tab *Water, Air & Space*: definitions, places, equipment and vessels, a preview, and what goes on now.
+- Validation of all of it, in the game, the Studio and `--check-content`.
+
+**For existing worlds**
+
+- The new packs are off until you add them to `game.content_packs`. When you do, the areas you have stay as they are: `environment areas` lists them and switches single ones on ([older areas](docs/ENVIRONMENTS.md#older-areas)).
+- Every mechanic has a switch, and `environments.severity` says how far a place may go: warnings, weaknesses, damage, death.
+
+**For packs and clients**
+
+- `api.environs`; 36 events, among them `exposure_started`, `hull_breached`, `vessel_sinking`, `vessel_sunk`, `drive_jumped`. GMCP `Char.Environment`, and `environment` in `Char.Vehicle`.
+- `vehicle_throttled`, `vehicle_shield_hit`; `vehicle_departing` carries `ordered_by`; `vehicle_route_failed` carries `navigator` and `journey` and can be cancelled by a handler that finds another way.
+
+**Fixed: maps and navigation**
+
+- *Going back to 1.1.3.* Editing an area, zone or terrain while 1.1.3 ran lost its layers, map spaces, depths and the other attributes that came with 1.1.4. They are now also saved where 1.1.3 keeps them, and come back with the update forward. The first save after this update writes that copy for the whole world ([details](docs/MAPPING.md#upgrading-from-113)).
+- *Services in routes.* A route asked only whether a service takes travelers on foot, on a mount or in a vehicle. It now asks everything that boarding asks: passes, flags, time, season, weather. A service that would refuse is left out, and when there is no other way the answer says what it wants, in words.
+- *Vehicles on their way.* The autopilot had directions only, and drove through an exit wherever it had come to lead. It now knows which room each step is to reach. Before every step, and again when the step is complete, it checks that the exit still leads there and that the room is still on the map of the player who sent it. If not, it looks for another way, only over places they know, or stops and says why.
+- With `pay`, `route` could offer a way that cost more than the traveler carried. Such ways are left out, and a cheaper one is tried.
+- `travel` waits for the next ferry when this one is full. It used to stop there.
+- On a journey by `travel` in a borrowed vehicle, tolls were taken from the vehicle's owner, and a service asked the vehicle for its conditions. Both are now the traveler's.
+- A vehicle that was taken somewhere else while it drove by itself stood there with its autopilot on, for good. It now looks for a way from there, or stops.
+- The autopilot could say "has arrived" in a room that was not its goal.
+- `route` for a vehicle that tows another looks at both.
+- Rooms that players build are on the map they were built on.
+
+**Fixed: vehicles and combat**
+
+- *Shields did nothing.* Machines had the resource, and its help page said that it takes the damage before the hull, but every hit went to the hull. Now it does what the page says ([VEHICLES.md](docs/VEHICLES.md#combat)). A vehicle of yours with the resource `shield` stands more than before; `vehicle_policy shield: { resource: false }` keeps the old behavior.
+- A mounted weapon fired the projectile of the action, not its own, so that cannons shot arrows in the text and by the numbers of arrows.
+- A crew could not aim at night or in fog, whatever its sensors showed. A locked target needs no light.
+- `pilot <name>` and the like did not find the vehicle one was inside when it was dark outside.
+- A lamp gave no light in places darker than night, such as a dark forest at midnight.
+
+**Fixed: Firefox, DuckDuckGo and iPhones**
+
+- In Firefox nothing could be dragged that is a button: techniques and items to the hotbar, slots, panels by their titles. Dragging no longer uses the browser's own way and is the same everywhere; `Esc` lets go.
+- On iPhones the page was enlarged whenever a field with small text was touched, and text was selected while dragging in the Studio's map.
+- In Firefox a sign-in button could stay gray after a reload.
+- The Studio's inspector could not be hidden in Firefox before 121.
+- [How each browser was checked](docs/WEB_CLIENT.md#browsers), and how to run the tests in Firefox and WebKit.
+
+**Fixed: installing and updates**
+
+- [Installing on a fresh server](docs/INSTALL.md): the whole way from an empty Ubuntu or Debian machine, with a service that starts the game by itself.
+- A reserved account name, such as Yami, was refused with the rule for names, which it keeps. It is now called reserved.
+- `bin/yamimud-supervisor --help` registered a release and started a server. It shows its options now.
+- `update rollback` to a version that lacks a content pack named in the configuration cut everybody off, because that version does not start with it. It is refused now, with the names of the packs.
+
+**Upgrading from 1.1.3 or 1.1.4:** put this archive in `deployment/engine/inbox`, then `update import YamiMUD-1.1.5-ready.zip`, `update validate 1.1.5`, `update hotboot 1.1.5`. Configuration and data stay as they are, and `update rollback` goes back ([details](docs/ENVIRONMENTS.md#upgrading)).
+
 ## 1.1.4 — Maps and navigation
 
 Maps that draw themselves, an atlas in the browser, routes and automatic travel: [docs/MAPPING.md](docs/MAPPING.md). One mapping system, in pure Ruby, for the text map, the browser, GMCP, the Studio and vehicles. How it was checked, and what was not: [docs/reports/1.1.4-release.md](docs/reports/1.1.4-release.md).

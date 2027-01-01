@@ -9,8 +9,8 @@ if (process.argv[2] === "available") { process.stdout.write(pw ? "yes" : "no"); 
 
 const out = { errors: [] };
 (async () => {
-  const b = await pw.chromium.launch({ args: ["--no-proxy-server"] });
-  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  const { launch, context } = require("./browsers.js"); const b = await launch(pw);
+  const p = await (await context(b, { viewport: { width: 1440, height: 900 } })).newPage();
   p.on("pageerror", (e) => out.errors.push(String(e.stack)));
   p.on("response", (r) => { if (r.status() >= 400 && r.status() !== 401 && !/\/(extraction|territory|property)\/room/.test(r.url())) out.errors.push(`${r.status()} ${r.url()}`); });
   const wait = (n) => p.waitForTimeout(n);

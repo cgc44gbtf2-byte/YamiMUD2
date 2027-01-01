@@ -268,7 +268,7 @@ module YamiMUD
                 AMBIENT.fetch(phase(room), 60) + WEATHER_LIGHT.fetch(weather(room), 0)
               end
       level += e["light_modifier"].to_i unless e["lighting"]
-      level = 0 if room.flag?("dark")
+      level = 0 if room.flag?("dark") || level.negative? # no darker than dark: a lamp helps on the sea floor at night too
       level += 50 if light_source?(room)
       level.clamp(0, 100)
     end

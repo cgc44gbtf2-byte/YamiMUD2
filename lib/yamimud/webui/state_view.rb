@@ -19,6 +19,9 @@ module YamiMUD
       VEHICLE = [["Start", "start"], ["Power down", "powerdown"], ["Accelerate", "accelerate"], ["Brake", "brake"], ["Take off", "takeoff"],
                  ["Land", "land"], ["Sensors", "sensors"], ["Diagnostics", "diagnostics"], ["Components", "components"], ["Crew", "crew"],
                  ["Refuel", "refuel"], ["Take the controls", "pilot"], ["Get out", "dismount"], ["Eject", "eject"]].freeze
+      # (more for a vessel with a hull of its own: Environs)
+      VESSEL = [["Dive", "dive"], ["Surface", "surface"], ["Anchor", "anchor"], ["Life support", "lifesupport"], ["Close bulkheads", "bulkheads close"],
+                ["Open bulkheads", "bulkheads open"], ["Drive", "jump"]].freeze
       MOUNT = [["Dismount", "dismount"], ["Ride", "pilot"], ["Fight as rider", "mounted rider"], ["Let it fight", "mounted mount"]].freeze
       COMBAT = [["Flee", "flee"], ["Disengage", "disengage"], ["Clear queue", "queue clear"], ["Cancel action", "cancel action"]].freeze
 
@@ -49,8 +52,7 @@ module YamiMUD
       def logo
         return nil if setting("emblem")
 
-        t = title.strip.downcase
-        t == "yamimud" ? "full" : (t.start_with?("yamimud ") ? "mark" : nil)
+        Presentation::Brand.logo(title)
       end
 
       def welcome
@@ -99,7 +101,7 @@ module YamiMUD
       def controls(session)
         role = session.account&.role || "player"
         ok = ->(line) { @engine.commands.lookup_exact(line[/\A\S+/], role) ? true : false }
-        { "companion" => COMPANION, "party" => PARTY, "vehicle" => VEHICLE, "mount" => MOUNT, "combat" => COMBAT }
+        { "companion" => COMPANION, "party" => PARTY, "vehicle" => VEHICLE, "vessel" => VESSEL, "mount" => MOUNT, "combat" => COMBAT }
           .transform_values { |list| list.select { |_, line| ok.(line) } }
           .merge("detail" => ok.("combat x") ? %w[compact standard detailed] : [])
       end

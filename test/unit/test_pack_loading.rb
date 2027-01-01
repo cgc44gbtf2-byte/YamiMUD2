@@ -20,8 +20,14 @@ class TestPackLoading < Minitest::Test
     "parties" => %w[], "notes" => %w[],
     "extraction" => %w[worldkit equipment],
     "territory" => %w[worldkit], "property" => %w[equipment],
-    "warfare" => %w[], "construction" => %w[], "achievements" => %w[]
+    "warfare" => %w[], "construction" => %w[], "achievements" => %w[],
+    # (1.1.5) optional: water, air and space. Each of the three by itself.
+    "environments" => %w[rpg resources],
+    "aquatic" => %w[worldkit rpg resources equipment combat vehicles environments],
+    "aviation" => %w[worldkit rpg resources equipment combat vehicles environments],
+    "space" => %w[worldkit rpg resources equipment combat vehicles environments]
   }.freeze
+  ENVIRONMENTS = %w[environments aquatic aviation space].freeze
   CONFIGURED = YAML.load_file(File.join(YamiMUD::ROOT, "config", "yamimud.yml"))["game"]["content_packs"].freeze
 
   def in_order(packs) = CONFIGURED & packs
@@ -44,7 +50,9 @@ class TestPackLoading < Minitest::Test
     engine&.shutdown!
   end
 
-  def test_there_are_twenty_four_engine_packs_and_the_showcase
+  def test_there_are_twenty_four_engine_packs_four_for_environments_and_the_showcase
+    assert_equal 24, (NEEDS.keys - ENVIRONMENTS).size
+    assert_equal ENVIRONMENTS, CONFIGURED.last(5)[0, 4]
     assert_equal NEEDS.keys.sort + %w[showcase], CONFIGURED[..-2].sort + [CONFIGURED.last]
     assert_equal CONFIGURED.sort, Dir.children(File.join(YamiMUD::ROOT, "content")).sort
   end
@@ -55,6 +63,17 @@ class TestPackLoading < Minitest::Test
 
   def test_each_pack_boots_beside_the_example
     NEEDS.each { |pack, needs| boot!(in_order(["example", pack, *needs])) }
+  end
+
+  # (1.1.5) What a pack says it needs is what it needs, and a server without
+  # it is told so by name.
+  def test_dependencies_are_written_down
+    ENVIRONMENTS.drop(1).each do |pack|
+      said = File.read(File.join(YamiMUD::ROOT, "content", pack, "pack.rb"))[/^depends_on (.*)$/, 1].scan(/"(\w+)"/).flatten
+      assert_empty said - NEEDS[pack], pack
+      cfg = YamiMUD::Config.load(nil, root: YamiMUD::ROOT, overrides: { "game" => { "content_packs" => in_order(["example", pack, *NEEDS[pack]]) - %w[environments] }, "logging" => { "enabled" => false } })
+      assert_match(/#{pack}.*environments/m, YamiMUD::Content::Checker.new(cfg).run.report)
+    end
   end
 
   def test_no_engine_pack_needs_the_showcase

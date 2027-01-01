@@ -39,6 +39,19 @@ module YamiMUD
         ["transport", "Public transport", false, "stops of the services you know"]
       ].map { |id, name, live, about| Overlay.new(id: id, name: name, live: live, about: about) }.freeze
 
+      # Only where a game has environments (Environs, docs/ENVIRONMENTS.md).
+      ENVIRONMENT = [
+        ["survival", "What you can stand", false, "where you can get about and breathe, with what you have now"],
+        ["environment", "Environments", false, "land, water, deep water, air, orbit, space"],
+        ["air", "Air", false, "what there is to breathe"],
+        ["wind", "Wind", true, "the wind in this area now"],
+        ["waves", "Waves", true, "the sea in this area now"],
+        ["landing", "Landing and docking", false, "docks, runways, landing pads, jump points, and where to fill up"],
+        ["vessel", "Your vessel", false, "where the vessel you steer can go"]
+      ].map { |id, name, live, about| Overlay.new(id: id, name: name, live: live, about: about) }.freeze
+      LANDING = { "runway" => "runway", "landing_pad" => "landing pad", "dock" => "dock", "slipway" => "slipway", "hangar" => "hangar", "shipyard" => "shipyard",
+                  "jump_point" => "jump point", "air_station" => "air station", "fuel_station" => "fuel", "charging_station" => "charging" }.freeze
+
       ATTRIBUTES = %w[elevation water_depth current pressure gravity radiation oxygen].freeze
       # [below this, label, color]
       SCALES = {
@@ -49,6 +62,8 @@ module YamiMUD
         "pressure" => [[0.5, "thin", "bcyan"], [2, "normal", "green"], [10, "high", "yellow"], [nil, "crushing", "bred"]],
         "gravity" => [[0.05, "weightless", "bcyan"], [0.7, "low", "cyan"], [1.3, "normal", "green"], [nil, "high", "bred"]],
         "radiation" => [[0.001, "none", "green"], [1, "low", "yellow"], [10, "high", "byellow"], [nil, "deadly", "bred"]],
+        "wind" => [[5, "calm", "green"], [30, "breeze", "bcyan"], [60, "strong", "yellow"], [90, "gale", "byellow"], [nil, "hurricane", "bred"]],
+        "waves" => [[0.3, "calm", "green"], [1.5, "light", "bcyan"], [4, "rough", "yellow"], [nil, "heavy", "bred"]],
         "oxygen" => [[1, "none", "bred"], [50, "thin", "yellow"], [90, "poor", "byellow"], [nil, "normal", "green"]]
       }.freeze
       CYCLE = %w[bcyan byellow bgreen bmagenta bred bblue yellow cyan magenta green].freeze
@@ -58,7 +73,9 @@ module YamiMUD
       SAME_STATE = { "pending" => "contested", "disputed" => "contested" }.freeze
 
       def overlays
-        BUILTIN + @defs.all("map_overlay").values.map { |d| Overlay.new(id: d.id, name: d.name, live: d["live"] ? true : false, about: d["description"].to_s) }
+        own = @defs.all("map_overlay")
+        # (a pack's own overlay of the same name stays the pack's)
+        BUILTIN + (@engine.environs.active? ? ENVIRONMENT.reject { |o| own.key?(o.id) } : []) + own.values.map { |d| Overlay.new(id: d.id, name: d.name, live: d["live"] ? true : false, about: d["description"].to_s) }
       end
 
       # {overlay:, name:, area:, legend: [{l: label, c: color, p: pattern}], rooms: {number => index}}
@@ -105,10 +122,65 @@ module YamiMUD
         when "property" then property_value(char, room)
         when "transport" then (s = services.find { |x| x.stops.include?(room.id) }) && known_services(char).any? { |h| h[:service].equal?(s) } ? [s.name] : nil
         else
-          return scaled(id, env[id]) if ATTRIBUTES.include?(id)
+          return scaled(id, conditions_of(room, id, env)) if ATTRIBUTES.include?(id)
+          return environment_value(char, room, id) if @engine.environs.active? && ENVIRONMENT.any? { |o| o.id == id } && @defs.get("map_overlay", id).nil?
 
           defined_value(char, room, id)
         end
+      end
+
+      # What a place is like by its kind and its air as well (an orbit has no
+      # oxygen, whether a builder wrote it down or not).
+      def conditions_of(room, id, env)
+        ev = @engine.environs
+        return env[id] if !ev.active? || ev.ordinary?(room)
+
+        v = ev.still(room)[id]
+        id == "water_depth" || id == "elevation" ? env[id] || v : v
+      end
+
+      def environment_value(char, room, id)
+        ev = @engine.environs
+        place = ev.at(room)
+        case id
+        when "environment" then [ev.type_name(place), layer(layer_id(room))&.[]("color")]
+        when "air" then air_value(ev, place)
+        when "wind" then place.medium == "space" || place["indoors"] ? nil : scaled("wind", ev.wind(place)[1])
+        when "waves" then place.medium == "water" ? scaled("waves", place.num("waves")) : nil
+        when "landing" then (l = LANDING.select { |f, _| room.flag?(f) }.values).empty? ? nil : [l.join(", ")]
+        when "survival" then survival_value(ev, char, room)
+        when "vessel" then vessel_value(ev, char, room)
+        end
+      end
+
+      def air_value(ev, place)
+        what, share = ev.breath_of(place)
+        return ["none", "bred", "crossed"] if what.nil?
+        return ["water", "bblue", "hatched"] if what == "water"
+        return ["poisonous", "bmagenta", "crossed"] if place.num("toxicity").positive?
+
+        pct = share * 100
+        return ["none", "bred", "crossed"] if pct < 1
+
+        pct < ev.policy("oxygen_min") ? ["not enough", "byellow", "crossed"] : (pct < ev.policy("oxygen_thin") ? ["thin", "yellow", "hatched"] : ["good", "green", "solid"])
+      end
+
+      # By their own means, with what they wear now; as the routes see it.
+      def survival_value(ev, char, room)
+        return ["out of reach", "dim", "crossed"] if ev.route_problem(char, room)
+
+        list = ev.dangers(char, room)
+        list.empty? ? ["fine", "green", "solid"] : [list.join(", "), "bred", "hatched"]
+      end
+
+      def vessel_value(ev, char, room)
+        vs = @engine.vehicles
+        v = vs.enabled? && vs.operated_by(char, "steer")
+        return nil unless v && ev.vessel?(v)
+
+        mode = vs.defs.mode(vs.mode_into(v, room))
+        why = room.flag?("no_vehicles") ? "vehicles cannot go there" : vs.mode_problem(v, mode, room)
+        why ? [why, "bred", "crossed"] : ["open", "green", "solid"]
       end
 
       def scaled(id, value, scale = SCALES[id])

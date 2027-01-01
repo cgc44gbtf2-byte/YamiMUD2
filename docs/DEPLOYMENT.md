@@ -460,7 +460,8 @@ Tested in `test/unit/test_seed_expansion.rb`.
 `update rollback [id] [--hotboot]` (or automatically) targets last known good, or a release you name. It is refused when:
 
 - that release's schema differs from the production data's;
-- the production schema can't be read.
+- the production schema can't be read;
+- `game.content_packs` names a pack that release does not have: it would not start with it (1.1.5). Take the pack out, restart, and roll back then.
 
 It puts back an open content transaction first. `--confirm-data-loss` no longer overrides anything.
 

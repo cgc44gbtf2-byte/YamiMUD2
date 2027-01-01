@@ -27,6 +27,10 @@ Geography and inheritance, rooms and terrain, exits, time and weather, NPC routi
 
 Coordinates, map spaces, layers, markers, ferries, and the Studio's tools to move, paint, copy and check: [Maps and navigation](../MAPPING.md#for-builders). In the game: `help building maps`.
 
+## Water, air and space
+
+Lakes, seas and what lies under them, heights, orbits, stations and moons, and what these places do to people and vessels: [Environments](../ENVIRONMENTS.md), with [a coast built step by step](../ENVIRONMENTS.md#building-a-coast-step-by-step) and [vessels](../ENVIRONMENTS.md#vessels). Areas that were there before the packs stay as they are until staff [switch them on](../ENVIRONMENTS.md#older-areas).
+
 ## Living worlds
 
 Autonomous NPCs with needs and occupations, dialogue, mechanisms and spreading conditions: [Autonomy](../AUTONOMY.md).

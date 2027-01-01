@@ -31,7 +31,7 @@ module YamiMUD
         def to_s = format("%-7s %-24s %s", severity, where, message)
       end
 
-      SYSTEMS = %i[rpg combat gear economy appearance vehicles companions parties notes extraction territories properties mapping].freeze
+      SYSTEMS = %i[rpg combat gear economy appearance vehicles companions parties notes extraction territories properties mapping environs].freeze
 
       attr_reader :findings, :packs, :areas
 
@@ -134,6 +134,7 @@ module YamiMUD
         end
         # what packs declare for maps (the areas' own records are done above)
         Mapping::Checks.new(world, engine.mapping.defs).definitions.each { |sev, m| add(sev, "maps", m) if m.start_with?("pack:") }
+        Environs::Checks.new(engine).definitions.each { |sev, m| add(sev, "environs", m) }
         report = world.integrity_report
         Array(report.is_a?(Hash) ? report.values.flatten : report).each { |m| add("error", "world", m) if m.is_a?(String) }
         missing = world.npcs.flat_map(&:behaviors).uniq.reject { |b| engine.content.get(:behavior, b) }

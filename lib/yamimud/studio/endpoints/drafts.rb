@@ -332,7 +332,7 @@ module YamiMUD
 
               ah = JSON.parse(a)
               bh = JSON.parse(b)
-              changed = (ah.keys | bh.keys).reject { |k| ah[k] == bh[k] }
+              changed = Attributes.changed_fields(ah, bh)
               lines << "~ room #{id}: #{changed.join(', ')}"
               counts["rooms_changed"] += 1
             end
@@ -357,7 +357,7 @@ module YamiMUD
           end
           lm = live ? live.meta_h.except("rooms", "prototypes", "version") : {}
           dm = draft.meta_h.except("rooms", "prototypes", "version")
-          (lm.keys | dm.keys).each { |k| lines << "~ area #{k}" if lm[k] != dm[k] }
+          Attributes.changed_fields(lm, dm).each { |k| lines << "~ area #{k}" }
           { "lines" => lines, "counts" => counts }
         end
 
@@ -493,7 +493,7 @@ module YamiMUD
             area.load_extras(h)
             area.name = h["name"]
             area.reset_interval = h["reset_interval"]
-            area.props = h["props"] || {}
+            area.props = Attributes.bare(h["props"])
             area.builders.replace(Array(h["builders"]))
             area.flags.replace(Set.new(Array(h["flags"])))
             area.resets.replace(Array(h["resets"]))

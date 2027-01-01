@@ -19,7 +19,7 @@
       <div><h1 id="login-title"><svg class="brand-word" viewBox="0 0 1037 183" aria-hidden="true"><use href="#wordmark"/></svg><span class="sr-only">YamiMUD</span> Studio</h1><p class="muted">World building, drafts and publishing</p></div></div>
     <label>Account <input id="login-account" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></label>
     <label>Password <input id="login-password" type="password" autocomplete="current-password" required></label>
-    <button type="submit" id="login-submit" class="primary">Sign in</button>
+    <button type="submit" id="login-submit" class="primary" autocomplete="off">Sign in</button>
     <p id="login-error" class="error" role="alert"></p>
     <p class="login-foot muted">For builder, admin and owner accounts. Players sign in from the game.</p>
   </form>
@@ -31,9 +31,9 @@
     <nav id="crumbs" class="crumbs" aria-label="Breadcrumbs"></nav>
     <span class="spacer"></span>
     <span id="draft-badge" class="badge hidden" role="status" aria-live="polite"></span>
-    <button id="btn-undo" class="icon" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
-    <button id="btn-redo" class="icon" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
-    <button id="btn-preview" class="primary" title="Review the draft and publish (Ctrl+Shift+P)"><span class="hide-sm">Review &amp; </span>publish</button>
+    <button id="btn-undo" class="icon" autocomplete="off" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+    <button id="btn-redo" class="icon" autocomplete="off" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+    <button id="btn-preview" class="primary" autocomplete="off" title="Review the draft and publish (Ctrl+Shift+P)"><span class="hide-sm">Review &amp; </span>publish</button>
     <button id="btn-explorer" class="icon ghost" title="World explorer (Ctrl+E)" aria-label="Toggle the world explorer" aria-pressed="true">▤</button>
     <button id="btn-inspector" class="icon ghost" title="Inspector (Ctrl+I)" aria-label="Toggle the inspector" aria-pressed="true">◨</button>
     <button id="btn-activity" class="icon ghost" title="Activity and validation (Ctrl+J)" aria-label="Toggle activity and validation" aria-pressed="false">☷</button>

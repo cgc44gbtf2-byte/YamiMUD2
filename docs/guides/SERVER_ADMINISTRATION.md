@@ -17,7 +17,9 @@ Other guides: [Player](PLAYER_GUIDE.md) · [Builder](BUILDER_GUIDE.md) · [Conte
 
 You need Linux and Ruby 3.1 or later. No database, gems, accounts or internet.
 
-1. Unpack `YamiMUD-1.1.2-ready.zip` where the game should live and go into the folder.
+Step by step for an empty Ubuntu or Debian server, with the game started by systemd: [INSTALL.md](../INSTALL.md). In short:
+
+1. Unpack the release's ZIP where the game should live and go into the folder.
 2. `sha256sum -c SHA256SUMS` beside the archive checks that it arrived whole.
 3. `ruby bin/yamimud --check-config`, then `ruby bin/yamimud`.
 4. Connect to port 4000, make an account and a character, and type `bootstrap <token>` with the token the server printed.

@@ -16,7 +16,7 @@ const Dialog = {
 };
 
 const Hotbar = {
-  ROWS: 2, SLOTS: 9, PAGES: 6, dragging: null,
+  ROWS: 2, SLOTS: 9, PAGES: 6,
 
   start() {
     this.box = $("hotbar"); this.pages = $("hot-pages"); this.dots = $("hot-dots");
@@ -120,16 +120,10 @@ const Hotbar = {
   button(p, i) {
     const b = h("button", { class: "hot", type: "button", click: () => this.press(p, i, true), contextmenu: (e) => { e.preventDefault(); this.edit(p, i); } },
       h("span", { class: "key", "aria-hidden": "true" }, i < 9 ? String(i + 1) : `\u21e7${i - 8}`), h("span", { class: "label" }), h("span", { class: "note", "aria-hidden": "true" }), h("span", { class: "fill", "aria-hidden": "true" }));
-    b.addEventListener("dragstart", (e) => { const s = this.slot(p, i); if (!s) { e.preventDefault(); return; } this.dragging = { ...s, from: [p, i] }; e.dataTransfer.effectAllowed = "copyMove"; e.dataTransfer.setData("text/plain", s.label); });
-    b.addEventListener("dragend", () => { this.dragging = null; });
-    b.addEventListener("dragover", (e) => { if (this.dragging) { e.preventDefault(); b.classList.add("over"); } });
-    b.addEventListener("dragleave", () => b.classList.remove("over"));
-    b.addEventListener("drop", (e) => {
-      e.preventDefault(); b.classList.remove("over");
-      const d = this.dragging; this.dragging = null;
-      if (!d) return; // (only what was dragged from this page: never text from elsewhere)
-      const { from, ...slot } = d; const was = this.slot(p, i);
-      if (from) this.set(from[0], from[1], was);
+    Drag.from(b, () => { const s = this.slot(p, i); return s && { kind: "slot", ...s, from: [p, i] }; });
+    Drag.onto(b, "slot", ({ kind, from, ...slot }) => {
+      if (from && from[0] === p && from[1] === i) return;
+      if (from) this.set(from[0], from[1], this.slot(p, i));
       this.set(p, i, slot);
     });
     // where it goes when six are shown at a time
@@ -147,7 +141,7 @@ const Hotbar = {
     setText(b.children[2], cd ? `${Math.ceil(a.left)}s` : a.now ? "now" : a.next ? "next" : a.count > 1 ? `\u00d7${a.count}` : out ? "\u2013" : "");
     b.children[3].style.width = cd && a.total ? `${clamp((100 * a.left) / a.total, 0, 100)}%` : cd ? "100%" : "0";
     toggle(b, "long", !!s && s.label.split(" ").some((w) => w.length > 10)); toggle(b, "empty", !s); toggle(b, "cooling", cd); toggle(b, "out", !!out); toggle(b, "next", !!(a.next || a.now));
-    b.draggable = !!s; b.tabIndex = current && (s || this.editing) ? 0 : -1;
+    b.tabIndex = current && (s || this.editing) ? 0 : -1;
     const key = p === "q" ? "" : i < 9 ? `key ${i + 1}` : `Shift and ${i - 8}`;
     const state = !s ? "" : cd ? `ready in ${Math.ceil(a.left)} seconds` : a.off ? `unavailable: ${a.off}` : a.lacks && a.lacks.length ? `not enough: ${a.lacks.join(", ")}` : a.now ? "being done now" : a.next ? "next in the queue" : "";
     const label = s ? [s.label, state, a.costs && a.costs.length ? `costs ${a.costs.join(", ")}` : "", key].filter(Boolean).join("; ") : `Empty slot, ${key}`;
@@ -202,12 +196,7 @@ const Hotbar = {
 };
 
 // Something in a panel that can be dragged to a hotbar.
-function draggable(el, slot) {
-  el.draggable = true;
-  el.addEventListener("dragstart", (e) => { Hotbar.dragging = typeof slot === "function" ? slot() : slot; e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("text/plain", Hotbar.dragging.label); });
-  el.addEventListener("dragend", () => { Hotbar.dragging = null; });
-  return el;
-}
+function draggable(el, slot) { return Drag.from(el, () => ({ kind: "slot", ...(typeof slot === "function" ? slot() : slot) })); }
 
 // Keys. A plain key does something only when nothing is being typed into;
 // function keys are the player's to set.

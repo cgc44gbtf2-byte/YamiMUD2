@@ -56,6 +56,7 @@ ruby bench/studio.rb WORLD_DIR                       # the Studio at that size (
 ruby bench/autosave.rb WORLD_DIR                     # autosave latency by phase
 ruby bench/stats.rb WORLD_DIR [--baseline] [--no-resources]   # statistics and resources (RPG.md, RESOURCES.md)
 ruby bench/gear.rb WORLD_DIR                         # equipment and crafting (EQUIPMENT.md)
+ruby bench/environments.rb                           # water, air and space: seas, sectors, ships, people exposed, routes (ENVIRONMENTS.md)
 ruby bench/combat.rb WORLD_DIR                       # live combat (COMBAT.md)
 ruby bench/combat_sim.rb                             # headless battle simulation (COMBAT.md)
 ruby bench/vehicles.rb [--active 1000]               # mounts and vehicles, self-contained world (VEHICLES.md)
@@ -66,6 +67,10 @@ ruby bench/vehicles.rb [--active 1000]               # mounts and vehicles, self
 Everything is in `config/yamimud.yml` (loaded with `YAML.safe_load`; every key is documented there). Content packs are listed under `game.content_packs` in load order; see [CONTENT_PACKS.md](CONTENT_PACKS.md).
 
 The title screen is `server.banner_file` (colour tags allowed; 1.0.14: `%{name}`, `%{version}` and `%{online}`, how many players are in the game, are filled in), and `server.motd_file` is shown after entering the game. With `null` the banner is one plain line.
+
+Without a `banner_file`, a game that goes by the engine's name greets with the YamiMUD logo in text, the version and how many are online *(1.1.5)*; `server.banner_art: false`, or a name of your own in `server.name`, makes it one line. `%{logo}` puts the logo into a file of your own. `who` and `wizlist` are headed by the same name. `wizlist` lists whoever holds the role builder, admin or owner now (`setrole <account> <role>`); there is no list to keep.
+
+**Policies and terms of service** *(1.1.5)*. `policies` (also `rules`, `tos`) shows them in the game, section by section, and typed instead of an account name it shows them to somebody who has no account yet. The text is [POLICIES.md](POLICIES.md) while the game goes by the engine's name. For a game of your own, name a file in `server.policy_file`: plain text with `## ` before the title of each section. Two things in it only you can say: `server.policy_contact` (whom to ask about personal data) and `server.policy_retention` (how long which data are kept, in a sentence). Until they are set, the section on privacy says that they are not published yet. The server does not ask anybody to accept the policies, and keeps no record of who has read them.
 
 **Staff tools (1.0.14).** `goto` takes builders and admins to a room by id or name, a player (or the start of a name), an NPC or an object (`goto npc sentry`, `goto 2.sentry`). Rooms have no numbers: when several things match, the list is numbered and `goto #2` goes to the second. `where` shows where everyone online is, or every player, NPC and object of a name; `rooms <words | area>` searches rooms. Admins: `restore <player | here | all>` refills every resource, heals injuries, clears combat states and every cooldown (1.0.15), for them and their companions, audited; a pack clears its own timers on the `staff_restored` event.
 

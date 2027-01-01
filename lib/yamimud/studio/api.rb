@@ -74,6 +74,7 @@ module YamiMUD
       include Endpoints::Gear
       include Endpoints::Combat
       include Endpoints::Vehicles
+      include Endpoints::Environs
       include Endpoints::Economy
       include Endpoints::Appearance
       include Endpoints::Companions
@@ -96,7 +97,7 @@ module YamiMUD
       end
 
       [Endpoints::World, Endpoints::Mapping, Endpoints::Content, Endpoints::Live, Endpoints::Drafts, Endpoints::Stats, Endpoints::Resources, Endpoints::Gear,
-       Endpoints::Combat, Endpoints::Vehicles, Endpoints::Economy, Endpoints::Appearance,
+       Endpoints::Combat, Endpoints::Vehicles, Endpoints::Environs, Endpoints::Economy, Endpoints::Appearance,
        Endpoints::Companions, Endpoints::Parties, Endpoints::Notes, Endpoints::Extraction, Endpoints::Territory, Endpoints::Property, Endpoints::Warfare, Endpoints::Construction, Endpoints::Achievements, Endpoints::Presentation, Endpoints::Deployment].each do |m|
         m::ROUTES.each { |verb, path, method, write| route(verb, path, method, write: write ? true : false) }
       end

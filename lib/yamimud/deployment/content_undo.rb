@@ -39,6 +39,15 @@ module YamiMUD
         cd == link || cd.start_with?("#{link}/") ? "release" : "copy"
       end
 
+      # Configured packs that a release does not have: with them it would not
+      # start. (In copy mode packs do not come with the release.) (1.1.5)
+      def packs_missing(config, layout, release_id)
+        return [] unless mode(config, layout) == "release"
+
+        dir = content_dir(config).sub(File.expand_path(layout.current_link)) { File.expand_path(layout.release_path(release_id)) }
+        Array(config["game.content_packs"]).map(&:to_s).reject { |n| File.file?(File.join(dir, n, "pack.rb")) }
+      end
+
       # As Content::Transaction#pins_enforced?: required, or auto with a lock.
       def pinning?(config)
         m = config["game.content_pinning"].to_s

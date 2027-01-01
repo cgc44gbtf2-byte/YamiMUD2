@@ -28,7 +28,9 @@ module YamiMUD
           prof["range"] = normalize_range(base.merge(d["range"] || {}), prof)
         end
         prof["reach"] = d["reach"] || prof["reach_band"] || reach_band(prof["reach_m"])
-        prof["projectile"] = d["projectile"] || prof["projectile"]
+        # (what a bow or a cannon shoots is the weapon's, or its ammunition's:
+        # Projectiles#projectile_def)
+        prof["projectile"] = d["projectile"] || prof["projectile"] unless uses == "ranged"
         prof["pattern"] = d["pattern"] || prof["pattern"]
         Gear.deep_freeze(prof.compact)
       end

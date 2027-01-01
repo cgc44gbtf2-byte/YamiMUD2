@@ -14,7 +14,7 @@ Two rules hold everywhere:
 - [Pack DSL](#pack-dsl) · [scripts and events](#scripts-and-events)
 - [Clients: GMCP](#gmcp) · [Mudlet](#mudlet)
 - [Configuration](#configuration) · [what is saved](#what-is-saved) · [upgrading from 1.1.3](#upgrading-from-113) · [the demonstration](#the-demonstration)
-- [Performance](#performance) · [security](#security) · [tests](#tests) · [limits](#limits) · [oceans and space, later](#oceans-and-space-later)
+- [Performance](#performance) · [security](#security) · [tests](#tests) · [limits](#limits) · [oceans and space, later](#oceans-and-space)
 
 # For players
 
@@ -81,19 +81,34 @@ A place is `#number`, a marker, bookmark (`bookmark 2`) or saved route, a room o
 
 Only known rooms and visible ways are used, and only those that could be taken now: locked doors need the key in hand, conditions must be met, closed rooms are left out. Without `pay`, ways that cost a toll or fare are left out too. When there is no route the answer says why, naming the door, toll, condition or vehicle in the way.
 
+A service (ferry, train, lift) is part of a route only if it would take the traveler *(1.1.5)*: every condition in its `requires` and its `movement` are asked at each stop, by the same rule that boarding uses. A full or absent ferry is waited for; one that refuses is left out, and the answer names it: "The Pilgrims' Barge does not take you: you need a pilgrim's pass." With `pay`, the tolls and fares of a route together are never more than the traveler carries. If the usual way costs too much, the cheapest one is tried.
+
 ## Automatic travel
 
 `travel <place>` with the same words, then `travel pause`, `resume`, `stop`, `status`.
 
 - Each step is the command `go <exit>`, run as if typed. Doors, terrain, stamina, load, capacity, tolls, territory and property rules, and every pack's veto apply. Closed doors are opened, and unlocked with a key in hand. Nothing is skipped and nobody is put anywhere.
 - The next step waits for the last one to be complete, and at least `mapping.travel_pace` seconds.
-- It pauses, and says why, for a fight, a stun, a refused step, a lost connection, and any movement, vehicle or combat command typed meanwhile. When a way has changed it looks for another, at most five times.
+- Before each step the way is looked at again: the exit still leads to the room it led to, that room is still on the map of the traveler, nothing they avoid has come up there, and a service still takes them. When something has changed it looks for another way, at most five times.
+- It pauses, and says why, for a fight, a stun, a refused step, a lost connection, and any movement, vehicle or combat command typed meanwhile.
 - Tolls and fares are paid only with `pay`, and never more than the route said when it began.
 - Only the destination is saved, never a step. After a reconnection, restart, crash or copyover the journey is paused and nothing moves until `travel resume`, which works out the way anew. So no step can be made twice.
 
 ## Vehicles and mounts
 
-At the controls of a vehicle or on a mount, `route` and `travel` ask what it can do: its movement mode, size and mass, exits that take no vehicles, territory rules for vehicles. `travel` hands the route to the autopilot of the [vehicle system](VEHICLES.md#movement), which drives it at the vehicle's speed and on its fuel or stamina, and stops for the reasons it always had. `route` says what the way will use. `navigate` works as before.
+At the controls of a vehicle or on a mount, `route` and `travel` ask what it can do: its movement mode, size and mass, exits that take no vehicles, territory rules for vehicles. `travel` hands the route to the autopilot of the [vehicle system](VEHICLES.md#movement), which drives it at the vehicle's speed and on its fuel or stamina, and stops for the reasons it always had. `route` says what the way will use. What the vehicle tows must fit through as well.
+
+The autopilot knows which room each step of the way is to reach *(1.1.5)*. Before every step, and again when the step is complete, it checks:
+
+| Checked | If not |
+|---|---|
+| the exit is there and leads to the room it led to when the way was worked out | it does not drive through; `travel` looks for another way, `navigate` does so once |
+| that room is still on the map of the player who sent the vehicle (a house closed to them, `no_map`) | the same |
+| for `travel`: what they avoid, exits' conditions, whether a service takes them, what the vehicle can do | another way, or it stops and says why |
+| tolls and fares, against what was allowed | it stops before it pays |
+| the vehicle is where the last step left it | it stops; the old directions are not followed from another place |
+
+Another way is looked for only over rooms on that player's map. "Has arrived" is said only in the room it was sent to. A service's conditions are asked of the traveler, not of the vehicle, and the traveler pays its fare and the tolls, also in a vehicle that somebody lent them. `navigate` still takes any room by its id, on the map or not, and there the owner pays, as before.
 
 ## Party and companions
 
@@ -153,7 +168,7 @@ A `map_marker` record marks any room: `name`, `kind`, `room`, `shown` (`visited`
 
 ## Overlays
 
-Twenty are built in: terrain, layers, safe and dangerous, hazards, resources, weather, light, temperature, conditions, elevation, water depth, currents, pressure, gravity, radiation, oxygen, territories, borders, your property, public transport. Each value has a label, a color and a pattern, so that it can be told without seeing colors. What changes (weather, light, temperature, conditions) is shown only for the area the character is in.
+Twenty are built in: terrain, layers, safe and dangerous, hazards, resources, weather, light, temperature, conditions, elevation, water depth, currents, pressure, gravity, radiation, oxygen, territories, borders, your property, public transport. With the pack `environments` there are seven more *(1.1.5)*: survival (what a place would do to you as you are), environment, air, wind, waves, landing places and docks, vessels. Each value has a label, a color and a pattern, so that it can be told without seeing colors. What changes (weather, light, temperature, conditions) is shown only for the area the character is in.
 
 Territories show who holds the land as `territory` would tell the player. No overlay shows who owns someone else's property, where troops are, or a deposit not found yet.
 
@@ -172,10 +187,10 @@ A service runs between rooms over ordinary exits that have the same name at ever
 | `duration` | seconds the crossing takes, instead of the exit's own |
 | `capacity` | places on one departure |
 | `fare`, `currency`, `treasury`, `exempt` | charged like a toll ([Economy](ECONOMY.md)): once, after every other rule has allowed the move |
-| `requires` | who may use it: the condition syntax of exits |
+| `requires` | who may use it: the condition syntax of exits. Routes leave the service out for everyone else |
 | `movement` | how one may come: `foot` (the default), movement modes of mounts and vehicles (`walking`, `road`), `any`. A vehicle at the stop waits, pays and takes a place like a passenger; without its mode in the list it cannot board, nor by autopilot |
 
-Characters know a service once they have been to one of its stops, and see its other stops once those are on their map. A crossing that is broken off, by a restart or a fight, leaves the passenger at the stop. They need not pay again as long as they stay there.
+Characters know a service once they have been to one of its stops, and see its other stops once those are on their map. A crossing that is broken off, by a restart or a fight, leaves the passenger at the stop. They need not pay again as long as they stay there. (A vehicle pays again.)
 
 This moves people between rooms. A ship that sails with its passengers inside is a [vehicle](VEHICLES.md).
 
@@ -348,17 +363,19 @@ mapping:
 |---|---|
 | rooms explored, secret exits found | with the character, as before |
 | own markers, notes, bookmarks, routes, places told of, dark places, destination of a journey | with the character: `props.map_data` |
-| a room's space, layer and depth | in its area's file, under `map`; an area's or zone's under `env_map` |
+| a room's space, layer, depth and the other attributes of 1.1.4 | in its area's file, under `map`; an area's or zone's under `env_map`; a terrain's layer under `terrain_layers`. A second time *(1.1.5)* where earlier versions keep it when they save: `props.map_attrs`, and the record `map_attrs` of the geography. That copy is read only where the first is missing, and is not shown to builders |
 | map spaces, layers, markers, services | records of an area, zone or the world; those of packs with the pack |
 | zoom, names, legend, overlay | in the browser |
 
 ## Upgrading from 1.1.3
 
-Nothing has to be converted. A 1.1.3 world loads as it is: rooms are on the space they were on, on the layer their terrain or flags say, and characters keep what they have explored. Put the archive in `deployment/engine/inbox`, then `update import YamiMUD-1.1.4-ready.zip`, `update validate 1.1.4`, `update hotboot 1.1.4`.
+Nothing has to be converted. A 1.1.3 world loads as it is: rooms are on the space they were on, on the layer their terrain or flags say, and characters keep what they have explored. Put the archive in `deployment/engine/inbox`, then `update import YamiMUD-1.1.5-ready.zip`, `update validate 1.1.5`, `update hotboot 1.1.5`. From 1.1.4 it is the same three commands.
 
 - Markers and notes that the 1.1.3 client kept in a browser are offered for import once: *Places* in the Map panel shows them with a button.
 - An existing `config/yamimud.yml` keeps its `world.hierarchy`. Add levels if you want them.
-- The new fields are saved beside the old ones, under names 1.1.3 does not read. So `update rollback` to 1.1.3 loads the world and its characters. Layers, spaces and own markers are not shown there. Characters' markers, bookmarks, notes and routes, and records such as services and markers, are kept and come back with 1.1.4. The layer, space and depth of rooms are lost only in an area that is changed and saved while 1.1.3 runs.
+- The new fields are saved beside the old ones, under names 1.1.3 does not read. So `update rollback` to 1.1.3 loads the world and its characters. Layers, spaces and own markers are not shown there. Characters' markers, bookmarks, notes and routes, and records such as services and markers, are kept and come back with 1.1.5.
+- Areas, zones and terrains can be edited, published and saved while 1.1.3 runs *(1.1.5)*. Their layers, spaces, depths and the other new attributes come back with 1.1.5, together with what was edited. Under 1.1.3 they show up as a property `map_attrs` of a room, area or zone and as a record of that name; leave it as it is. Whoever deletes it there deletes the attributes. A room made under 1.1.3 has none.
+- This needs a world saved by 1.1.5. The first save after the update from 1.1.4 writes the copies for everything. Going from 1.1.4 straight back to 1.1.3 still loses the attributes of an area that is edited there: update to 1.1.5 first.
 - Room numbers, commands, GMCP messages and the DSL of 1.1.3 are unchanged. The web client's *Go there* now uses `travel` on the server instead of sending steps itself.
 - `map` without further words draws ways between rooms, and rooms that 1.1.3 left out because their place was taken.
 
@@ -406,10 +423,11 @@ How it stays that way:
 | | |
 |---|---|
 | `unit/test_mapping_layout.rb` (10) | positions: coordinates win, no room lost, nothing on one place, spaces apart, growing without moving anyone |
-| `integration/test_mapping_definitions.rb` (13) | packs' and builders' definitions, inheritance, environment of a space, checks, saving beside 1.1.3's fields, shipped zones, the text map in its styles |
+| `integration/test_mapping_definitions.rb` (18) | packs' and builders' definitions, inheritance, environment of a space, checks, saving beside 1.1.3's fields, areas, zones and terrains edited under 1.1.3 and read again, shipped zones, the text map in its styles |
 | `integration/test_mapping_knowledge.rb` (10) | what must not be told, looked for in every command and message: unexplored, hidden, secret, dark, `no_map`, private, closed; bosses and people; personal data |
-| `integration/test_mapping_routes.rb` (13) | the four kinds, avoiding, tolls, keys, conditions, terrain, one-way, spaces, temporary ways, limits, against an exhaustive search; a jeep, by its autopilot |
-| `integration/test_mapping_travel.rb` (19) | order and pace of steps, doors, taking over, fights, refusals, changed ways, tolls, restart, lost connection, ferries for passengers and vehicles |
+| `integration/test_mapping_routes.rb` (15) | the four kinds, avoiding, tolls, what they can pay, keys, conditions, services that refuse, terrain, one-way, spaces, temporary ways, limits, against an exhaustive search; a jeep, by its autopilot |
+| `integration/test_mapping_travel.rb` (21) | order and pace of steps, doors, taking over, fights, refusals, changed ways, tolls, restart, lost connection, ferries for passengers and vehicles, full ones, conditions lost on the way |
+| `integration/test_mapping_autopilot.rb` (15) | a vehicle that drives by itself: exits turned before and during a step, rooms that leave the map, no other way, taken somewhere else, directions saved by 1.1.4, conditions and fares of services, trailers, who pays |
 | `integration/test_mapping_gmcp.rb` (9) | `Yami.Map`: rows, parts, limits, malformed requests, party members and shared markers, twelve travelers at once |
 | `integration/test_mapping_showcase.rb` (4) | the demonstration, with all packs and alone |
 | `integration/test_mapping_studio.rb` (8) | the Studio's map tools over HTTP, their permissions, undo, drafts |
@@ -418,23 +436,25 @@ How it stays that way:
 
 # Limits
 
-- Water depth, currents, pressure, gravity, radiation and oxygen are shown and given to packs, not simulated.
-- A route is worked out with what is known when it is asked for: exits that open at certain hours, moving vehicles and other people's doors may be different on arrival. Travel then looks for another way or stops.
+- Without the pack `environments`, water depth, currents, pressure, gravity, radiation and oxygen are shown and do nothing.
+- A route is worked out with what is known when it is asked for: exits that open at certain hours, moving vehicles and other people's doors may be different on arrival. Travel then looks for another way or stops. A service that runs only at night is no part of a route asked for by day.
+- When money is short, the cheapest route is tried after the usual one, not every route in between.
 - Exits with several possible goals (dynamic exits) are not used by routes.
 - Moving vehicles that one boards are not services: a route does not count on a ship that is at the pier now.
-- On foot there is one pace: the engine has no running. Mounts and vehicles have their modes.
+- On foot there is one pace, unless the pack `environments` gives others (`gait`). Mounts and vehicles have their modes.
 - One route per character is worked out at a time, and one journey made.
 - Overlays, whole-area text maps and layouts go up to 3000 rooms of one area, `map` up to 2000.
 - Named exits (`portal`, `ferry`) have no direction; the room behind them is drawn close by, not where it "really" is, unless it has coordinates.
 - The atlas is drawn on a canvas. Everything in it can be had as text with `map text`, `map find`, `map markers` and `route`, which is what screen readers should use.
 - The Mudlet script above has not been run in Mudlet.
 
-# Oceans and space, later
+# Oceans and space
 
-The structure is ready for both, and nothing more is needed in the map to add them:
+Since 1.1.5 both exist: [ENVIRONMENTS.md](ENVIRONMENTS.md). For maps that means:
 
-- **An ocean** is a map space with the layers `water_surface` and `underwater`, floors below 0, and `water_depth`, `pressure` and `current` on its rooms. Swimming, breath and drift would be a system or pack reading those attributes in `:before_move` and on its own clock; routes already ask what a character cannot cross (`requires` of a terrain).
-- **Space** is a map space for each star system or orbit, with a `scale` in its own units, under the levels `galaxy`, `star_system`, `planet`. Launches and landings are transport services or vehicle moves between spaces. `gravity`, `oxygen` and `radiation` wait for whoever simulates them.
-- Vehicles have movement modes of their own already (`flight`, `hover`, `space` and others in the example pack; a pack may add diving or sailing), and routes for them follow those modes.
-
-No game content for either is part of this version.
+- **An ocean** is a map space with the layers `water_surface` and `underwater`, floors below 0, and `water_depth`, `pressure` and `current` on its rooms. **Space** is a map space for each star system or orbit, with a `scale` in its own units, under the levels `galaxy`, `star_system`, `planet`.
+- Without the pack `environments` the attributes of a room are shown and do nothing, as in 1.1.4.
+- With it, routes also ask what the traveler can do there: swim, dive to that depth, breathe, stand the pressure; and for a vessel its hull, draft and height. A place that is on the map is not therefore a place one can reach. Somebody on foot who has no way of moving there is told what is missing.
+- Safe routes stay out of places that do harm.
+- Seven more overlays appear: survival, environment, air, wind, waves, landing places and vessels.
+- A vehicle changes its way of moving on the route (a submarine dives, a shuttle leaves the air), and the time of each step is worked out for that way.

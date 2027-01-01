@@ -117,7 +117,8 @@ With `world.require_review: true`, area builders can draft but only admins or ow
 | owner | text | yes | In-world owner (a guild, a player, ...) |
 | map_space | id | yes | The map it is drawn on ([Maps](MAPPING.md#map-spaces)) *(1.1.4)* |
 | map_layer | id | yes | What kind of place it is: surface, subterranean, orbit, ... *(1.1.4)* |
-| water_depth, current, pressure, gravity, radiation, oxygen | number (current: text) | yes | Shown on overlays and given to packs; not simulated *(1.1.4)* |
+| water_depth, current, pressure, gravity, radiation, oxygen | number (current: text) | yes | Shown on overlays *(1.1.4)*. With the pack `environments` they do something to people and vessels ([Environments](ENVIRONMENTS.md#places)) *(1.1.5)* |
+| atmosphere, wind, waves, humidity, toxicity, corrosion, salinity, turbidity | id, text or number | yes | The same *(1.1.5)* |
 
 Rooms also have **coordinates** (`x y [z]`, optional). They place rooms on maps and guide pathfinding, and are indexed per *map space*: `map_space` where it is set, else the nearest world-level zone, so separate universes never collide.
 

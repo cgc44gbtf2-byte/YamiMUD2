@@ -94,6 +94,7 @@ module YamiMUD
       #   weapon_items(entity) / hit_bonus(ctx)
       #   ally?(a, b)                  true: on the same side (spared by area attacks without friendly fire)
       #   attack_restriction(controller, target_controller, combatant, target)  why not (a party's friendly fire)
+      #   locked_on?(combatant, target, rooms)  true: its sensors hold a target it cannot see
       #   pvp_permitted?(controller, target_controller, combatant, target)  true: players may fight here
       #                                        though the server's PvP rule forbids it (faction warfare)
       #   reward_weights(victim, weights, info)  re-weighted shares of a defeat's rewards (a party's distribution)
@@ -114,6 +115,7 @@ module YamiMUD
 
       # Labels for guarded sections, built once per name.
       EXT_LABELS = Hash.new { |h, k| h[k] = "extension #{k}".freeze }
+      ENVIRONMENT_STAGES = %i[accuracy damage timing].freeze
       FORMULA_LABELS = Hash.new { |h, k| h[k] = "combat formula #{k}".freeze }
 
       # The first non-nil answer from an extension (guarded).
@@ -482,12 +484,17 @@ module YamiMUD
       # Pack hooks for a formula stage (each may change the value).
       def formula(stage, value, ctx)
         hooks = @defs.hooks.dig(:formulas, stage)
-        return value if hooks.nil? || hooks.empty?
-
-        hooks.reduce(value) do |v, h|
-          out = guarded(FORMULA_LABELS[stage]) { h.call(v, ctx, api) }
-          out.nil? ? v : out
+        unless hooks.nil? || hooks.empty?
+          value = hooks.reduce(value) do |v, h|
+            out = guarded(FORMULA_LABELS[stage]) { h.call(v, ctx, api) }
+            out.nil? ? v : out
+          end
         end
+        # last, what the surroundings make of it (under water, without weight)
+        env = @engine.environs
+        return value unless ENVIRONMENT_STAGES.include?(stage) && env.fights_differ?
+
+        guarded(FORMULA_LABELS[stage]) { env.combat_formula(stage, value, ctx) } || value
       end
 
       def guarded(what)

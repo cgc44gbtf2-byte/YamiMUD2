@@ -9,8 +9,12 @@ server:
   pulse: 0.1                 # max seconds the loop sleeps between wake-ups
   prompt_quiet: 0.8          # output nobody typed for (a fight) shares one prompt, once quiet this long (0: a prompt after every line)
   prompt_hold: 3             # ...and at least this often while it goes on
-  banner_file: null          # optional text shown before login (%{name}, %{version}, %{online}); null: a plain line
+  banner_file: null          # optional text shown before login (%{name}, %{version}, %{online}, %{logo}); null: the greeting below
+  banner_art: true           # greet with the YamiMUD logo in text while the name above begins with YamiMUD; false, or another name: one line
   motd_file: null            # optional text shown after entering the game; null: none
+  policy_file: null          # the policies and terms of service that 'policies' shows; null: docs/POLICIES.md, while the name above begins with YamiMUD
+  policy_contact: null       # whom to ask about personal data, e.g. "privacy@example.org"; shown in their section on privacy
+  policy_retention: null     # how long which data are kept, in a sentence; shown there too
 
 network:
   host: "0.0.0.0"
@@ -93,7 +97,11 @@ metrics:
 game:
   start_room: "sanctum:hall"
   content_dir: "auto"        # auto: the current release's content under bin/yamimud-supervisor, else content/
-  content_packs:              # the 24 engine packs, and the showcase; the order matters
+  # The 24 engine packs, the four optional environment packs and the showcase.
+  # The order matters. Without the environment packs, water, air and space are
+  # only colors on the map. "environments" is the base of the three after it;
+  # each of those works without the other two (docs/ENVIRONMENTS.md).
+  content_packs:
     - example              # the starting hall and sample content
     - worldkit             # terrains, calendar, climates
     - rpg                  # the eight statistics
@@ -118,6 +126,10 @@ game:
     - warfare              # faction warfare
     - construction         # building
     - achievements         # achievements, titles, leaderboards
+    - environments         # optional: air, gravity, cold, radiation, ways of moving
+    - aquatic              # optional: swimming, diving, ships, submarines, and Saltmere (needs environments, vehicles)
+    - aviation             # optional: falling, flying, aircraft, and Skyfield (needs environments, vehicles)
+    - space                # optional: orbit, spacecraft, life support, and Starport (needs environments, vehicles)
     - showcase             # optional: joins the areas above into one world, and the visitors' rooms (docs/SHOWCASE.md); last
   strict_content: true       # refuse to boot if any pack fails to load; false: skip it and go on
   content_pinning: "auto"    # auto: if data/content.lock exists, refuse changed packs (bin/yamimud --pin-content)
@@ -323,6 +335,30 @@ mapping:                     # maps, routes and automatic travel (docs/MAPPING.m
   max_notes: 100             # notes about places,
   max_bookmarks: 100         # bookmarks
   max_routes: 30             # and saved routes
+
+environments:                # what places do to people and vehicles (docs/ENVIRONMENTS.md). Needs the pack "environments"
+  enabled: true              # false: attributes such as gravity are shown on maps and do nothing
+  aquatic: true              # swimming, diving, currents, waves
+  aviation: true             # flying, falling, height limits, wind
+  space: true                # weightlessness, orbit, drives
+  oxygen: true               # breath, air supplies, drowning, suffocation
+  atmosphere: true           # poisonous and corrosive air or water
+  gravity: true              # weight, effort, falls and blows by gravity
+  radiation: true
+  pressure: true             # the deep, thin air, vacuum, depth limits of hulls
+  temperature: true          # cold and heat
+  buoyancy: true             # what floats and what sinks
+  flooding: true             # water in damaged hulls
+  vehicle_damage: true       # breaches, crushing, crashes
+  life_support: true         # air, warmth and gravity aboard, and what they use
+  combat: true               # weapons under water and without weight
+  severity: death            # how far places may harm anyone: warn, penalty, damage (never the last point) or death
+  sinking: wreck             # a sinking vessel, unless its hull says: event, strand, wreck (lies on the bottom) or destroy
+  npcs: companions           # who besides players is affected: companions, all or none
+  offline: false             # does exposure go on for someone whose connection is lost?
+  interval: 2.0              # seconds between looks at someone who is exposed; nobody else is looked at
+  vehicle_interval: 4.0      # the same for a vessel with a leak, a fire in its life support or people breathing its air
+  gmcp: true                 # Char.Environment
 
 tls:
   enabled: true              # second listener for encrypted connections (Mudlet "Secure" checkbox)

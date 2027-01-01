@@ -494,6 +494,11 @@ module YamiMUD
           raise ValidationError, "Rollback to #{target} is incompatible: #{why}. Never automatically downgrading data#{note}: " \
                                  "stop the server and restore a matching backup offline (bin/yamimud --restore NAME), then start #{target}."
         end
+        gone = ContentUndo.packs_missing(@config, @layout, target)
+        unless gone.empty?
+          raise ValidationError, "#{target} does not have the content packs #{gone.join(', ')} and would not start with them. Take them out of " \
+                                 "game.content_packs, restart, and roll back then. What is saved of them stays in the data and is there again when they are."
+        end
         lock = @layout.acquire_lock(what: "rollback by #{by}")
         dep = "rb-#{Time.now.utc.strftime('%Y%m%d%H%M%S')}-#{SecureRandom.hex(3)}"
         @journal.start_transaction!(id: dep, target: { "release_id" => target, "schema" => Activator.release_facts(@layout.release_path(target))["schema"] },

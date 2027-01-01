@@ -31,7 +31,7 @@ module YamiMUD
 
       class Journey
         attr_accessor :char, :stops, :options, :name, :state, :route, :index, :task, :why, :paid, :budget, :replans, :vehicle, :stepping, :total, :started,
-                      :at, :waiting, :told
+                      :at, :waiting, :told, :changed
 
         def initialize(char, stops, options, name)
           @char = char
@@ -139,7 +139,8 @@ module YamiMUD
 
         s = j.next_step
         ex = char.room.get_exit(s.dir)
-        return replan(j) unless ex && ex.to == s.to.id && ways(char, char.room).include?(ex) && known?(char, s.to)
+        # (a locked door is tried: they may have found the key)
+        return replan(j) unless [nil, :locked].include?(traveller(char, j.options.merge(on_foot: true)).changed(char.room, s.dir, s.to))
         return if wait_for(j, char.room, ex)
         return unless authorised(j, char.room, s, ex)
 
@@ -211,7 +212,7 @@ module YamiMUD
       # Waits for a ferry that is not here (told once).
       def wait_for(j, room, ex)
         s = service_for(room, ex.direction) or return false
-        wait = s.wait(clock)
+        wait = boarding_wait(s, room)
         return false unless wait.positive?
 
         tell(j, "You wait for #{s.name}. It leaves in #{Mapping.seconds(wait)}.")
@@ -253,7 +254,7 @@ module YamiMUD
       def drive(j)
         j.state = :driving
         changed_travel(j)
-        @engine.vehicles.follow_route(j.vehicle, j.route.directions, j.route.to, by: j.char)
+        @engine.vehicles.follow_route(j.vehicle, j.route.directions, j.route.to, by: j.char, rooms: j.route.rooms)
       rescue ValidationError => e
         tell(j, "{yellow}#{e.message}{x}")
         pause(j, "#{j.vehicle.name} cannot go on", quiet: true)
@@ -271,7 +272,11 @@ module YamiMUD
       def vehicle_moved(v, to)
         j = journey_of_vehicle(v) or return
         s = j.next_step
-        j.index += 1 if s && s.to.equal?(to)
+        unless s && s.to.equal?(to)
+          # (it was towed or taken somewhere else)
+          return pause(j, "#{j.vehicle.name} is no longer on the way")
+        end
+        j.index += 1
         changed_travel(j)
       end
 
@@ -280,17 +285,33 @@ module YamiMUD
         next_leg(j)
       end
 
-      def vehicle_gave_up(v, why)
-        j = journey_of_vehicle(v) or return
-        return if wait_aboard(j)
+      # The autopilot cannot make the next step. It waits for a ferry; when the
+      # way is not what it was, another one is looked for. e.cancel!: seen to.
+      def vehicle_gave_up(e)
+        j = journey_of_vehicle(e[:vehicle]) or return
+        why = e[:reason]
+        if why == Vehicles::System::ELSEWHERE
+          e.cancel!
+          return pause(j, "#{j.vehicle.name} is no longer on the way")
+        end
+        return e.cancel! if wait_aboard(j)
 
+        if j.changed || why == Vehicles::System::CHANGED || way_changed(j)
+          j.changed = nil
+          e.cancel!
+          return replan(j)
+        end
         pause(j, why.to_s.empty? ? "the autopilot gave up" : why.to_s.sub(/\.\z/, ""), quiet: true)
       end
 
       # At a stop, before the ferry is there: the vehicle waits for it.
       def wait_aboard(j)
         s = j.next_step&.service
-        return false unless s && s.takes?(vehicle_mode(j.vehicle)) && (wait = s.wait(clock)).positive?
+        return false unless s && j.vehicle.room && service_refusal(j.char, s, j.vehicle.room, mode: vehicle_mode(j.vehicle)).nil?
+        return false if traveller(j.char, j.options).changed(j.vehicle.room, j.next_step.dir, j.next_step.to)
+
+        wait = boarding_wait(s, j.vehicle.room)
+        return false unless wait.positive?
 
         tell(j, "You wait for #{s.name}. It leaves in #{Mapping.seconds(wait)}.")
         j.state = :planning
@@ -300,6 +321,26 @@ module YamiMUD
         end
         changed_travel(j)
         true
+      end
+
+      # Why the next step of a vehicle on a journey is not what it was planned
+      # as (nil: it is): asked anew before each one, by the same rules as the
+      # route itself: where the exit leads, whether that room is still on the
+      # traveler's map, what they want to avoid, what the vehicle can do now.
+      def way_changed(j)
+        s = j.next_step
+        room = j.vehicle&.room or return :changed
+        s ? traveller(j.char, j.options).changed(room, s.dir, s.to) : :changed
+      end
+
+      # First of all, before a place is taken or anything is paid.
+      def vehicle_checks(e)
+        j = journey_of_vehicle(e[:vehicle]) or return
+        s = j.next_step
+        return if s && e[:plan].to.equal?(s.to) && e[:plan].exit.direction == s.dir && way_changed(j).nil?
+
+        j.changed = true
+        e.cancel!(Vehicles::System::CHANGED)
       end
 
       # A toll on the autopilot's way that was not allowed: it stops there.

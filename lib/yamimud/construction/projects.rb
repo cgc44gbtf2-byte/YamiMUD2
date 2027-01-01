@@ -128,7 +128,7 @@ module YamiMUD
         end
         name = name.to_s.strip.empty? ? bp.name : Construction.name!(name, "The name")
         p = base_project(c, bp, room, "build", name).merge(ctx.compact).merge(
-          "public" => public ? true : false, "rooms_n" => n, "space" => room.area ? world.map_space(room.area) : nil,
+          "public" => public ? true : false, "rooms_n" => n, "space" => room.area ? world.room_space(room) : nil,
           "stages" => new_stages(bp)
         ).compact
         p["host"] = ctx["host"] if bp["kind"] == "expansion" || ctx["host"]
@@ -796,7 +796,7 @@ module YamiMUD
           return "the way #{p['dir']} is taken" if site.exits.key?(p["dir"])
           return "the structure it extends is gone" if p["work"] == "expansion" && !structure(p["host"])
 
-          space = site.area && world.map_space(site.area)
+          space = site.area && world.room_space(site)
           return "something stands where it would go" if (p["coords"] || {}).values.any? { |xyz| world.room_at(space, xyz) }
         when "barrier"
           ex = site.exits[p["dir"]] or return "the way #{p['dir']} is gone"
