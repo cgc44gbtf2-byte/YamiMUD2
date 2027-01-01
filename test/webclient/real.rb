@@ -394,6 +394,10 @@ class Look
     view = js("return { w: innerWidth, h: innerHeight, ratio: devicePixelRatio, touch: navigator.maxTouchPoints, coarse: matchMedia('(pointer: coarse)').matches };")
     see("it is a small screen that is touched", view["w"] < 1100 && view["coarse"], view.to_json)
     small = @kind != "ipad"
+    # (with the keyboard open the page makes room for it, and the views are not shown)
+    js("document.activeElement.blur();")
+    until?(6) { shown?("#nav") } if small
+    sleep 0.6
     if small
       see("the views are at the bottom", shown?("#nav") && js("const r = document.getElementById('nav').getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.height > 30;"))
       %w[character map people chat game].each do |v|
@@ -565,7 +569,8 @@ command, caps =
     [chrome, { "browserName" => "chrome", "goog:chromeOptions" => o }]
   when "android-duckduckgo" then [chrome, nil] # (started below)
   when "android-chrome" then [chrome, { "browserName" => "chrome", "goog:chromeOptions" => { "androidPackage" => "com.android.chrome" } }]
-  when "android-firefox" then [gecko, { "browserName" => "firefox", "moz:firefoxOptions" => { "androidPackage" => ENV["FIREFOX_PACKAGE"] || "org.mozilla.firefox" } }]
+  when "android-firefox" then [gecko, { "browserName" => "firefox", "moz:firefoxOptions" => { "androidPackage" => ENV["FIREFOX_PACKAGE"] || "org.mozilla.firefox", # (the last words: without its welcome pages)
+                                                                                                "androidIntentArguments" => %w[-a android.intent.action.VIEW -d about:blank --ez performancetest true] } }]
   else abort "unknown: #{kind}"
   end
 
