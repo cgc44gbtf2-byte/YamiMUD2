@@ -52,21 +52,29 @@ Any browser of the last few years: Chrome, Edge and what is built on them from 1
 
 **DuckDuckGo's own browser** has no engine of its own. On Android and Windows it shows pages with Chromium's, on iPhones and Macs with Apple's WebKit. It has no messages on the desktop, so that setting is not shown there. Its fire button wipes what the client keeps in the browser: settings, layouts, aliases, chat logs. Characters, map markers and notes are on the server and are not touched. The same holds for private windows, which forget when they are closed. Where a browser allows nothing to be stored, the client works and forgets.
 
-**How each was checked** *(1.1.5)*
+**How each was checked** *(1.1.7)*
 
 | | |
 |---|---|
-| Chromium | the whole client, the Studio's map and its water, air and space tab, by mouse, keyboard and touch, at desktop and phone sizes |
-| DuckDuckGo on Android and Windows | the same tests in Chromium, with that app's identification, no notifications, Global Privacy Control, and storage that is wiped while the page is open. Not the app itself |
-| Firefox | the same tests in Chromium without what only Chromium has, and with buttons that cannot be dragged; the requests Firefox sends, against the server; the files looked through for what Firefox does not have. Not Firefox itself |
-| DuckDuckGo on iPhone and Mac, Safari | their requests against the server, and the files looked through. No WebKit was run |
+@TABLE@
 
-With Playwright's browsers installed (`npx playwright install firefox webkit`), the same tests run in the real engines:
+There are two kinds of tests. The ones in `test/webclient/browser.js`, `studio_map.js` and `studio_environs.js` play the server themselves and look at every part. They need Playwright, and run in its Chromium, Firefox and WebKit:
 
 ```sh
 YAMIMUD_BROWSER=firefox ruby -Ilib -Itest test/integration/test_webclient_browser.rb
 YAMIMUD_BROWSER=webkit  ruby -Ilib -Itest test/integration/test_webclient_browser.rb
 ```
+
+`test/webclient/real.rb` *(1.1.7)* takes a browser as people have it and a real server, and walks through the game: a new account, commands, the hotbar, panels, maps, settings, coming back, the Studio. It needs only the browser and its driver, and leaves pictures in `results/`:
+
+```sh
+ruby test/webclient/real.rb firefox           # geckodriver
+ruby test/webclient/real.rb safari            # on a Mac; once: sudo safaridriver --enable
+ruby test/webclient/real.rb iphone            # Safari in Xcode's simulator; also: ipad
+ruby test/webclient/real.rb android-chrome    # a telephone or emulator on adb; also: android-firefox, android-duckduckgo
+```
+
+Who has none of these can let GitHub run all of it: `.github/workflows/browsers.yml`, under *Actions* → *browsers* → *Run workflow*. It starts only by hand, and nothing in the engine, its tests, its releases or its updates asks for it. What came of it is on the page of the run and on the branch `browser-results`.
 
 `test/integration/test_browsers.rb` needs no browser. It fails when a script or style sheet begins to use something that only one browser has.
 

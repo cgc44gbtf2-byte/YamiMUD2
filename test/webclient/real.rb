@@ -423,7 +423,7 @@ class Look
     low = js("return [...document.querySelectorAll('button')].filter((e) => e.offsetParent && !e.closest('dialog') && (e.offsetHeight < 34 || e.offsetWidth < 28) && !e.classList.contains('dot') && !e.classList.contains('mini')).map((e) => (e.id || e.className) + ' ' + e.offsetWidth + 'x' + e.offsetHeight);")
     see("buttons are large enough for a finger", low.empty?, low.first(4).join(", "))
     was = text.size
-    pad = js("return [...document.querySelectorAll('#movepad button')].find((b) => b.offsetParent && !b.disabled) || null;")
+    pad = js("return [...document.querySelectorAll('#movepad button')].find((b) => b.offsetParent && !b.disabled && getComputedStyle(b).visibility === 'visible' && parseFloat(getComputedStyle(b).opacity) > 0) || null;")
     if pad
       @d.click_on(pad)
       see("a touch on the movement pad", until?(8) { text.size > was }, text[was..].to_s.strip[0, 60])

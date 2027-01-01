@@ -11,6 +11,8 @@ The web client and the Studio were tried in real Firefox, real Safari and on tel
 - *Web client: questions were hidden.* Whatever asks something other than the game's own prompt was not shown in the browser: the questions when one makes an account, a new password, the lines of an editor, a conversation's choices. One could only guess that an answer was waited for. They are ordinary lines now.
 - *iPad and other tablets.* The page was enlarged when one touched the command line, because its text was 15 px. Safari does that with anything under 16.
 - *Studio map.* In an area whose rooms have no coordinates, a room that was dragged seemed to come back: the others were laid out around it again. They now keep the places where the map shows them, in the same step, which *Undo* takes back as one. A place where such a room is shown counts as taken.
+- On telephones and tablets the buttons at the top were 33 px high. They are 36 now.
+- Apple's browsers drew some symbols of maps and of the Studio's menu as colored pictures.
 - `jump` listed places that no vehicle may enter (`no_vehicles`, `no_entry`, `no_teleport` on a room, its area or a zone above), and then refused them. The list and the jump now ask the same.
 
 **For developers**
