@@ -1,0 +1,34 @@
+     Safari 18.5 on iOS 18.5 iPad Pro 11-inch (M4)
+ok   the sign-in page
+ok   the game's name and logo (YamiMUD)
+ok   the fonts are loaded (JetBrains Mono:loaded, JetBrains Mono:unloaded, Tektur:unloaded, Tektur:loaded, Instrument Sans:loaded)
+ok   the sign-in page fits the window (834 834 )
+FAIL a new account is made in the terminal
+FAIL a new account (Driver::Failed: no question: )
+ok   the game fits the window (834 834 )
+FAIL a command and its answer
+ok   the line is empty again
+FAIL the health bar
+ok   colored text (3)
+ok   the text is scrolled to its end
+ok   it is a small screen that is touched ({"w":834,"coarse":true,"ratio":2,"h":1136,"touch":5})
+FAIL fields have text of 16 px, so that the page is not enlarged ([["cmd", 15], ["", 16], ["chat-search", 16], ["si-name", 16], ["si-pass", 16]])
+FAIL a telephone (Driver::Failed: click intercepted: )
+ok   the atlas opens
+FAIL and is drawn
+ok   the atlas fits the window (834 834 )
+FAIL it is moved by dragging
+ok   and closes
+ok   no script error in the atlas
+FAIL settings (Driver::Failed: click intercepted: )
+ok   after a reload one is back in the game, or asked to sign in
+FAIL signed in by the form
+FAIL the look is still the chosen one (yamimud)
+FAIL and the game answers
+ok   no script error after coming back
+ok   the Studio asks who it is
+FAIL and lets the owner in
+FAIL the map of an area (0)
+FAIL no script error in the Studio (Error: not logged in)
+ok   nothing went wrong in the server
+NOT AS IT SHOULD BE: a new account is made in the terminal; a new account; a command and its answer; the health bar; fields have text of 16 px, so that the page is not enlarged; a telephone; and is drawn; it is moved by dragging; settings; signed in by the form; the look is still the chosen one; and the game answers; and lets the owner in; the map of an area; no script error in the Studio
