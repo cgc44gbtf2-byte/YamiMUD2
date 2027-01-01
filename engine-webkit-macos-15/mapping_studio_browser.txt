@@ -1,9 +1,9 @@
-Run options: -v --seed 19464
+Run options: -v --seed 46291
 
 # Running:
 
-TestMappingStudioBrowser#test_the_map_in_a_browser = 12.55 s = .
+TestMappingStudioBrowser#test_the_map_in_a_browser = 13.45 s = .
 
-Finished in 12.549019s, 0.0797 runs/s, 2.5500 assertions/s.
+Finished in 13.450579s, 0.0743 runs/s, 2.3791 assertions/s.
 
 1 runs, 32 assertions, 0 failures, 0 errors, 0 skips

@@ -1,23 +1,47 @@
-Run options: -v --seed 2767
+Run options: -v --seed 60184
 
 # Running:
 
-TestEnvironsStudio#test_definitions_are_records_in_the_geography_draft = 0.82 s = .
-TestEnvironsStudio#test_places_say_where_their_values_come_from = 0.85 s = .
-TestEnvironsStudio#test_equipment_and_vessels = 0.90 s = .
-TestEnvironsStudio#test_older_areas_and_who_may_switch_them = 0.77 s = .
-TestEnvironsStudio#test_the_preview_works_it_out_and_changes_nothing = 0.84 s = .
-TestEnvironsStudio#test_the_tab_in_a_browser = 9.10 s = .
-TestStudio#test_background_paths_for_large_areas = 0.90 s = .
-TestStudio#test_authentication_sessions_and_csrf = 0.39 s = .
-TestStudio#test_concurrent_builders = 0.48 s = .
-TestStudio#test_static_files_and_security_headers = 0.44 s = .
-TestStudio#test_rate_limited_logins = 0.51 s = .
-TestStudio#test_authorization_by_area_and_zone = 0.45 s = .
-TestStudio#test_npc_inspection_and_generation_preview = 0.46 s = .
-TestStudio#test_designers_dialogue_quests_mechanisms_economy_environment = 0.38 s = .
-TestStudio#test_editing_goes_to_drafts_with_undo_redo_and_publishing = 0.74 s = .
+TestStudio#test_npc_inspection_and_generation_preview = 0.33 s = .
+TestStudio#test_authentication_sessions_and_csrf = 0.36 s = E
+TestStudio#test_rate_limited_logins = 0.47 s = .
+TestStudio#test_authorization_by_area_and_zone = 0.53 s = .
+TestStudio#test_static_files_and_security_headers = 0.58 s = .
+TestStudio#test_background_paths_for_large_areas = 0.86 s = .
+TestStudio#test_concurrent_builders = 0.41 s = .
+TestStudio#test_designers_dialogue_quests_mechanisms_economy_environment = 0.39 s = .
+TestStudio#test_editing_goes_to_drafts_with_undo_redo_and_publishing = 0.68 s = .
+TestEnvironsStudio#test_equipment_and_vessels = 0.73 s = .
+TestEnvironsStudio#test_definitions_are_records_in_the_geography_draft = 0.54 s = .
+TestEnvironsStudio#test_older_areas_and_who_may_switch_them = 0.72 s = .
+TestEnvironsStudio#test_places_say_where_their_values_come_from = 0.84 s = .
+TestEnvironsStudio#test_the_preview_works_it_out_and_changes_nothing = 0.71 s = .
+TestEnvironsStudio#test_the_tab_in_a_browser = 8.28 s = .
 
-Finished in 18.033794s, 0.8318 runs/s, 13.3638 assertions/s.
+Finished in 16.438978s, 0.9125 runs/s, 14.4778 assertions/s.
 
-15 runs, 241 assertions, 0 failures, 0 errors, 0 skips
+  1) Error:
+TestStudio#test_authentication_sessions_and_csrf:
+Errno::ECONNRESET: Connection reset by peer
+    <internal:io>:121:in `write_nonblock'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-protocol-0.4.0/lib/net/protocol.rb:370:in `block in write0'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-protocol-0.4.0/lib/net/protocol.rb:368:in `each'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-protocol-0.4.0/lib/net/protocol.rb:368:in `each_with_index'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-protocol-0.4.0/lib/net/protocol.rb:368:in `write0'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-protocol-0.4.0/lib/net/protocol.rb:341:in `block in write'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-protocol-0.4.0/lib/net/protocol.rb:358:in `writing'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-protocol-0.4.0/lib/net/protocol.rb:340:in `write'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-http-0.11.0/lib/net/http/generic_request.rb:298:in `send_request_with_body'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-http-0.11.0/lib/net/http/generic_request.rb:231:in `exec'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-http-0.11.0/lib/net/http.rb:2531:in `block in transport_request'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-http-0.11.0/lib/net/http.rb:2529:in `catch'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-http-0.11.0/lib/net/http.rb:2529:in `transport_request'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-http-0.11.0/lib/net/http.rb:2498:in `request'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-http-0.11.0/lib/net/http.rb:2491:in `block in request'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-http-0.11.0/lib/net/http.rb:1663:in `start'
+    /opt/homebrew/lib/ruby/gems/3.3.0/gems/net-http-0.11.0/lib/net/http.rb:2489:in `request'
+    test/integration/test_studio.rb:53:in `request'
+    test/integration/test_studio.rb:39:in `post'
+    test/integration/test_studio.rb:150:in `test_authentication_sessions_and_csrf'
+
+15 runs, 238 assertions, 0 failures, 1 errors, 0 skips
