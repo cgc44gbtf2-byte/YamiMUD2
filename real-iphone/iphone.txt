@@ -30,25 +30,12 @@ ok   fields have text of 16 px, so that the page is not enlarged ([["cmd", 16]])
 ok   it is not enlarged when one types (1)
 ok   what one types stays in sight (447 487 0 549)
 ok   a command from there
-FAIL buttons are large enough for a finger (open-settings 80x33)
-FAIL a telephone (Driver::Failed: element not interactable: )
-ok   the atlas opens
-ok   and is drawn
-ok   the atlas fits the window (375 375 )
-ok   it is moved by dragging
-ok   and closes
-ok   no script error in the atlas
-ok   the settings open
-ok   the settings fits the window (375 375 )
-ok   another look (minimalist)
-ok   after a reload one is back in the game, or asked to sign in
-ok   signed in by the form
-ok   the look is still the chosen one (minimalist)
-ok   and the game answers
-ok   no script error after coming back
-ok   the Studio asks who it is
-ok   and lets the owner in
-ok   the map of an area (3)
-ok   no script error in the Studio
+ok   buttons are large enough for a finger
+ok   a touch on the movement pad (> upYou can't go that way.)
+FAIL a telephone (Net::ReadTimeout: Net::ReadTimeout with #<TCPSocket:(closed)>)
+FAIL the map (Net::ReadTimeout: Net::ReadTimeout with #<TCPSocket:(closed)>)
+FAIL settings (Net::ReadTimeout: Net::ReadTimeout with #<TCPSocket:(closed)>)
+FAIL coming back (Net::ReadTimeout: Net::ReadTimeout with #<TCPSocket:(closed)>)
+FAIL the Studio (Net::ReadTimeout: Net::ReadTimeout with #<TCPSocket:(closed)>)
 ok   nothing went wrong in the server
-NOT AS IT SHOULD BE: buttons are large enough for a finger; a telephone
+NOT AS IT SHOULD BE: a telephone; the map; settings; coming back; the Studio

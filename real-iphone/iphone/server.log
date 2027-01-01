@@ -1,305 +1,316 @@
-2027-01-01T05:34:26.219Z INFO  YamiMUD 1.1.7 booting (Ruby 3.3.14, root /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/real20270101-3233-o4e00t)
-2027-01-01T05:34:26.220Z WARN  Landlock unavailable on this kernel: running without the filesystem sandbox
-2027-01-01T05:34:26.541Z WARN  generated a self-signed TLS certificate in /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/real20270101-3233-o4e00t/data/tls for DNS:localhost; configure a real one for production
-2027-01-01T05:34:26.579Z INFO  TLS front 4023 started for tls
-2027-01-01T05:34:26.696Z INFO  content pack example loaded: 13 definitions, 1 commands
-2027-01-01T05:34:26.716Z INFO  content pack worldkit loaded: 27 definitions, 0 commands
-2027-01-01T05:34:26.904Z INFO  rpg: 8 statistics, 2 rank ladders, 0 modifier definitions, 0 resources
-2027-01-01T05:34:26.908Z INFO  content pack rpg loaded: 9 definitions, 0 commands
-2027-01-01T05:34:26.917Z INFO  rpg: 8 statistics, 2 rank ladders, 0 modifier definitions, 3 resources
-2027-01-01T05:34:26.919Z INFO  content pack resources loaded: 4 definitions, 0 commands
-2027-01-01T05:34:26.941Z INFO  rpg: 8 statistics, 2 rank ladders, 0 modifier definitions, 3 resources
-2027-01-01T05:34:26.944Z INFO  gear: 16 item categories, 18 slots, 11 materials, 1 sets, 6 recipes
-2027-01-01T05:34:26.946Z INFO  content pack equipment loaded: 4 definitions, 0 commands
-2027-01-01T05:34:26.971Z INFO  rpg: 8 statistics, 2 rank ladders, 0 modifier definitions, 3 resources
-2027-01-01T05:34:26.975Z INFO  gear: 16 item categories, 18 slots, 11 materials, 1 sets, 6 recipes
-2027-01-01T05:34:26.987Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:26.988Z INFO  content pack combat loaded: 10 definitions, 0 commands
-2027-01-01T05:34:27.237Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:27.247Z INFO  gear: 16 item categories, 35 slots, 11 materials, 1 sets, 6 recipes
-2027-01-01T05:34:27.394Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:27.398Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:27.401Z INFO  content pack vehicles loaded: 35 definitions, 0 commands
-2027-01-01T05:34:27.433Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:27.438Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:27.440Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:27.442Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:27.443Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:27.446Z INFO  content pack economy loaded: 1 definitions, 0 commands
-2027-01-01T05:34:27.466Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:27.471Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:27.473Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:27.474Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:27.475Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:27.476Z INFO  content pack advancement loaded: 2 definitions, 0 commands
-2027-01-01T05:34:27.540Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:27.582Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:27.587Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:27.592Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:27.596Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:27.601Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:27.602Z INFO  content pack appearance loaded: 1 definitions, 0 commands
-2027-01-01T05:34:27.719Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:27.725Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:27.736Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:27.783Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:27.787Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:27.809Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:27.836Z INFO  content pack effects loaded: 1 definitions, 0 commands
-2027-01-01T05:34:28.034Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:28.041Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:28.075Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:28.081Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:28.083Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:28.128Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:28.131Z INFO  content pack ranks loaded: 1 definitions, 0 commands
-2027-01-01T05:34:28.270Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:28.286Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:28.306Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:28.394Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:28.565Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:28.631Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:28.632Z INFO  content pack skills loaded: 162 definitions, 0 commands
-2027-01-01T05:34:29.075Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:29.084Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:29.107Z INFO  combat: 49 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:29.114Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:29.115Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:29.120Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:29.121Z INFO  content pack skill_combat loaded: 0 definitions, 0 commands
-2027-01-01T05:34:29.225Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:29.239Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:29.253Z INFO  combat: 49 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:29.256Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:29.257Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:29.282Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:29.289Z INFO  content pack ascension loaded: 2 definitions, 0 commands
-2027-01-01T05:34:29.384Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:29.388Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:29.391Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:29.392Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:29.393Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:29.399Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:29.400Z INFO  companions: 14 templates, 6 categories
-2027-01-01T05:34:29.405Z INFO  content pack companions loaded: 1 definitions, 0 commands
-2027-01-01T05:34:29.528Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:29.537Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:29.541Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:29.552Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:29.553Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:29.559Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:29.564Z INFO  companions: 14 templates, 6 categories
-2027-01-01T05:34:29.565Z INFO  parties: 5 roles, 0 reward types
-2027-01-01T05:34:29.566Z INFO  content pack parties loaded: 1 definitions, 0 commands
-2027-01-01T05:34:29.702Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:29.707Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:29.710Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:29.713Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:29.715Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:29.722Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:29.724Z INFO  companions: 14 templates, 6 categories
-2027-01-01T05:34:29.725Z INFO  notes: 4 boards
-2027-01-01T05:34:29.725Z INFO  content pack notes loaded: 5 definitions, 0 commands
-2027-01-01T05:34:29.845Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:29.849Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:29.851Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:29.853Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:29.853Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:29.857Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:29.858Z INFO  companions: 14 templates, 6 categories
-2027-01-01T05:34:29.860Z INFO  extraction: 7 deposits, 8 resources
-2027-01-01T05:34:29.861Z INFO  content pack extraction loaded: 11 definitions, 0 commands
-2027-01-01T05:34:29.943Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:29.947Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:29.949Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:29.951Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:29.951Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:29.955Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:29.957Z INFO  companions: 14 templates, 6 categories
-2027-01-01T05:34:29.960Z INFO  territory: 5 territories, 5 types
-2027-01-01T05:34:29.961Z INFO  content pack territory loaded: 0 definitions, 0 commands
-2027-01-01T05:34:30.054Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:30.062Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:30.066Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:30.069Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:30.072Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:30.082Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:30.084Z INFO  companions: 14 templates, 6 categories
-2027-01-01T05:34:30.088Z INFO  property: 5 properties, 14 types
-2027-01-01T05:34:30.089Z INFO  content pack property loaded: 0 definitions, 0 commands
-2027-01-01T05:34:30.212Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:30.215Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:30.217Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:30.219Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:30.220Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:30.225Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:30.227Z INFO  companions: 14 templates, 6 categories
-2027-01-01T05:34:30.231Z INFO  warfare: 2 factions, 1 war rules, 5 objectives
-2027-01-01T05:34:30.232Z INFO  content pack warfare loaded: 0 definitions, 0 commands
-2027-01-01T05:34:30.374Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:30.379Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:30.383Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:30.385Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:30.386Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:30.391Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:30.393Z INFO  companions: 14 templates, 6 categories
-2027-01-01T05:34:30.405Z INFO  construction: 22 blueprints, 7 zones
-2027-01-01T05:34:30.406Z INFO  content pack construction loaded: 0 definitions, 0 commands
-2027-01-01T05:34:30.506Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
-2027-01-01T05:34:30.512Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:30.515Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:30.516Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:30.517Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:30.526Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:30.531Z INFO  companions: 14 templates, 6 categories
-2027-01-01T05:34:30.569Z INFO  achievements: 23 achievements, 11 titles, 29 records, 13 leaderboards
-2027-01-01T05:34:30.569Z INFO  content pack achievements loaded: 0 definitions, 0 commands
-2027-01-01T05:34:30.673Z INFO  rpg: 166 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
-2027-01-01T05:34:30.678Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:30.681Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
-2027-01-01T05:34:30.683Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
-2027-01-01T05:34:30.683Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:30.687Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:30.692Z INFO  companions: 14 templates, 6 categories
-2027-01-01T05:34:30.700Z INFO  content pack environments loaded: 82 definitions, 0 commands
-2027-01-01T05:34:30.786Z INFO  rpg: 173 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
-2027-01-01T05:34:30.790Z INFO  gear: 17 item categories, 37 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:30.792Z INFO  combat: 51 actions, 6 modes, 10 projectile types, 7 range bands
-2027-01-01T05:34:30.794Z INFO  vehicles: 13 categories, 13 movement modes, 15 crew roles, 3 interiors
-2027-01-01T05:34:30.794Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:30.798Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:30.800Z INFO  companions: 15 templates, 6 categories
-2027-01-01T05:34:30.806Z INFO  content pack aquatic loaded: 30 definitions, 0 commands
-2027-01-01T05:34:30.919Z INFO  rpg: 176 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
-2027-01-01T05:34:30.923Z INFO  gear: 17 item categories, 37 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:30.925Z INFO  combat: 51 actions, 6 modes, 10 projectile types, 7 range bands
-2027-01-01T05:34:30.927Z INFO  vehicles: 15 categories, 17 movement modes, 19 crew roles, 4 interiors
-2027-01-01T05:34:30.928Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:30.932Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:30.934Z INFO  companions: 16 templates, 6 categories
-2027-01-01T05:34:30.947Z INFO  content pack aviation loaded: 17 definitions, 0 commands
-2027-01-01T05:34:31.020Z INFO  rpg: 181 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
-2027-01-01T05:34:31.026Z INFO  gear: 17 item categories, 37 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:31.034Z INFO  combat: 51 actions, 6 modes, 11 projectile types, 7 range bands
-2027-01-01T05:34:31.036Z INFO  vehicles: 17 categories, 21 movement modes, 24 crew roles, 5 interiors
-2027-01-01T05:34:31.036Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:31.040Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:31.041Z INFO  companions: 17 templates, 6 categories
-2027-01-01T05:34:31.050Z INFO  content pack space loaded: 25 definitions, 0 commands
-2027-01-01T05:34:31.158Z INFO  rpg: 181 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
-2027-01-01T05:34:31.169Z INFO  gear: 17 item categories, 37 slots, 11 materials, 1 sets, 9 recipes
-2027-01-01T05:34:31.172Z INFO  combat: 52 actions, 6 modes, 11 projectile types, 7 range bands
-2027-01-01T05:34:31.175Z INFO  vehicles: 17 categories, 21 movement modes, 24 crew roles, 5 interiors
-2027-01-01T05:34:31.176Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
-2027-01-01T05:34:31.181Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
-2027-01-01T05:34:31.182Z INFO  companions: 17 templates, 6 categories
-2027-01-01T05:34:31.193Z INFO  content pack showcase loaded: 23 definitions, 4 commands
-2027-01-01T05:34:31.213Z INFO  seeded area sanctum from content pack example
-2027-01-01T05:34:31.216Z INFO  seeded area armory from content pack equipment
-2027-01-01T05:34:31.217Z INFO  seeded area arena from content pack combat
-2027-01-01T05:34:31.221Z INFO  seeded area motorpool from content pack vehicles
-2027-01-01T05:34:31.224Z INFO  seeded area market from content pack economy
-2027-01-01T05:34:31.225Z INFO  seeded area forgehall from content pack advancement
-2027-01-01T05:34:31.226Z INFO  seeded area wardrobe from content pack appearance
-2027-01-01T05:34:31.227Z INFO  seeded area effects from content pack effects
-2027-01-01T05:34:31.229Z INFO  seeded area skills from content pack skills
-2027-01-01T05:34:31.232Z INFO  seeded area companions from content pack companions
-2027-01-01T05:34:31.233Z INFO  seeded area notes from content pack notes
-2027-01-01T05:34:31.235Z INFO  seeded area wilds from content pack extraction
-2027-01-01T05:34:31.236Z INFO  seeded area marches from content pack territory
-2027-01-01T05:34:31.240Z INFO  seeded area estates from content pack property
-2027-01-01T05:34:31.241Z INFO  seeded area front from content pack warfare
-2027-01-01T05:34:31.242Z INFO  seeded area reach from content pack construction
-2027-01-01T05:34:31.243Z INFO  seeded area laurels from content pack achievements
-2027-01-01T05:34:31.246Z INFO  seeded area saltmere from content pack aquatic
-2027-01-01T05:34:31.250Z INFO  seeded area skyfield from content pack aviation
-2027-01-01T05:34:31.253Z INFO  seeded area starport from content pack space
-2027-01-01T05:34:31.253Z INFO  seeded zone tidelands from content pack showcase
-2027-01-01T05:34:31.253Z INFO  seeded zone sunset_coast from content pack showcase
-2027-01-01T05:34:31.253Z INFO  seeded zone tidegate_bay from content pack showcase
-2027-01-01T05:34:31.259Z INFO  seeded area showcase from content pack showcase
-2027-01-01T05:34:31.260Z INFO  seeded area tidegate from content pack showcase
-2027-01-01T05:34:31.261Z INFO  seeded area tidegate_isle from content pack showcase
-2027-01-01T05:34:31.263Z INFO  seeded area undertide from content pack showcase
-2027-01-01T05:34:31.358Z INFO  rpg: 181 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
-2027-01-01T05:34:31.420Z INFO  reactor: select
-2027-01-01T05:34:31.421Z INFO  listening on telnet 127.0.0.1:49406
-2027-01-01T05:34:31.422Z INFO  listening on websocket 127.0.0.1:49408
-2027-01-01T05:34:31.422Z INFO  TLS front serves tls on 127.0.0.1:49407
-2027-01-01T05:34:31.422Z INFO  world building studio on http://127.0.0.1:49409/
-2027-01-01T05:34:31.476Z INFO  boot complete: 28 areas, 397 entities, 467 content definitions, port 49406
-2027-01-01T05:34:31.477Z INFO  connection #1 from 127.0.0.1 (websocket)
-2027-01-01T05:34:31.477Z INFO  connection #1 closed (remote closed)
-2027-01-01T05:34:35.548Z WARN  slow loop iteration 78.5ms (completions 0.0, input 0.0, tasks 78.4, prompts 0.0; cpu 0.4ms, gc 0ms)
-2027-01-01T05:34:36.142Z WARN  slow loop iteration 52.7ms (completions 41.4, input 0.0, tasks 11.3, prompts 0.0; cpu 1.2ms, gc 0ms)
-2027-01-01T05:34:36.516Z WARN  slow loop iteration 164.9ms (completions 127.8, input 0.0, tasks 37.1, prompts 0.0; cpu 5.2ms, gc 0ms)
-2027-01-01T05:34:40.806Z WARN  slow loop iteration 588.6ms (completions 0.1, input 0.0, tasks 588.3, prompts 0.3; cpu 5.8ms, gc 5ms)
-2027-01-01T05:34:44.097Z WARN  game loop stalled for 2.70s in 'task TLS front monitor'
-2027-01-01T05:34:44.107Z WARN  slow loop iteration 2742.1ms (completions 250.4, input 0.0, tasks 2491.1, prompts 0.5; cpu 20.1ms, gc 0ms)
-2027-01-01T05:34:47.265Z WARN  slow loop iteration 62.6ms (completions 0.1, input 0.0, tasks 62.3, prompts 0.1; cpu 1.0ms, gc 0ms)
-2027-01-01T05:34:48.403Z INFO  connection #2 from 127.0.0.1 (websocket)
-2027-01-01T05:34:49.425Z WARN  slow loop iteration 387.3ms (completions 375.5, input 0.0, tasks 11.7, prompts 0.0; cpu 2.4ms, gc 0ms)
-2027-01-01T05:34:49.911Z INFO  connection #2 closed (websocket closed)
-2027-01-01T05:34:50.007Z WARN  slow loop iteration 88.2ms (completions 53.3, input 0.0, tasks 34.9, prompts 0.0; cpu 0.8ms, gc 0ms)
-2027-01-01T05:34:52.035Z WARN  slow loop iteration 183.0ms (completions 2.4, input 0.0, tasks 180.6, prompts 0.0; cpu 3.1ms, gc 0ms)
-2027-01-01T05:34:52.935Z INFO  connection #3 from 127.0.0.1 (websocket)
-2027-01-01T05:34:52.974Z INFO  connection #3 closed (websocket closed)
-2027-01-01T05:34:54.021Z WARN  slow loop iteration 664.1ms (completions 663.5, input 0.0, tasks 0.6, prompts 0.0; cpu 82.2ms, gc 82ms)
-2027-01-01T05:34:54.027Z INFO  connection #4 from 127.0.0.1 (websocket)
-2027-01-01T05:34:54.045Z INFO  connection #4 closed (websocket closed)
-2027-01-01T05:34:54.320Z WARN  slow loop iteration 56.6ms (completions 0.1, input 0.0, tasks 56.5, prompts 0.0; cpu 0.4ms, gc 0ms)
-2027-01-01T05:34:54.324Z INFO  connection #5 from 127.0.0.1 (websocket)
-2027-01-01T05:34:54.364Z INFO  connection #6 from 127.0.0.1 (websocket)
-2027-01-01T05:34:55.414Z WARN  game loop stalled for 1.05s
-2027-01-01T05:34:55.420Z INFO  connection #5 closed (websocket closed)
-2027-01-01T05:34:55.430Z INFO  connection #6 closed (websocket closed)
-2027-01-01T05:34:55.450Z INFO  connection #7 from 127.0.0.1 (websocket)
-2027-01-01T05:34:55.457Z INFO  connection #8 from 127.0.0.1 (websocket)
-2027-01-01T05:34:55.467Z INFO  connection #9 from 127.0.0.1 (websocket)
-2027-01-01T05:34:55.488Z INFO  connection #10 from 127.0.0.1 (websocket)
-2027-01-01T05:34:56.330Z INFO  connection #7 closed (websocket closed)
-2027-01-01T05:34:56.331Z INFO  connection #8 closed (websocket closed)
-2027-01-01T05:34:56.331Z INFO  connection #9 closed (websocket closed)
-2027-01-01T05:34:56.390Z WARN  slow loop iteration 58.2ms (completions 0.0, input 0.0, tasks 4.1, prompts 54.0; cpu 0.7ms, gc 0ms)
-2027-01-01T05:34:56.810Z INFO  connection #11 from 127.0.0.1 (websocket)
-2027-01-01T05:34:56.836Z INFO  connection #11 closed (websocket closed)
-2027-01-01T05:35:00.431Z INFO  account created: Realone (role owner)
-2027-01-01T05:35:00.431Z INFO  AUDIT account Realone created with role owner
-2027-01-01T05:35:00.432Z INFO  login: Realone from 127.0.0.1
-2027-01-01T05:35:01.232Z WARN  slow loop iteration 77.5ms (completions 0.0, input 74.6, tasks 1.7, prompts 1.2; cpu 7.8ms, gc 0ms)
-2027-01-01T05:35:01.274Z INFO  character created: Realia (account Realone)
-2027-01-01T05:35:01.287Z INFO  Realia entered the game from 127.0.0.1
-2027-01-01T05:35:01.609Z WARN  slow completion callback 335.2ms at /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/real20270101-3233-o4e00t/lib/yamimud/engine/sessions.rb:70
-2027-01-01T05:35:01.695Z WARN  slow loop iteration 426.6ms (completions 340.5, input 0.0, tasks 37.1, prompts 49.0; cpu 204.9ms, gc 102ms)
-2027-01-01T05:35:04.003Z INFO  Realia spawned i-myck6loc08385 (armory:steel_sword)
-2027-01-01T05:35:05.992Z WARN  slow loop iteration 126.3ms (completions 117.4, input 0.0, tasks 8.8, prompts 0.0; cpu 0.7ms, gc 0ms)
-2027-01-01T05:35:10.563Z WARN  slow loop iteration 73.0ms (completions 0.1, input 40.9, tasks 22.7, prompts 9.3; cpu 35.4ms, gc 0ms)
-2027-01-01T05:35:12.034Z INFO  connection #12 from 127.0.0.1 (websocket)
-2027-01-01T05:35:12.068Z INFO  connection #12 closed (websocket closed)
-2027-01-01T05:35:14.737Z WARN  slow loop iteration 73.1ms (completions 0.1, input 0.0, tasks 73.0, prompts 0.0; cpu 3.6ms, gc 0ms)
-2027-01-01T05:35:16.616Z WARN  slow loop iteration 212.2ms (completions 211.8, input 0.0, tasks 0.4, prompts 0.0; cpu 77.9ms, gc 77ms)
-2027-01-01T05:35:16.618Z INFO  connection #13 from 127.0.0.1 (websocket)
-2027-01-01T05:35:16.623Z INFO  connection #13 closed (websocket closed)
-2027-01-01T05:35:16.681Z INFO  connection #10 closed (websocket closed)
-2027-01-01T05:35:16.825Z INFO  Realia went link-dead
-2027-01-01T05:35:16.831Z INFO  connection #14 from 127.0.0.1 (websocket)
-2027-01-01T05:35:16.832Z INFO  connection #15 from 127.0.0.1 (websocket)
-2027-01-01T05:35:16.833Z INFO  connection #14 closed (websocket closed)
-2027-01-01T05:35:16.833Z INFO  connection #15 closed (websocket closed)
-2027-01-01T05:35:16.915Z INFO  connection #16 from 127.0.0.1 (websocket)
-2027-01-01T05:35:17.022Z INFO  connection #16 closed (websocket closed)
-2027-01-01T05:35:17.042Z INFO  connection #17 from 127.0.0.1 (websocket)
-2027-01-01T05:35:17.043Z INFO  connection #18 from 127.0.0.1 (websocket)
-2027-01-01T05:35:17.044Z INFO  connection #19 from 127.0.0.1 (websocket)
-2027-01-01T05:35:17.076Z INFO  connection #17 closed (websocket closed)
-2027-01-01T05:35:17.080Z INFO  connection #19 closed (websocket closed)
-2027-01-01T05:35:18.788Z INFO  login: Realone from 127.0.0.1
-2027-01-01T05:35:18.915Z INFO  Realia reconnected from 127.0.0.1
-2027-01-01T05:35:19.723Z INFO  connection #18 closed (websocket closed)
-2027-01-01T05:35:19.823Z INFO  Realia went link-dead
-2027-01-01T05:35:20.668Z INFO  AUDIT STUDIO LOGIN Realone from 127.0.0.1
-2027-01-01T05:35:22.996Z WARN  slow loop iteration 98.1ms (completions 1.4, input 0.0, tasks 96.7, prompts 0.0; cpu 0.8ms, gc 0ms)
-2027-01-01T05:35:23.044Z INFO  received SIGTERM
-2027-01-01T05:35:23.045Z INFO  shutting down: signal TERM
-2027-01-01T05:35:23.045Z INFO  AUDIT SHUTDOWN (signal TERM)
-2027-01-01T05:35:23.784Z INFO  shutdown complete
+2027-01-01T05:40:50.144Z INFO  YamiMUD 1.1.7 booting (Ruby 3.3.14, root /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/real20270101-3451-kllovf)
+2027-01-01T05:40:50.144Z WARN  Landlock unavailable on this kernel: running without the filesystem sandbox
+2027-01-01T05:40:50.724Z WARN  generated a self-signed TLS certificate in /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/real20270101-3451-kllovf/data/tls for DNS:localhost; configure a real one for production
+2027-01-01T05:40:50.753Z INFO  TLS front 4301 started for tls
+2027-01-01T05:40:51.000Z INFO  content pack example loaded: 13 definitions, 1 commands
+2027-01-01T05:40:51.007Z INFO  content pack worldkit loaded: 27 definitions, 0 commands
+2027-01-01T05:40:51.105Z INFO  rpg: 8 statistics, 2 rank ladders, 0 modifier definitions, 0 resources
+2027-01-01T05:40:51.106Z INFO  content pack rpg loaded: 9 definitions, 0 commands
+2027-01-01T05:40:51.144Z INFO  rpg: 8 statistics, 2 rank ladders, 0 modifier definitions, 3 resources
+2027-01-01T05:40:51.146Z INFO  content pack resources loaded: 4 definitions, 0 commands
+2027-01-01T05:40:51.179Z INFO  rpg: 8 statistics, 2 rank ladders, 0 modifier definitions, 3 resources
+2027-01-01T05:40:51.185Z INFO  gear: 16 item categories, 18 slots, 11 materials, 1 sets, 6 recipes
+2027-01-01T05:40:51.187Z INFO  content pack equipment loaded: 4 definitions, 0 commands
+2027-01-01T05:40:51.204Z INFO  rpg: 8 statistics, 2 rank ladders, 0 modifier definitions, 3 resources
+2027-01-01T05:40:51.211Z INFO  gear: 16 item categories, 18 slots, 11 materials, 1 sets, 6 recipes
+2027-01-01T05:40:51.214Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:51.215Z INFO  content pack combat loaded: 10 definitions, 0 commands
+2027-01-01T05:40:51.241Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:51.245Z INFO  gear: 16 item categories, 35 slots, 11 materials, 1 sets, 6 recipes
+2027-01-01T05:40:51.262Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:51.263Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:51.264Z INFO  content pack vehicles loaded: 35 definitions, 0 commands
+2027-01-01T05:40:51.314Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:51.318Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:51.320Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:51.321Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:51.322Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:51.323Z INFO  content pack economy loaded: 1 definitions, 0 commands
+2027-01-01T05:40:51.368Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:51.371Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:51.373Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:51.376Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:51.377Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:51.377Z INFO  content pack advancement loaded: 2 definitions, 0 commands
+2027-01-01T05:40:51.503Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:51.513Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:51.516Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:51.517Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:51.518Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:51.520Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:51.523Z INFO  content pack appearance loaded: 1 definitions, 0 commands
+2027-01-01T05:40:51.624Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:51.633Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:51.635Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:51.637Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:51.637Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:51.645Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:51.646Z INFO  content pack effects loaded: 1 definitions, 0 commands
+2027-01-01T05:40:51.721Z INFO  rpg: 21 statistics, 2 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:51.725Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:51.735Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:51.738Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:51.738Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:51.744Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:51.746Z INFO  content pack ranks loaded: 1 definitions, 0 commands
+2027-01-01T05:40:51.828Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:51.832Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:51.836Z INFO  combat: 28 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:51.837Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:51.838Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:51.842Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:51.843Z INFO  content pack skills loaded: 162 definitions, 0 commands
+2027-01-01T05:40:51.947Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:51.951Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:51.965Z INFO  combat: 49 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:51.966Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:51.967Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:51.977Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:51.978Z INFO  content pack skill_combat loaded: 0 definitions, 0 commands
+2027-01-01T05:40:52.044Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:52.071Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:52.121Z INFO  combat: 49 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:52.125Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:52.126Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:52.131Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:52.140Z INFO  content pack ascension loaded: 2 definitions, 0 commands
+2027-01-01T05:40:52.283Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:52.288Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:52.294Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:52.296Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:52.296Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:52.300Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:52.303Z INFO  companions: 14 templates, 6 categories
+2027-01-01T05:40:52.304Z INFO  content pack companions loaded: 1 definitions, 0 commands
+2027-01-01T05:40:52.386Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:52.392Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:52.395Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:52.396Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:52.397Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:52.404Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:52.432Z INFO  companions: 14 templates, 6 categories
+2027-01-01T05:40:52.432Z INFO  parties: 5 roles, 0 reward types
+2027-01-01T05:40:52.433Z INFO  content pack parties loaded: 1 definitions, 0 commands
+2027-01-01T05:40:52.515Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:52.521Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:52.524Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:52.525Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:52.526Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:52.531Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:52.535Z INFO  companions: 14 templates, 6 categories
+2027-01-01T05:40:52.536Z INFO  notes: 4 boards
+2027-01-01T05:40:52.536Z INFO  content pack notes loaded: 5 definitions, 0 commands
+2027-01-01T05:40:52.631Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:52.635Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:52.637Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:52.638Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:52.638Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:52.642Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:52.645Z INFO  companions: 14 templates, 6 categories
+2027-01-01T05:40:52.648Z INFO  extraction: 7 deposits, 8 resources
+2027-01-01T05:40:52.649Z INFO  content pack extraction loaded: 11 definitions, 0 commands
+2027-01-01T05:40:52.759Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:52.763Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:52.768Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:52.770Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:52.771Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:52.777Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:52.779Z INFO  companions: 14 templates, 6 categories
+2027-01-01T05:40:52.781Z INFO  territory: 5 territories, 5 types
+2027-01-01T05:40:52.782Z INFO  content pack territory loaded: 0 definitions, 0 commands
+2027-01-01T05:40:52.895Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:52.898Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:52.901Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:52.902Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:52.903Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:52.909Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:52.911Z INFO  companions: 14 templates, 6 categories
+2027-01-01T05:40:52.915Z INFO  property: 5 properties, 14 types
+2027-01-01T05:40:52.916Z INFO  content pack property loaded: 0 definitions, 0 commands
+2027-01-01T05:40:53.009Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:53.014Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:53.017Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:53.018Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:53.019Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:53.039Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:53.042Z INFO  companions: 14 templates, 6 categories
+2027-01-01T05:40:53.057Z INFO  warfare: 2 factions, 1 war rules, 5 objectives
+2027-01-01T05:40:53.058Z INFO  content pack warfare loaded: 0 definitions, 0 commands
+2027-01-01T05:40:53.214Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:53.219Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:53.229Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:53.233Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:53.235Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:53.247Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:53.249Z INFO  companions: 14 templates, 6 categories
+2027-01-01T05:40:53.257Z INFO  construction: 22 blueprints, 7 zones
+2027-01-01T05:40:53.260Z INFO  content pack construction loaded: 0 definitions, 0 commands
+2027-01-01T05:40:53.400Z INFO  rpg: 161 statistics, 3 rank ladders, 0 modifier definitions, 10 resources
+2027-01-01T05:40:53.410Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:53.413Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:53.415Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:53.416Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:53.433Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:53.445Z INFO  companions: 14 templates, 6 categories
+2027-01-01T05:40:53.456Z INFO  achievements: 23 achievements, 11 titles, 29 records, 13 leaderboards
+2027-01-01T05:40:53.457Z INFO  content pack achievements loaded: 0 definitions, 0 commands
+2027-01-01T05:40:53.584Z INFO  rpg: 166 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
+2027-01-01T05:40:53.588Z INFO  gear: 17 item categories, 35 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:53.591Z INFO  combat: 51 actions, 6 modes, 8 projectile types, 7 range bands
+2027-01-01T05:40:53.593Z INFO  vehicles: 10 categories, 9 movement modes, 8 crew roles, 1 interiors
+2027-01-01T05:40:53.593Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:53.597Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:53.600Z INFO  companions: 14 templates, 6 categories
+2027-01-01T05:40:53.610Z INFO  content pack environments loaded: 82 definitions, 0 commands
+2027-01-01T05:40:53.720Z INFO  rpg: 173 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
+2027-01-01T05:40:53.723Z INFO  gear: 17 item categories, 37 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:53.728Z INFO  combat: 51 actions, 6 modes, 10 projectile types, 7 range bands
+2027-01-01T05:40:53.731Z INFO  vehicles: 13 categories, 13 movement modes, 15 crew roles, 3 interiors
+2027-01-01T05:40:53.733Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:53.744Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:53.746Z INFO  companions: 15 templates, 6 categories
+2027-01-01T05:40:53.752Z INFO  content pack aquatic loaded: 30 definitions, 0 commands
+2027-01-01T05:40:53.882Z INFO  rpg: 176 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
+2027-01-01T05:40:53.894Z INFO  gear: 17 item categories, 37 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:53.897Z INFO  combat: 51 actions, 6 modes, 10 projectile types, 7 range bands
+2027-01-01T05:40:53.901Z INFO  vehicles: 15 categories, 17 movement modes, 19 crew roles, 4 interiors
+2027-01-01T05:40:53.902Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:53.909Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:53.913Z INFO  companions: 16 templates, 6 categories
+2027-01-01T05:40:53.927Z INFO  content pack aviation loaded: 17 definitions, 0 commands
+2027-01-01T05:40:54.084Z INFO  rpg: 181 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
+2027-01-01T05:40:54.089Z INFO  gear: 17 item categories, 37 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:54.113Z INFO  combat: 51 actions, 6 modes, 11 projectile types, 7 range bands
+2027-01-01T05:40:54.120Z INFO  vehicles: 17 categories, 21 movement modes, 24 crew roles, 5 interiors
+2027-01-01T05:40:54.120Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:54.126Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:54.128Z INFO  companions: 17 templates, 6 categories
+2027-01-01T05:40:54.145Z INFO  content pack space loaded: 25 definitions, 0 commands
+2027-01-01T05:40:54.429Z INFO  rpg: 181 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
+2027-01-01T05:40:54.435Z INFO  gear: 17 item categories, 37 slots, 11 materials, 1 sets, 9 recipes
+2027-01-01T05:40:54.437Z INFO  combat: 52 actions, 6 modes, 11 projectile types, 7 range bands
+2027-01-01T05:40:54.439Z INFO  vehicles: 17 categories, 21 movement modes, 24 crew roles, 5 interiors
+2027-01-01T05:40:54.440Z INFO  economy: 2 currencies, 2 banks, 2 regions, 2 tax policies
+2027-01-01T05:40:54.448Z INFO  appearance: 31 attributes, 10 templates, 6 disguises, 6 transformations (names recognition)
+2027-01-01T05:40:54.455Z INFO  companions: 17 templates, 6 categories
+2027-01-01T05:40:54.468Z INFO  content pack showcase loaded: 23 definitions, 4 commands
+2027-01-01T05:40:54.472Z INFO  seeded area sanctum from content pack example
+2027-01-01T05:40:54.480Z INFO  seeded area armory from content pack equipment
+2027-01-01T05:40:54.482Z INFO  seeded area arena from content pack combat
+2027-01-01T05:40:54.485Z INFO  seeded area motorpool from content pack vehicles
+2027-01-01T05:40:54.490Z INFO  seeded area market from content pack economy
+2027-01-01T05:40:54.492Z INFO  seeded area forgehall from content pack advancement
+2027-01-01T05:40:54.493Z INFO  seeded area wardrobe from content pack appearance
+2027-01-01T05:40:54.495Z INFO  seeded area effects from content pack effects
+2027-01-01T05:40:54.496Z INFO  seeded area skills from content pack skills
+2027-01-01T05:40:54.499Z INFO  seeded area companions from content pack companions
+2027-01-01T05:40:54.501Z INFO  seeded area notes from content pack notes
+2027-01-01T05:40:54.506Z INFO  seeded area wilds from content pack extraction
+2027-01-01T05:40:54.513Z INFO  seeded area marches from content pack territory
+2027-01-01T05:40:54.519Z INFO  seeded area estates from content pack property
+2027-01-01T05:40:54.522Z INFO  seeded area front from content pack warfare
+2027-01-01T05:40:54.526Z INFO  seeded area reach from content pack construction
+2027-01-01T05:40:54.530Z INFO  seeded area laurels from content pack achievements
+2027-01-01T05:40:54.533Z INFO  seeded area saltmere from content pack aquatic
+2027-01-01T05:40:54.536Z INFO  seeded area skyfield from content pack aviation
+2027-01-01T05:40:54.542Z INFO  seeded area starport from content pack space
+2027-01-01T05:40:54.547Z INFO  seeded zone tidelands from content pack showcase
+2027-01-01T05:40:54.547Z INFO  seeded zone sunset_coast from content pack showcase
+2027-01-01T05:40:54.547Z INFO  seeded zone tidegate_bay from content pack showcase
+2027-01-01T05:40:54.551Z INFO  seeded area showcase from content pack showcase
+2027-01-01T05:40:54.554Z INFO  seeded area tidegate from content pack showcase
+2027-01-01T05:40:54.557Z INFO  seeded area tidegate_isle from content pack showcase
+2027-01-01T05:40:54.559Z INFO  seeded area undertide from content pack showcase
+2027-01-01T05:40:54.690Z INFO  rpg: 181 statistics, 3 rank ladders, 0 modifier definitions, 11 resources
+2027-01-01T05:40:54.758Z INFO  reactor: select
+2027-01-01T05:40:54.760Z INFO  listening on telnet 127.0.0.1:49726
+2027-01-01T05:40:54.760Z INFO  listening on websocket 127.0.0.1:49728
+2027-01-01T05:40:54.764Z INFO  TLS front serves tls on 127.0.0.1:49727
+2027-01-01T05:40:54.764Z INFO  world building studio on http://127.0.0.1:49729/
+2027-01-01T05:40:54.785Z INFO  boot complete: 28 areas, 397 entities, 467 content definitions, port 49726
+2027-01-01T05:40:54.810Z INFO  connection #1 from 127.0.0.1 (websocket)
+2027-01-01T05:40:54.811Z INFO  connection #1 closed (remote closed)
+2027-01-01T05:41:00.526Z WARN  slow loop iteration 257.3ms (completions 0.1, input 0.0, tasks 257.2, prompts 0.0; cpu 1.6ms, gc 0ms)
+2027-01-01T05:41:00.844Z WARN  slow loop iteration 112.8ms (completions 0.2, input 0.0, tasks 112.5, prompts 0.1; cpu 1.7ms, gc 0ms)
+2027-01-01T05:41:05.377Z WARN  slow loop iteration 57.4ms (completions 0.1, input 0.0, tasks 57.3, prompts 0.0; cpu 1.1ms, gc 0ms)
+2027-01-01T05:41:07.208Z WARN  slow loop iteration 230.9ms (completions 228.9, input 0.0, tasks 2.0, prompts 0.0; cpu 1.7ms, gc 0ms)
+2027-01-01T05:41:08.489Z WARN  slow loop iteration 120.8ms (completions 119.8, input 0.0, tasks 1.0, prompts 0.0; cpu 1.3ms, gc 0ms)
+2027-01-01T05:41:08.935Z WARN  slow loop iteration 78.8ms (completions 78.3, input 0.0, tasks 0.5, prompts 0.0; cpu 0.4ms, gc 0ms)
+2027-01-01T05:41:09.876Z WARN  slow loop iteration 239.9ms (completions 0.2, input 0.0, tasks 239.6, prompts 0.0; cpu 1.1ms, gc 0ms)
+2027-01-01T05:41:10.253Z WARN  slow loop iteration 375.1ms (completions 0.2, input 0.0, tasks 374.9, prompts 0.0; cpu 3.7ms, gc 0ms)
+2027-01-01T05:41:11.233Z WARN  slow loop iteration 362.8ms (completions 0.1, input 0.0, tasks 362.6, prompts 0.1; cpu 2.9ms, gc 2ms)
+2027-01-01T05:41:15.806Z WARN  slow loop iteration 82.8ms (completions 2.7, input 0.0, tasks 80.1, prompts 0.0; cpu 2.1ms, gc 2ms)
+2027-01-01T05:41:15.886Z WARN  slow loop iteration 77.9ms (completions 0.1, input 0.0, tasks 77.8, prompts 0.0; cpu 0.4ms, gc 0ms)
+2027-01-01T05:41:23.498Z INFO  connection #2 from 127.0.0.1 (websocket)
+2027-01-01T05:41:24.289Z WARN  slow loop iteration 340.6ms (completions 177.6, input 0.0, tasks 163.0, prompts 0.0; cpu 0.8ms, gc 0ms)
+2027-01-01T05:41:25.459Z INFO  connection #2 closed (websocket closed)
+2027-01-01T05:41:26.826Z WARN  game loop stalled for 1.36s in 'task TLS front monitor'
+2027-01-01T05:41:26.859Z WARN  slow loop iteration 1398.0ms (completions 0.2, input 0.0, tasks 1397.6, prompts 0.1; cpu 35.4ms, gc 0ms)
+2027-01-01T05:41:29.271Z WARN  slow loop iteration 64.6ms (completions 0.1, input 0.0, tasks 64.6, prompts 0.0; cpu 0.4ms, gc 0ms)
+2027-01-01T05:41:30.703Z WARN  game loop stalled for 1.31s
+2027-01-01T05:41:30.704Z WARN  slow loop iteration 1314.5ms (completions 1313.9, input 0.0, tasks 0.6, prompts 0.0; cpu 61.3ms, gc 60ms)
+2027-01-01T05:41:33.293Z WARN  slow loop iteration 101.6ms (completions 0.2, input 0.0, tasks 101.4, prompts 0.0; cpu 0.8ms, gc 0ms)
+2027-01-01T05:41:34.124Z INFO  connection #3 from 127.0.0.1 (websocket)
+2027-01-01T05:41:34.126Z INFO  connection #3 closed (websocket closed)
+2027-01-01T05:41:34.286Z INFO  connection #4 from 127.0.0.1 (websocket)
+2027-01-01T05:41:34.331Z INFO  connection #4 closed (websocket closed)
+2027-01-01T05:41:34.454Z WARN  slow loop iteration 122.0ms (completions 121.5, input 0.0, tasks 0.5, prompts 0.0; cpu 0.6ms, gc 0ms)
+2027-01-01T05:41:34.544Z INFO  connection #5 from 127.0.0.1 (websocket)
+2027-01-01T05:41:34.545Z INFO  connection #6 from 127.0.0.1 (websocket)
+2027-01-01T05:41:34.598Z INFO  connection #5 closed (websocket closed)
+2027-01-01T05:41:34.598Z INFO  connection #6 closed (websocket closed)
+2027-01-01T05:41:34.652Z INFO  connection #7 from 127.0.0.1 (websocket)
+2027-01-01T05:41:34.653Z INFO  connection #7 closed (websocket closed)
+2027-01-01T05:41:34.759Z INFO  connection #8 from 127.0.0.1 (websocket)
+2027-01-01T05:41:34.762Z INFO  connection #9 from 127.0.0.1 (websocket)
+2027-01-01T05:41:34.781Z INFO  connection #8 closed (websocket closed)
+2027-01-01T05:41:34.782Z INFO  connection #9 closed (websocket closed)
+2027-01-01T05:41:35.203Z INFO  connection #10 from 127.0.0.1 (websocket)
+2027-01-01T05:41:35.713Z INFO  connection #11 from 127.0.0.1 (websocket)
+2027-01-01T05:41:35.802Z INFO  connection #11 closed (websocket closed)
+2027-01-01T05:41:38.877Z WARN  slow loop iteration 86.0ms (completions 85.2, input 0.0, tasks 0.8, prompts 0.0; cpu 0.8ms, gc 0ms)
+2027-01-01T05:41:39.125Z WARN  slow loop iteration 95.5ms (completions 93.8, input 0.0, tasks 1.6, prompts 0.0; cpu 0.8ms, gc 0ms)
+2027-01-01T05:41:42.789Z INFO  account created: Realone (role owner)
+2027-01-01T05:41:42.791Z INFO  AUDIT account Realone created with role owner
+2027-01-01T05:41:42.793Z INFO  login: Realone from 127.0.0.1
+2027-01-01T05:41:43.591Z WARN  slow loop iteration 63.2ms (completions 0.1, input 58.4, tasks 4.6, prompts 0.1; cpu 8.9ms, gc 0ms)
+2027-01-01T05:41:43.606Z INFO  character created: Realia (account Realone)
+2027-01-01T05:41:43.661Z INFO  Realia entered the game from 127.0.0.1
+2027-01-01T05:41:43.943Z WARN  slow completion callback 336.6ms at /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/real20270101-3451-kllovf/lib/yamimud/engine/sessions.rb:70
+2027-01-01T05:41:44.048Z WARN  slow loop iteration 441.7ms (completions 336.8, input 0.0, tasks 54.4, prompts 50.6; cpu 179.5ms, gc 88ms)
+2027-01-01T05:41:44.453Z WARN  slow loop iteration 97.1ms (completions 87.9, input 0.0, tasks 8.1, prompts 1.1; cpu 2.6ms, gc 0ms)
+2027-01-01T05:41:44.954Z WARN  slow loop iteration 52.6ms (completions 0.2, input 0.0, tasks 52.4, prompts 0.0; cpu 4.1ms, gc 0ms)
+2027-01-01T05:41:46.071Z WARN  slow loop iteration 52.5ms (completions 43.1, input 2.0, tasks 6.5, prompts 0.8; cpu 7.9ms, gc 0ms)
+2027-01-01T05:41:46.492Z INFO  Realia spawned i-myckf88q020c1 (armory:steel_sword)
+2027-01-01T05:41:53.680Z WARN  slow loop iteration 257.9ms (completions 0.1, input 226.0, tasks 28.8, prompts 3.0; cpu 21.5ms, gc 0ms)
+2027-01-01T05:41:55.468Z WARN  slow loop iteration 997.5ms (completions 0.0, input 776.7, tasks 143.8, prompts 77.0; cpu 113.5ms, gc 0ms)
+2027-01-01T05:41:56.239Z WARN  slow loop iteration 647.0ms (completions 0.3, input 575.5, tasks 13.1, prompts 58.1; cpu 90.5ms, gc 71ms)
+2027-01-01T05:41:59.422Z WARN  slow loop iteration 79.3ms (completions 0.3, input 0.0, tasks 79.0, prompts 0.0; cpu 9.4ms, gc 0ms)
+2027-01-01T05:42:22.091Z WARN  slow loop iteration 130.9ms (completions 0.0, input 0.0, tasks 130.8, prompts 0.0; cpu 77.9ms, gc 77ms)
+2027-01-01T05:42:50.869Z WARN  slow loop iteration 51.7ms (completions 0.1, input 0.0, tasks 51.7, prompts 0.0; cpu 1.8ms, gc 0ms)
+2027-01-01T05:43:23.227Z WARN  slow loop iteration 263.4ms (completions 83.4, input 0.0, tasks 179.9, prompts 0.0; cpu 5.8ms, gc 0ms)
+2027-01-01T05:44:25.112Z WARN  slow loop iteration 87.1ms (completions 0.1, input 0.0, tasks 87.0, prompts 0.0; cpu 3.4ms, gc 0ms)
+2027-01-01T05:44:29.067Z WARN  slow loop iteration 51.6ms (completions 0.0, input 0.0, tasks 51.6, prompts 0.0; cpu 2.0ms, gc 0ms)
+2027-01-01T05:44:29.637Z WARN  slow loop iteration 225.5ms (completions 1.8, input 0.0, tasks 223.7, prompts 0.0; cpu 1.4ms, gc 0ms)
+2027-01-01T05:44:30.096Z WARN  slow loop iteration 101.3ms (completions 0.1, input 0.0, tasks 101.0, prompts 0.2; cpu 4.7ms, gc 0ms)
+2027-01-01T05:44:33.726Z WARN  slow loop iteration 55.1ms (completions 0.1, input 0.0, tasks 55.0, prompts 0.0; cpu 12.6ms, gc 12ms)
+2027-01-01T05:44:43.921Z WARN  slow loop iteration 373.3ms (completions 0.1, input 0.0, tasks 373.2, prompts 0.0; cpu 2.9ms, gc 2ms)
+2027-01-01T05:44:44.074Z WARN  slow loop iteration 54.5ms (completions 0.1, input 0.0, tasks 54.5, prompts 0.0; cpu 7.9ms, gc 0ms)
+2027-01-01T05:44:49.723Z WARN  slow loop iteration 57.2ms (completions 0.1, input 0.0, tasks 57.1, prompts 0.0; cpu 1.5ms, gc 0ms)
+2027-01-01T05:45:07.067Z WARN  slow loop iteration 51.4ms (completions 5.6, input 0.0, tasks 45.8, prompts 0.0; cpu 2.6ms, gc 0ms)
+2027-01-01T05:45:11.897Z WARN  slow loop iteration 138.8ms (completions 0.1, input 0.0, tasks 138.7, prompts 0.0; cpu 1.4ms, gc 0ms)
+2027-01-01T05:45:51.140Z WARN  slow loop iteration 105.3ms (completions 0.1, input 0.0, tasks 105.2, prompts 0.0; cpu 6.5ms, gc 0ms)
+2027-01-01T05:45:54.105Z WARN  slow loop iteration 88.2ms (completions 0.1, input 0.0, tasks 88.1, prompts 0.0; cpu 48.9ms, gc 41ms)
+2027-01-01T05:45:57.105Z WARN  slow loop iteration 161.5ms (completions 0.0, input 0.0, tasks 161.5, prompts 0.0; cpu 3.7ms, gc 1ms)
+2027-01-01T05:46:00.292Z WARN  slow loop iteration 63.9ms (completions 0.5, input 0.0, tasks 63.4, prompts 0.0; cpu 9.0ms, gc 0ms)
+2027-01-01T05:46:14.938Z WARN  slow loop iteration 72.1ms (completions 1.6, input 0.0, tasks 70.5, prompts 0.0; cpu 1.9ms, gc 0ms)
+2027-01-01T05:46:33.557Z WARN  slow loop iteration 282.4ms (completions 0.2, input 0.0, tasks 282.2, prompts 0.0; cpu 1.8ms, gc 0ms)
+2027-01-01T05:46:54.793Z WARN  slow loop iteration 66.5ms (completions 0.8, input 0.0, tasks 65.7, prompts 0.0; cpu 15.2ms, gc 3ms)
+2027-01-01T05:47:08.854Z WARN  slow loop iteration 59.0ms (completions 0.1, input 0.0, tasks 58.9, prompts 0.0; cpu 1.8ms, gc 0ms)
+2027-01-01T05:48:54.926Z WARN  slow loop iteration 89.5ms (completions 0.1, input 0.0, tasks 89.5, prompts 0.0; cpu 13.5ms, gc 0ms)
+2027-01-01T06:07:00.233Z INFO  received SIGTERM
+2027-01-01T06:07:00.251Z INFO  shutting down: signal TERM
+2027-01-01T06:07:00.251Z INFO  AUDIT SHUTDOWN (signal TERM)
+2027-01-01T06:07:00.451Z INFO  connection #10 closed (server shutdown)
+2027-01-01T06:07:00.454Z INFO  Realia went link-dead
+2027-01-01T06:07:00.766Z INFO  shutdown complete
