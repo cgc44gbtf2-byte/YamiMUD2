@@ -1,28 +1,28 @@
-Run options: -v --seed 55098
+Run options: -v --seed 17421
 
 # Running:
 
-TestEnvironsStudio#test_equipment_and_vessels = 0.33 s = .
-TestEnvironsStudio#test_definitions_are_records_in_the_geography_draft = 0.35 s = .
-TestEnvironsStudio#test_places_say_where_their_values_come_from = 0.36 s = .
-TestEnvironsStudio#test_older_areas_and_who_may_switch_them = 0.33 s = .
-TestEnvironsStudio#test_the_preview_works_it_out_and_changes_nothing = 0.36 s = .
-TestEnvironsStudio#test_the_tab_in_a_browser = 6.07 s = .
-TestStudio#test_authentication_sessions_and_csrf = 0.15 s = .
+TestEnvironsStudio#test_places_say_where_their_values_come_from = 0.30 s = .
+TestEnvironsStudio#test_equipment_and_vessels = 0.30 s = .
+TestEnvironsStudio#test_the_tab_in_a_browser = 5.92 s = .
+TestEnvironsStudio#test_older_areas_and_who_may_switch_them = 0.32 s = .
+TestEnvironsStudio#test_definitions_are_records_in_the_geography_draft = 0.34 s = .
+TestEnvironsStudio#test_the_preview_works_it_out_and_changes_nothing = 0.41 s = .
 TestStudio#test_concurrent_builders = 0.16 s = .
-TestStudio#test_authorization_by_area_and_zone = 0.16 s = .
-TestStudio#test_rate_limited_logins = 0.15 s = .
+TestStudio#test_editing_goes_to_drafts_with_undo_redo_and_publishing = 0.29 s = .
+TestStudio#test_rate_limited_logins = 0.16 s = .
+TestStudio#test_authorization_by_area_and_zone = 0.15 s = .
 TestStudio#test_static_files_and_security_headers = /home/runner/work/YamiMUD2/YamiMUD2/test/integration/test_studio.rb:55: warning: Encountered comment in JSON. This will raise an error in json 3.0 unless enabled via `allow_comments: true` at line 2 column 1
 /home/runner/work/YamiMUD2/YamiMUD2/test/integration/test_studio.rb:55: warning: Encountered comment in JSON. This will raise an error in json 3.0 unless enabled via `allow_comments: true` at line 3 column 1
 /home/runner/work/YamiMUD2/YamiMUD2/test/integration/test_studio.rb:55: warning: Encountered comment in JSON. This will raise an error in json 3.0 unless enabled via `allow_comments: true` at line 4 column 1
 /home/runner/work/YamiMUD2/YamiMUD2/test/integration/test_studio.rb:55: warning: Encountered comment in JSON. This will raise an error in json 3.0 unless enabled via `allow_comments: true` at line 5 column 1
 /home/runner/work/YamiMUD2/YamiMUD2/test/integration/test_studio.rb:55: warning: Encountered comment in JSON. This will raise an error in json 3.0 unless enabled via `allow_comments: true` at line 6 column 1
-0.17 s = .
-TestStudio#test_npc_inspection_and_generation_preview = 0.16 s = .
+0.19 s = .
 TestStudio#test_background_paths_for_large_areas = 0.46 s = .
-TestStudio#test_designers_dialogue_quests_mechanisms_economy_environment = 0.16 s = .
-TestStudio#test_editing_goes_to_drafts_with_undo_redo_and_publishing = 0.32 s = .
+TestStudio#test_authentication_sessions_and_csrf = 0.15 s = .
+TestStudio#test_designers_dialogue_quests_mechanisms_economy_environment = 0.15 s = .
+TestStudio#test_npc_inspection_and_generation_preview = 0.15 s = .
 
-Finished in 9.690026s, 1.5480 runs/s, 24.8709 assertions/s.
+Finished in 9.462495s, 1.5852 runs/s, 25.4690 assertions/s.
 
 15 runs, 241 assertions, 0 failures, 0 errors, 0 skips
