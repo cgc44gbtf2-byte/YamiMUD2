@@ -57,7 +57,7 @@ Any browser of the last few years: Chrome, Edge and what is built on them from 1
 | | |
 |---|---|
 | Firefox 161 on Linux | every part of the client and the Studio's map and environment tab in Playwright's Firefox; the walk through the game in Firefox itself |
-| Safari 27 on a Mac | every part in Playwright's WebKit, on Linux and on a Mac; the walk in Safari itself, on macOS 15 and 26. The Macs that GitHub lends have no graphics card that Safari can draw with, so the maps were seen in WebKit and on the iPhone only |
+| Safari 27 on a Mac | every part in Playwright's WebKit, on Linux and on a Mac; the walk in Safari itself, on macOS 15. The Macs that GitHub lends have no graphics that Safari can draw maps with, so the maps were seen in WebKit and on the iPhone only |
 | Safari 26 on an iPhone and an iPad | the walk, in Apple's simulator. Taps and letters were given by a script, for the simulator's driver loses some; no fingers and no real telephone |
 | Android 15: Chrome, Firefox 162, DuckDuckGo's app 5.308 | the walk, in Google's emulator, with taps and the keyboard. No real telephone |
 | Chrome 158 and 159 | everything, by mouse, keyboard and touch, at desktop and phone sizes |
