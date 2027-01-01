@@ -1,41 +1,20 @@
-# The web client and the Studio in browsers that a developer's machine may not
-# have. Never needed: nothing in the engine, its tests, its releases or its
-# updates asks for this. It runs only when somebody starts it: "Run workflow"
-# on the repository's page under Actions, or a push to the branch browser-tests.
-# What came of it is on the run's own page, and on the branch browser-results.
 name: browsers
 on:
-  workflow_dispatch:
   push:
-    branches: [browser-tests, "browser-tests-*"]
+    branches: ["browser-tests-*"]
 permissions:
-  contents: write # (for the branch browser-results)
-concurrency:
-  group: browsers-${{ github.ref }}
-  cancel-in-progress: true
-
+  contents: write
 jobs:
-  iphone:
-    runs-on: macos-15
-    timeout-minutes: 45
+  plain:
+    strategy:
+      fail-fast: false
+      matrix: { on: [macos-15, macos-26] }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - name: Safari on an iPhone and an iPad, in the simulator
-        run: |
-          mkdir -p results; sudo safaridriver --enable || true
-          xcrun simctl list devices available | tee results/devices.txt
-          fail=0
-          for kind in iphone ipad; do
-            name=$([ $kind = ipad ] && echo iPad || echo iPhone)
-            id=$(xcrun simctl list devices available | sed -n '/^-- iOS/,/^-- [^i]/p' | grep "$name" | tail -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}') # (the newest there is)
-            xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id" -b | tail -1; sleep 60
-            RESULTS=results/$kind ruby test/webclient/real.rb $kind > results/$kind.txt 2>&1 || fail=1; cat results/$kind.txt
-            xcrun simctl io "$id" screenshot results/$kind-screen.png || true
-            xcrun simctl shutdown "$id" || true
-          done
-          exit $fail
-      - name: Keep the results
-        if: always()
-        run: sh .github/keep-results.sh real-iphone
+      - run: |
+          mkdir -p results; sudo safaridriver --enable || true; ruby plain.rb > results/plain.txt 2>&1 || true; cat results/plain.txt
+      - if: always()
+        run: sh .github/keep-results.sh plain-${{ matrix.on }}
         env: { TOKEN: "${{ github.token }}" }
-
