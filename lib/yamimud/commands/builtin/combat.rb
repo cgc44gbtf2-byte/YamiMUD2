@@ -323,7 +323,9 @@ module YamiMUD
         def action_words(ctx, s, me)
           words = ctx.argv
           mine = s.usable_actions(s.combatant_of(me))
-          words.size.downto(1) do |n|
+          # (never more words than the longest of their names has)
+          most = mine.map { |x| [x.name.count(" "), x.id.count("_")].max + 1 }.max || 1
+          [words.size, most].min.downto(1) do |n|
             phrase = words.first(n).join(" ").downcase
             under = phrase.tr(" ", "_")
             d = mine.find { |x| x.name.downcase == phrase || x.id == under }

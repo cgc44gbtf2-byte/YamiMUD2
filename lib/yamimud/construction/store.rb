@@ -117,7 +117,7 @@ module YamiMUD
         end
         Array(s["doors"]).each { |rid, d| @door_idx["#{rid}|#{d}"] = id }
         @objective_idx[s["objective"]] = id if s["objective"]
-        return if !fresh && @site_idx[s["site"]].include?(id)
+        return if !fresh && @site_idx.key?(s["site"]) && @site_idx[s["site"]].include?(id)
 
         @site_idx[s["site"]] << id if s["site"]
         @site_idx[s["target"]] << id if s["target"] && s["rev"] && s["work"] == "barrier"
@@ -135,12 +135,15 @@ module YamiMUD
         @live = nil
       end
 
-      def projects_at(room_id) = @site_projects[room_id.to_s].filter_map { |id| project(id) }
+      # (asking about a room or a person must not add one to the index)
+      NONE = [].freeze
+
+      def projects_at(room_id) = @site_projects.fetch(room_id.to_s, NONE).filter_map { |id| project(id) }
 
       def structure(id) = id && @structures[id.to_s]
       def project(id) = id && @projects[id.to_s]
       def structures = @structures.values
-      def owned_by(ref) = @owner_idx[ref.to_s].filter_map { |id| structure(id) }
+      def owned_by(ref) = @owner_idx.fetch(ref.to_s, NONE).filter_map { |id| structure(id) }
       def projects = @projects.values
       def live_projects = (@live ||= @projects.values.select { |p| live_project?(p) })
       def live_project?(p) = %w[planned active].include?(p["status"])
@@ -158,7 +161,7 @@ module YamiMUD
       def structures_on(room)
         return [] unless room
 
-        @site_idx[room.is_a?(String) ? room : room.id].filter_map { |id| structure(id) }
+        @site_idx.fetch(room.is_a?(String) ? room : room.id, NONE).filter_map { |id| structure(id) }
       end
 
       # Everything a character sees from a room: the structure they are in,

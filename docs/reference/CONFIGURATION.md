@@ -2,7 +2,7 @@
 
 # Configuration Reference
 
-Every setting of YamiMUD 1.1.7, from the annotated [config/yamimud.yml](../../config/yamimud.yml) (copy it, or set only what you change: everything has a default). Running a server: [Server Administration](../guides/SERVER_ADMINISTRATION.md), [OPERATIONS.md](../OPERATIONS.md#configuration).
+Every setting of YamiMUD 1.1.8, from the annotated [config/yamimud.yml](../../config/yamimud.yml) (copy it, or set only what you change: everything has a default). Running a server: [Server Administration](../guides/SERVER_ADMINISTRATION.md), [OPERATIONS.md](../OPERATIONS.md#configuration).
 
 [server](#server) · [network](#network) · [storage](#storage) · [security](#security) · [scripts](#scripts) · [metrics](#metrics) · [game](#game) · [showcase](#showcase) · [appearance](#appearance) · [vehicles](#vehicles) · [parties](#parties) · [extraction](#extraction) · [territory](#territory) · [warfare](#warfare) · [achievements](#achievements) · [construction](#construction) · [property](#property) · [notes](#notes) · [gear](#gear) · [localization](#localization) · [presentation](#presentation) · [rpg](#rpg) · [studio](#studio) · [ai](#ai) · [env](#env) · [world](#world) · [mapping](#mapping) · [environments](#environments) · [tls](#tls) · [websocket](#websocket) · [webclient](#webclient) · [protocols](#protocols) · [mssp](#mssp) · [mudlet](#mudlet) · [logging](#logging) · [deployment](#deployment) · [combat](#combat)
 
@@ -33,6 +33,7 @@ Every setting of YamiMUD 1.1.7, from the annotated [config/yamimud.yml](../../co
 | `network.max_input_line` | `1024` | bytes; longer lines are truncated |
 | `network.max_output_buffer` | `524288` | bytes; stalled clients beyond this are dropped |
 | `network.max_queued_lines` | `64` | unprocessed lines per connection before flood drop |
+| `network.max_input_rate` | `16384` | bytes a second a client may send for long (eight times as many at once); more ends the connection. 0 = no limit |
 | `network.commands_per_second` | `8` | sustained per-player command rate |
 | `network.command_burst` | `16` |  |
 | `network.login_timeout` | `120` | seconds to finish logging in |
@@ -507,6 +508,8 @@ Mudlet-specific GMCP extras.
 | `logging.file` | `"log/yamimud.log"` |  |
 | `logging.audit_file` | `"log/audit.log"` | role changes, bans, kicks, bootstrap, copyover, reload, shutdown |
 | `logging.stdout` | `true` |  |
+| `logging.max_mb` | `50` | the log file starts anew at this size (0: never); the audit file never does |
+| `logging.keep` | `5` | so many older ones are kept: yamimud.log.1 ... .5 |
 
 ## deployment
 

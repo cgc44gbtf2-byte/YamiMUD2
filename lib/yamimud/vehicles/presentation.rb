@@ -193,6 +193,11 @@ module YamiMUD
         out
       end
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        sweep.things(@sent, @changed)
+      end
+
       # Coalesced: each changed vehicle once per interval, to those aboard
       # or controlling (never anyone else), and only when the payload changed.
       def flush_protocols

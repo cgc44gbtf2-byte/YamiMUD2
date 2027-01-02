@@ -106,7 +106,7 @@ module YamiMUD
           return [nil, "#{st.name} can't be used for #{r.name}."]
         end
         cap = (station_data(st)["capacity"] || sdef&.[]("capacity") || 1).to_i
-        return [nil, "#{st.name} is in use (#{cap} at a time)."] if @station_jobs[st.id].size >= cap
+        return [nil, "#{st.name} is in use (#{cap} at a time)."] if @station_jobs.key?(st.id) && @station_jobs[st.id].size >= cap
 
         if sdef&.[]("environment") && !Conditions.met?(@engine, actor, sdef["environment"])
           return [nil, "#{st.name} can't be used here now (#{Conditions.describe(sdef['environment'])})."]
@@ -519,7 +519,10 @@ module YamiMUD
         end
         @job_index.delete(job["id"])
         @job_tasks.delete(job["id"])&.cancel!
-        @station_jobs[job["station"]]&.delete(job["id"]) if job["station"]
+        if (at = @station_jobs.fetch(job["station"], nil))
+          at.delete(job["id"])
+          @station_jobs.delete(job["station"]) if at.empty?
+        end
         settle_craft_money(actor, job, done: done)
         world.mark_dirty(actor)
         mark_crafting(actor)
@@ -633,7 +636,7 @@ module YamiMUD
       end
 
       def station_lost(station)
-        ids = @station_jobs[station.id].dup
+        ids = @station_jobs.fetch(station.id, nil).to_a.dup
         ids.each do |jid|
           actor, job = @job_index[jid]
           next unless actor

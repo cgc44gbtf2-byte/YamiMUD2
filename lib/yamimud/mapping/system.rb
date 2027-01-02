@@ -197,6 +197,12 @@ module YamiMUD
 
       # -- numbers -----------------------------------------------------------------------------------
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        sweep.things(@searches, @learned, @impassable, @watchers, @names, @own_vehicles)
+        sweep.areas(@headers, @crossings, @area_markers)
+      end
+
       def stats_h
         { "definitions" => Schema::KINDS.to_h { |k| [k, @defs.all(k).size] }, "routes" => @stats[:routes], "searching" => @searches.size,
           "traveling" => @journeys.count { |_, j| j.active? }, "layouts" => @layouts.size }

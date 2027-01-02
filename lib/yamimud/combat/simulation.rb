@@ -25,8 +25,34 @@ module YamiMUD
     # and options: rooms (a line of rooms to fight along), room {attrs}, limit (seconds), mode.
     module Simulation
       BASE_WALL = 1_900_000_000.0
+      # A simulation that is not done by then is ended (seconds).
+      JOB_SECONDS = 1800
 
       module_function
+
+      # A child may use this much memory more than the server it came from.
+      def limit_memory!(more = 1536 * 1024 * 1024)
+        pages = File.read("/proc/self/statm").to_i
+        Process.setrlimit(:AS, (pages * 4096) + more) if pages.positive?
+      rescue StandardError, NotImplementedError
+        nil # (not on this system)
+      end
+
+      # A child ends, and takes its folder with it, when the server it works
+      # for is no longer there (it crashed or was killed).
+      def end_with_parent!(parent, dir)
+        Thread.new do
+          sleep 1 while Process.ppid == parent
+          FileUtils.rm_rf(dir)
+          exit!(1)
+        end
+      end
+
+      # What takes a while to notice runs as the engine, not as a scheduled
+      # task: content may not end threads and processes, and those are content.
+      def later(engine, seconds, name, &block)
+        engine.scheduler.after(seconds, name: name) { engine.completions.push(block) }
+      end
 
       # Runs a scenario in a child process (the game loop never waits):
       # yields (report, error) on the game loop when done.
@@ -34,10 +60,14 @@ module YamiMUD
         records = engine.world.geography.records
         packs = engine.config["game.content_packs"]
         rd, wr = IO.pipe
+        dir = Dir.mktmpdir("yamimud-sim")
+        parent = Process.pid
         pid = fork do
           rd.close
+          Simulation.limit_memory!
+          Simulation.end_with_parent!(parent, dir)
           out = begin
-            r = Runner.new(nil, packs: packs, records: records)
+            r = Runner.new(nil, packs: packs, records: records, dir: dir)
             JSON.generate(r.run(scenario, battles: battles, seed: seed))
           rescue StandardError => e
             JSON.generate({ "error" => "#{e.class}: #{e.message}" })
@@ -49,12 +79,18 @@ module YamiMUD
           exit!(0)
         end
         wr.close
+        over = false
+        later(engine, JOB_SECONDS, "simulation #{pid}") { Process.kill("KILL", pid) unless over }
         Thread.new do
           data = rd.read
           rd.close
           Process.wait(pid)
+          FileUtils.rm_rf(dir)
           rep = JSON.parse(data) rescue { "error" => "no result" } # rubocop:disable Style/RescueModifier
-          engine.completions.push(-> { done&.call(rep["error"] ? nil : rep, rep["error"]) })
+          engine.completions.push(lambda do
+            over = true
+            done&.call(rep["error"] ? nil : rep, rep["error"])
+          end)
         end
         pid
       end
@@ -76,8 +112,10 @@ module YamiMUD
 
         # From a live engine (its packs and published records), or from
         # explicit packs and records. Nothing is shared with the live game.
-        def initialize(live = nil, packs: nil, records: nil, root: nil)
-          @dir = Dir.mktmpdir("yamimud-sim")
+        # dir: the folder it works in (removed by #close; whoever may end this
+        # process before that makes it, and removes it).
+        def initialize(live = nil, packs: nil, records: nil, root: nil, dir: nil)
+          @dir = dir || Dir.mktmpdir("yamimud-sim")
           src = root || YamiMUD::ROOT
           FileUtils.cp_r(File.join(src, "content"), @dir)
           packs ||= live ? live.config["game.content_packs"] : %w[example rpg resources equipment combat]
@@ -459,15 +497,27 @@ module YamiMUD
       # A long-lived child process holding one sandbox: the Studio's previews
       # and simulations run there, never in the game loop. Restarted when
       # the game's definitions change. Answers arrive on the game loop.
+      #
+      # It may be busy, stuck or gone: the game never waits for it. Requests
+      # are written by a thread of their own, each has a time limit, and only
+      # so many may wait.
       class Worker
+        LIMIT = 30 # seconds for a request, those before it included
+        MAX_WAITING = 16
+        FRESH_AFTER = 200 # requests; then a new one is started (a sandbox keeps the fighters it has made)
+
         # draft: run with the geography draft's records instead of the live ones.
-        def initialize(engine, draft: false)
+        def initialize(engine, draft: false, limit: LIMIT)
           @engine = engine
           @draft = draft
+          @limit = limit
           @pending = {}
           @seq = 0
+          @served = 0
           @mutex = Mutex.new
         end
+
+        def waiting = @mutex.synchronize { @pending.size }
 
         def records
           geo = @draft ? @engine.workspace.geo_draft&.geo : nil
@@ -480,36 +530,43 @@ module YamiMUD
         end
 
         def request(op, params, &done)
+          raise ValidationError, "The simulator is busy; try again in a moment." if waiting >= MAX_WAITING
+
+          stop if @served >= FRESH_AFTER && waiting.zero?
           ensure_started
+          @served += 1
           id = @mutex.synchronize { @seq += 1 }
           @mutex.synchronize { @pending[id] = done }
-          @wr.write("#{JSON.generate({ 'id' => id, 'op' => op, 'params' => params })}\n")
-          @wr.flush
+          @out << "#{JSON.generate({ 'id' => id, 'op' => op, 'params' => params })}\n"
+          Simulation.later(@engine, @limit, "simulation request") { too_long(id) }
           id
-        rescue IOError, Errno::EPIPE => e
-          stop
-          done&.call(nil, "simulation worker unavailable: #{e.message}")
         end
 
-        # Waits up to `seconds` for the worker to end, then kills it.
-        def reap(pid, seconds)
-          deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + seconds
-          loop do
-            return if Process.waitpid(pid, Process::WNOHANG)
-            break if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+        # Still not answered: this one is told so, and the worker is stopped
+        # (the next request starts another).
+        def too_long(id)
+          cb = @mutex.synchronize { @pending.delete(id) } or return
+          Log.warn("combat simulation worker #{@pid}: a request took more than #{@limit} s; stopping it")
+          stop
+          cb.call(nil, "This took longer than #{@limit} seconds and was stopped.")
+        end
 
-            sleep 0.02
-          end
-          Log.warn("combat simulation worker #{pid} did not stop; killing it")
-          Process.kill("KILL", pid)
-          Process.wait(pid)
-        rescue Errno::ECHILD, Errno::ESRCH
-          nil
+        # Its end of the pipe was closed: nobody will answer what is waiting.
+        def ended(pid)
+          return unless pid == @pid
+
+          lost = @mutex.synchronize { @pending.values.tap { @pending.clear } }
+          lost.each { |cb| cb&.call(nil, "The simulator stopped before it had an answer.") }
         end
 
         def alive?
-          @pid && Process.waitpid(@pid, Process::WNOHANG).nil?
+          return false unless @pid
+          return true if Process.waitpid(@pid, Process::WNOHANG).nil?
+
+          @pid = nil # (its number may be another process's by now)
+          false
         rescue Errno::ECHILD
+          @pid = nil
           false
         end
 
@@ -522,6 +579,8 @@ module YamiMUD
           records = JSON.parse(JSON.generate(self.records))
           to_child, from_parent = IO.pipe
           from_child, to_parent = IO.pipe
+          dir = @dir = Dir.mktmpdir("yamimud-sim")
+          parent = Process.pid
           @pid = fork do
             # the engine's signal handlers only queue a signal for
             # the game loop, which this process doesn't run: with them a
@@ -534,6 +593,8 @@ module YamiMUD
             end
             from_parent.close
             from_child.close
+            Simulation.limit_memory!
+            Simulation.end_with_parent!(parent, dir)
             # Nothing of the game's (listening sockets, connections, files)
             # stays open here: the worker must never hold a port.
             ObjectSpace.each_object(IO) do |io|
@@ -543,7 +604,7 @@ module YamiMUD
             rescue StandardError
               nil
             end
-            runner = Runner.new(nil, packs: packs, records: records)
+            runner = Runner.new(nil, packs: packs, records: records, dir: dir)
             begin
               while (line = to_child.gets)
                 req = JSON.parse(line)
@@ -565,26 +626,48 @@ module YamiMUD
           to_parent.close
           @wr = from_parent
           @rd = from_child
+          @served = 0
           rd = @rd
+          wr = @wr
+          pid = @pid
+          out = @out = Queue.new
+          @writer = Thread.new do
+            while (text = out.pop)
+              wr.write(text)
+              wr.flush
+            end
+          rescue IOError, SystemCallError
+            nil # (the reader tells those who wait)
+          end
           @reader = Thread.new do
             while (line = rd.gets)
               res = JSON.parse(line) rescue next # rubocop:disable Style/RescueModifier
               cb = @mutex.synchronize { @pending.delete(res["id"]) }
               @engine.completions.push(-> { cb&.call(res["result"], res["error"]) })
             end
+            @engine.completions.push(-> { ended(pid) })
           rescue IOError
             nil
           end
         end
 
-        def stop
-          @wr&.close rescue nil # rubocop:disable Style/RescueModifier
-          if @pid
-            Process.kill("TERM", @pid) rescue nil # rubocop:disable Style/RescueModifier
-            reap(@pid, 2.0)
-          end
+        # Ends it at once: it has nothing to save. Its folder goes when it has
+        # gone, without the game waiting for that (wait: at shutdown).
+        def stop(wait: false)
+          @writer&.kill
           @reader&.kill
-          @pid = nil
+          [@wr, @rd].each { |io| io&.close rescue nil } # rubocop:disable Style/RescueModifier
+          pid = @pid
+          dir = @dir
+          @pid = @dir = nil
+          Process.kill("KILL", pid) rescue nil if pid # rubocop:disable Style/RescueModifier
+          if dir
+            t = Thread.new do
+              Process.wait(pid) rescue nil if pid # rubocop:disable Style/RescueModifier
+              FileUtils.rm_rf(dir)
+            end
+            t.join(5) if wait
+          end
           @mutex.synchronize { @pending.each_value { |cb| @engine.completions.push(-> { cb&.call(nil, "simulation worker restarted") }) }.clear }
         end
       end

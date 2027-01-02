@@ -113,7 +113,7 @@ module YamiMUD
           end
 
           words = text.split(/\s+/)
-          words.size.downto(1) do |n|
+          Targeting.runs(words.size).each do |n|
             place = begin
               m.place!(ctx.actor, words.first(n).join(" "))
             rescue ValidationError

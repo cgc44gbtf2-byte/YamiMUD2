@@ -11,7 +11,8 @@ module YamiMUD
   # memory), and a TLS handshake deadline.
   class Connection
     READ_CHUNK = 16_384
-    MAX_READS_PER_POLL = 8
+    MAX_READS_PER_POLL = 2 # (then it is the next one's turn)
+    INPUT_BURST = 8 # seconds' worth of max_rate that may come at once
     HANDSHAKE_TIMEOUT = 15
     attr_reader :id, :remote_host, :connected_at, :telnet, :close_reason, :dropped_lines, :listener
     attr_accessor :session, :last_input_at, :protocols, :ascii_only, :on_ready
@@ -23,7 +24,7 @@ module YamiMUD
 
     include Output
 
-    def initialize(socket, id:, max_line: 1024, max_output: 524_288, max_queue: 64, ssl_context: nil,
+    def initialize(socket, id:, max_line: 1024, max_output: 524_288, max_queue: 64, max_rate: 0, ssl_context: nil,
                    listener: "telnet", websocket: nil, ws_state: nil, secure: false, remote_host: nil)
       @tcp = socket
       @id = id
@@ -31,6 +32,9 @@ module YamiMUD
       @max_line = max_line
       @max_output = max_output
       @max_queue = max_queue
+      @max_rate = max_rate.to_i
+      @allowance = @max_rate * INPUT_BURST
+      @allowance_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       @secure = secure
       @remote_host = remote_host || begin
         socket.remote_address.ip_address
@@ -101,6 +105,19 @@ module YamiMUD
 
     def closed? = @closed
 
+    # A proxy's connection that has not said yet for whom it is.
+    def from_proxy? = !!(@ws && !@ws.open? && @ws_options.trusted_proxies.include?(@remote_host))
+
+    # Somebody's account is known.
+    def signed_in? = !!(@session && @session.account)
+
+    # Its address as the limits count it.
+    def address_key
+      return @address_key[1] if @address_key && @address_key[0].equal?(@remote_host)
+
+      (@address_key = [@remote_host, Security::Address.key(@remote_host)])[1]
+    end
+
     def lines_pending? = !@lines.empty?
 
     def queued_lines = @lines.size
@@ -132,6 +149,8 @@ module YamiMUD
           close("remote closed")
           return
         else
+          return flooded if @max_rate.positive? && over_rate?(chunk.bytesize)
+
           @ws ? ws_ingest(chunk) : ingest(chunk)
           return if @closed
         end
@@ -267,6 +286,21 @@ module YamiMUD
 
     private
 
+    # Everything that comes in costs time, a byte that is thrown away later
+    # as well. Nobody types, pastes or asks for this much: a client that
+    # sends more than its share would take it from everybody else.
+    def over_rate?(bytes)
+      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      @allowance = [@allowance + ((now - @allowance_at) * @max_rate), @max_rate * INPUT_BURST].min - bytes
+      @allowance_at = now
+      @allowance.negative?
+    end
+
+    def flooded
+      write("\n[You are sending too much at once. Disconnecting.]\n") unless @ws && !@ws.open?
+      close("input flood")
+    end
+
     def ws_ingest(chunk)
       @last_input_at = Time.now
       @ws.feed(chunk).each do |event, a, b|
@@ -276,7 +310,7 @@ module YamiMUD
         when :close then close_after_flush("websocket closed")
         when :open
           if @ws.forwarded_for && @ws_options.trusted_proxies.include?(@remote_host)
-            @remote_host = @ws.forwarded_for[0, 64]
+            @remote_host = Security::Address.behind_proxy(@ws.forwarded_for, @ws_options.trusted_proxies) || @remote_host
           end
           @on_ready&.call(self)
         when :message

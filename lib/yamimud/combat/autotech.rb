@@ -573,6 +573,12 @@ module YamiMUD
         @defended.delete(char.id)
       end
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        sweep.ids(@last, @failed, @defended, @sent)
+        sweep.things(@techs_due)
+      end
+
       # -- words for the status table -----------------------------------------------------------------------
 
       STATUS_WORDS = {

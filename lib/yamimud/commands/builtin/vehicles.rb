@@ -444,7 +444,7 @@ module YamiMUD
           ctx.require_args!
           v = current(ctx, s, me)
           words = ctx.argv.dup
-          slot = words.size > 1 && s.gear.enabled? && s.gear.slots_of(v).key?(words.last.downcase) ? words.pop.downcase : nil
+          slot = words.size > 1 && s.gear.enabled? && s.gear.slot_keys(v).key?(words.last.downcase) ? words.pop.downcase : nil
           item = my_item(ctx, me, words.join(" "))
           s.install(me, v, item, at: slot)
           ctx.reply("You install #{item.name} on #{v.name}.")

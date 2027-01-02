@@ -146,6 +146,11 @@ module YamiMUD
       def owned_by(ref) = estates.select { |p| p.owners.key?(ref.to_s) }
       def owns?(c, id) = (p = estate(id)) ? share_of(c, p).positive? : false
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        sweep.things(@cleared)
+      end
+
       def stats_h
         { "enabled" => @enabled, "properties" => @estates.size, "owned" => estates.count(&:owned?), "leased" => estates.count(&:leased?),
           "for_sale" => estates.count { |p| asking(p) }, "auctions" => estates.count { |p| p.st["auction"] }, "indexed_rooms" => @room_idx.size,

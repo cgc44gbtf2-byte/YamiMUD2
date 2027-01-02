@@ -163,7 +163,8 @@ class TestCombatIntegration < Minitest::Test
     on_loop { :still_answering }
     assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - t0, :<, 5
     res = nil
-    200.times do
+    # (half a minute of work for one processor: longer where others work too)
+    900.times do
       res = ok(http(:get, "/api/combat/job?id=#{job}"))
       break unless res["state"] == "running"
 

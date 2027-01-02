@@ -38,6 +38,7 @@ module YamiMUD
     include CopyoverSupport    # hot reboot hooks (engine/copyover.rb does the work)
     include ProtocolSupport    # GMCP/MSDP/MSSP data
     include Instrumentation    # metrics
+    include Housekeeping       # drops what was remembered about players who have left
     include WorldSystems       # geography data, environment, world events, NPC routines
 
     attr_reader :localization, :config, :store, :world, :events, :scheduler, :commands, :dispatcher, :content, :loader,

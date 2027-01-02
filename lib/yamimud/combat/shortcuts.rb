@@ -214,7 +214,8 @@ module YamiMUD
 
         words = line.to_s.strip.split(/\s+/)
         list = candidates(char)
-        words.size.downto(1) do |n|
+        most = list.map { |d| d.name.count(" ") + 1 }.max || 0 # (no name has more words than that)
+        [words.size, most].min.downto(1) do |n|
           phrase = words.first(n).join(" ").downcase
           exact = list.select { |d| d.name.downcase == phrase }
           starts = exact.empty? ? list.select { |d| d.name.downcase.start_with?(phrase) } : exact

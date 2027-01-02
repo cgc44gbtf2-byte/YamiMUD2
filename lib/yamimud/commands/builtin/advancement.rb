@@ -68,7 +68,7 @@ module YamiMUD
           parts = text.split
           ctx.usage! if parts.size < 2
           # the longest item spec that is something carried, the rest the track
-          (parts.size - 1).downto(1) do |k|
+          Targeting.runs(parts.size - 1).each do |k|
             item = Targeting.find(ctx.actor.items, parts.first(k).join(" ")) or next
             t = g.defs.find(:enhancement, parts.drop(k).join(" ")) or next
             return [item, t, at]

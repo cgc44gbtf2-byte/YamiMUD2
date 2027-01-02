@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "support"
+require_relative "webui_support"
 
 # Hostile input (0.27.0): what a stranger on the network, or a builder's
 # browser, can send. Nothing they send may crash the engine, raise out of a
@@ -257,5 +258,153 @@ class TestHostileInput < Minitest::Test
     assert_operator statuses.values.sum, :>, 100
     a = new_player("Clean", "Claire")
     a.cmd("say still here", "You say")
+  end
+
+  # -- requests that are not what they say (1.1.8) ----------------------------------------------------------------
+
+  def raw(port, bytes, wait: 2)
+    s = TCPSocket.new("127.0.0.1", port)
+    s.write(bytes)
+    out = +"".b
+    until (ready = s.wait_readable(wait)).nil? || (part = s.read_nonblock(65_536, exception: false)).nil?
+      out << part if ready && part.is_a?(String)
+    end
+    out
+  rescue Errno::ECONNRESET, Errno::EPIPE
+    out.to_s
+  ensure
+    s&.close
+  end
+
+  # A length below zero raised in the game's own loop, and fifty of them in
+  # ten seconds were taken for a server that fails: it shut down.
+  def test_broken_requests_to_the_studio_are_answered_and_leave_the_game_running
+    start_engine(@root, "studio" => { "enabled" => true, "port" => 0 })
+    port = @engine.studio.port
+    json = "Content-Type: application/json\r\n"
+    ["Content-Length: -5", "Content-Length: abc", "Content-Length: 1e3", "Content-Length: +2", "Content-Length: 0x10"].each do |h|
+      assert_match(%r{\AHTTP/1.1 400 }, raw(port, "POST /api/login HTTP/1.1\r\n#{json}#{h}\r\n\r\n{}"), h)
+    end
+    assert_match(%r{\AHTTP/1.1 413 }, raw(port, "POST /api/login HTTP/1.1\r\n#{json}Content-Length: 99999999999999999999\r\n\r\n{}"))
+    %w[null 1 "x" [] true].each do |body|
+      assert_match(%r{\AHTTP/1.1 400 }, raw(port, "POST /api/login HTTP/1.1\r\n#{json}Content-Length: #{body.bytesize}\r\n\r\n#{body}"), body)
+    end
+    80.times do
+      s = TCPSocket.new("127.0.0.1", port)
+      s.write("POST /api/login HTTP/1.1\r\nContent-Length: -5\r\n\r\n{}")
+      s.close
+    end
+    a = new_player("Clean", "Claire")
+    a.cmd("say still here", "You say")
+    assert_empty LOGGED, LOGGED.first(3).join("\n")
+  end
+
+  # Whatever goes wrong inside the Studio's or the metrics' own web server
+  # ends with the request it happened in.
+  def test_a_request_that_fails_inside_ends_with_its_own_connection
+    start_engine(@root, "studio" => { "enabled" => true, "port" => 0 }, "metrics" => { "http" => { "enabled" => true, "port" => 0 } })
+    expect_swallowed(/\Astudio request from .*broken/, /\Ametrics request from .*broken/)
+    http = @engine.instance_variable_get(:@metrics_http)
+    @engine.studio.define_singleton_method(:parse_head) { |*| raise "broken" }
+    http.define_singleton_method(:respond) { |*| raise "broken" }
+    60.times do |i|
+      s = TCPSocket.new("127.0.0.1", i.even? ? @engine.studio.port : http.port)
+      s.write("GET / HTTP/1.1\r\n\r\n")
+      s.close
+    end
+    a = new_player("Clean", "Claire")
+    a.cmd("say still here", "You say")
+    assert_operator LOGGED.size, :>=, 30
+    refute(LOGGED.any? { |l| l.start_with?("main loop") }, LOGGED.grep(/main loop/).first)
+  end
+
+  # -- signing in and client messages -----------------------------------------------------------------------------
+
+  def web = WebTestClient.new(@engine.server.port("websocket"))
+
+  # Passwords sent as messages did not wait for the answer to the one before.
+  def test_passwords_sent_as_messages_are_tried_one_at_a_time
+    start_engine(@root, "websocket" => { "enabled" => true, "port" => 0 })
+    new_player("Victim", "Vera").close
+    asked = 0
+    pool = @engine.instance_variable_get(:@hash_pool)
+    pool.define_singleton_method(:verify) { |*a, &b| (asked += 1) && super(*a, &b) }
+    w = web
+    200.times { |i| w.gmcp("Char.Login.Credentials", { "account" => "Victim", "password" => "wrong#{i}" }) }
+    w.message("Char.Login.Result") { |d| d["success"] == false }
+    sleep 0.3
+    assert_operator asked, :<=, @engine.config["security.max_login_attempts"]
+  end
+
+  def test_client_messages_have_a_limit_and_what_a_client_says_of_itself_is_plain
+    start_engine(@root, "websocket" => { "enabled" => true, "port" => 0 })
+    w = web
+    protocols = Timeout.timeout(5) { sleep 0.01 until (s = @engine.sessions.values.last) && s.protocols; s.protocols }
+    w.gmcp("Core.Hello", { "client" => "\e[2J{red}Evil\nclient", "version" => "1\u0007" })
+    20.times { |n| w.gmcp("Core.Supports.Add", Array.new(64) { |i| "Mod#{n}x#{i} 1" } + ["bad name! 1", "#{"x" * 500} 1"]) }
+    pings = -> { w.events.count { |k, n, _| k == :gmcp && n == "Core.Ping" } }
+    w.gmcp("Core.Ping")
+    w.wait("an answer") { pings.call.positive? }
+    assert_equal "[2JredEvilclient", protocols.client_name
+    assert_operator protocols.gmcp_supports.size, :<=, 256 + 64
+    refute(protocols.gmcp_supports.keys.any? { |k| k.size > 64 || k.include?("!") })
+    from = pings.call
+    2000.times { w.gmcp("Core.Ping") }
+    w.cmd("Somebody", /new account|create|\(y/i) # (lines are not messages: they still get through)
+    assert_operator pings.call - from, :<, 1000
+  end
+
+  # One address with as many connections as it may have, all sending as fast
+  # as they can: they are cut off and the others play on.
+  def test_a_flood_does_not_hold_up_the_others
+    start_engine(@root)
+    a = new_player("Clean", "Claire")
+    port = @engine.server.port("telnet")
+    flood = Array.new(10) do |i|
+      Thread.new do
+        s = TCPSocket.new("127.0.0.1", port)
+        junk = i.even? ? "A" * 65_536 : "look\r\n" * 10_000
+        400.times { s.write(junk) }
+        :all_taken
+      rescue SystemCallError, IOError
+        :cut_off
+      end
+    end
+    5.times { a.cmd("say still here", "You say") }
+    assert_equal [:cut_off], flood.map(&:value).uniq
+    a.cmd("say and after", "You say")
+  end
+
+  # -- what stays behind ------------------------------------------------------------------------------------------
+
+  # Browsers that come and go, by quitting and by losing the connection: no
+  # session and no character of theirs may be kept by anything.
+  def test_nothing_of_a_connection_stays_when_it_is_gone
+    start_engine(@root, example("websocket" => { "enabled" => true, "port" => 0 }, "network" => { "linkdead_timeout" => 1 }))
+    first = web
+    first.create("Comer", "Cora")
+    first.line("quit")
+    first.close
+    12.times do |i|
+      w = web
+      w.cmd("Comer", /Password/)
+      w.cmd("secret123", /Choice/)
+      w.cmd("Cora", /Exits/)
+      ["look", "score", "skills", "map", "inventory", "affects"].each { |l| w.line(l) }
+      w.cmd("say #{i}", /You say/)
+      i.even? ? w.line("quit") : w.drop!
+      w.close if i.even?
+      Timeout.timeout(20) { sleep 0.05 until @engine.sessions.empty? && @engine.world.players.to_a.empty? }
+    end
+    q = Queue.new
+    @engine.completions.push(lambda do
+      @engine.tidy_up!
+      5.times { GC.start(full_mark: true, immediate_sweep: true) }
+      q << [ObjectSpace.each_object(YamiMUD::Session).count { |s| s.engine.equal?(@engine) && s.closed? },
+            ObjectSpace.each_object(YamiMUD::Character).count { |c| c.name == "Cora" && c.world.nil? }]
+    end)
+    sessions, characters = q.pop
+    assert_operator sessions, :<=, 3, "closed sessions still in memory"
+    assert_operator characters, :<=, 3, "characters who left still in memory"
   end
 end

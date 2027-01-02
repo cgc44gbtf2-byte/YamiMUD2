@@ -604,6 +604,11 @@ module YamiMUD
         end
       end
 
+      # (Engine#tidy_up!: what belongs to somebody who is gone)
+      def tidy(sweep)
+        sweep.things(@sent, @sent_vitals, @sent_skills, @practice_mem, @regenerating)
+      end
+
       def metrics_calculated = @stats[:calculations] += 1
 
       def summary

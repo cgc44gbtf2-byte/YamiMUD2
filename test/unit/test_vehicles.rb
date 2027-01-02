@@ -142,6 +142,23 @@ class TestVehicles < Minitest::Test
     assert_equal ["vehicle_mount"], @v.installed(jeep)[mg]
   end
 
+  # (1.1.8) The command failed inside for everything of more than one word.
+  def test_the_install_command_takes_names_of_several_words_and_a_slot
+    vboot
+    a = vchar("Aria", "garage")
+    jeep = vspawn("jeep", "garage", owner: a)
+    mg = @world.spawn("motorpool:machine_gun", into: a)
+    cmd(a, "board jeep")
+    assert_equal jeep, @v.vehicle_of(a)
+    out = cmd(a, "install a mounted machine gun")
+    assert_match(/You install .*machine gun/, out)
+    assert @v.installed(jeep).key?(mg)
+    assert_match(/You remove/, cmd(a, "uninstall gun"))
+    assert_match(/You install .*machine gun/, cmd(a, "install gun vehicle_mount"))
+    assert_equal ["vehicle_mount"], @v.installed(jeep)[mg]
+    assert_match(/ERR/, cmd(a, "install no such thing"))
+  end
+
   def test_damaged_components_produce_restrictions
     vboot
     a = vchar("Aria", "mechbay")

@@ -192,27 +192,67 @@ module YamiMUD
     end
 
     def admit(key, conn, listener_name)
-      if @allow && !@allow.call(conn.remote_host)
-        refuse(conn, "Too many connections; please wait a minute.")
-      elsif @connections.size >= @max_connections
+      # (all who come through a proxy have its address at first: they are
+      # counted once it has said whose connection this is)
+      later = conn.from_proxy?
+      if !later && (why = too_many(conn))
+        refuse(conn, why)
+      elsif @connections.size >= @max_connections && !make_room
         refuse(conn, "The server is full. Please try again later.")
-      elsif @connections.each_value.count { |c| c.remote_host == conn.remote_host } >= @max_per_host
-        refuse(conn, "Too many connections from your address.")
       else
         track(key, conn)
         Log.info("connection ##{conn.id} from #{conn.remote_host} (#{listener_name})")
         if conn.ready?
           isolate(conn) { @on_connect.call(conn) }
         else
-          conn.on_ready = ->(c) { isolate(c) { @on_connect.call(c) } }
+          conn.on_ready = lambda do |c|
+            isolate(c) { later && (why = too_many(c)) ? refuse(c, why) : @on_connect.call(c) }
+          end
         end
       end
     end
 
+    # Why this address may not have another connection (nil: it may).
+    def too_many(conn)
+      return "Too many connections; please wait a minute." if @allow && !@allow.call(conn.remote_host)
+
+      n = @connections.each_value.count { |c| !c.equal?(conn) && c.address_key == conn.address_key }
+      "Too many connections from your address." if n >= @max_per_host
+    end
+
+    # Full: whoever has been connected longest without signing in makes way,
+    # so that connections which are only held open keep nobody out. (Not one
+    # of the last half minute: that is somebody typing a name.)
+    SIGN_IN_GRACE = 30
+
+    def make_room
+      since = Time.now - SIGN_IN_GRACE
+      idle = @connections.each_value.select { |c| !c.closed? && !c.signed_in? && c.connected_at < since }
+      c = idle.min_by(&:connected_at) or return false
+      c.write("The server is full, and others are waiting. Please connect again when you are ready to sign in.\n")
+      c.close("made room")
+      true
+    end
+
     def refuse(conn, message)
-      Log.warn("refusing connection from #{conn.remote_host}: #{message}")
+      note_refusal(conn, message)
       conn.write("#{message}\n")
       conn.close("refused")
+    end
+
+    # Somebody who is refused again and again must not fill the log as well:
+    # so many a minute are written down, the others counted.
+    REFUSALS_LOGGED = 20
+
+    def note_refusal(conn, message)
+      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      if @refusals.nil? || now - @refusals[0] >= 60
+        more = @refusals ? @refusals[1] - REFUSALS_LOGGED : 0
+        Log.warn("#{more} more connections were refused in that minute") if more.positive?
+        @refusals = [now, 0]
+      end
+      @refusals[1] += 1
+      Log.warn("refusing connection from #{conn.remote_host}: #{message}") if @refusals[1] <= REFUSALS_LOGGED
     end
 
     # Registers a connection with the reactor and the activity index.

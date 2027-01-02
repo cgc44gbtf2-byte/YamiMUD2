@@ -448,7 +448,7 @@ module YamiMUD
           a_spec, b_spec = ctx.args.split(/\s+(?:with|to|and|vs)\s+/i, 2)
           a = ctx.find_target(a_spec)
           if a.nil? && b_spec.nil? && ctx.argv.size > 1
-            (1...ctx.argv.size).each do |n|
+            (1...ctx.argv.size).first(Targeting::NAME_WORDS).each do |n|
               x = ctx.find_target(ctx.argv.first(n).join(" ")) or next
               y = ctx.find_target(ctx.argv.drop(n).join(" ")) or next
               a = x

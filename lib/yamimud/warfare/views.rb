@@ -162,6 +162,13 @@ module YamiMUD
       def proposals_list = @state["proposals"].values
       def finished_wars(n = 100) = @history.last(n.to_i.clamp(1, 1000)).reverse
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        t = now
+        sweep.drop(@siege_used) { |_, at| at < t - policy("tick").to_f }
+        sweep.drop(@gone) { |_, at| at < t - protection("logout_grace").to_f }
+      end
+
       def stats_h
         { "enabled" => @enabled, "active" => active?, "factions" => factions.size, "wars" => live_wars.size,
           "fighting" => live_wars.count { |w| fighting?(w) }, "objectives" => (@obj_rooms || {}).values.sum(&:size),

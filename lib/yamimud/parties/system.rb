@@ -292,6 +292,13 @@ module YamiMUD
           "members" => p.members.values.map(&:to_h).map { |h| h.merge("online" => p.member(h["id"]).online, "ready" => p.member(h["id"]).ready) } }
       end
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        t = now
+        sweep.drop(@invite_log) { |_, list| list.empty? || list.last < t - 60 }
+        sweep.drop(@declines) { |_, till| till < t }
+      end
+
       def stats_h
         @stats.merge("parties" => @parties.size, "members" => @by_char.size, "invites" => @invites.values.sum(&:size),
                      "rolls" => @rolls.size, "instances" => @instances.size, "encounters" => @enc.size)

@@ -255,10 +255,10 @@ module YamiMUD
           item = nil
           d = nil
           rest = nil
-          (words.size - 2).downto(1) do |k|
+          Targeting.runs(words.size - 2).each do |k|
             spec = words.first(k).join(" ")
             i = %w[self me].include?(spec.downcase) ? ctx.actor : (Targeting.find(ctx.actor.items, spec) || ctx.find_target(spec, where: %i[room])) or next
-            words.drop(k).each_index do |j|
+            words.drop(k).first(Targeting::NAME_WORDS).each_index do |j|
               e = a.defs.find(:effect, words.drop(k).first(j + 1).join(" ")) or next
               item = i
               d = e

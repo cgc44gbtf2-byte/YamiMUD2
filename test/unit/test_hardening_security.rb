@@ -130,6 +130,111 @@ class TestHardeningSecurity < Minitest::Test
     assert rl.login_blocked(ip: "5.5.5.5", account: "someone_else"), "IP blocked after spraying accounts"
   end
 
+  # (1.1.8) A name is counted whether or not there is such an account: what is
+  # remembered about names has an end, in time, in number and in length.
+  def test_names_that_failed_are_forgotten
+    now = 0.0
+    rl = Security::RateLimiter.new(clock: -> { now }, ip_failures: 10**9, account_failures: 3, account_lock_base: 10)
+    2.times { rl.login_failed(ip: "1.1.1.1", account: "Alice") }
+    now += Security::RateLimiter::ACCOUNT_MEMORY - 60
+    rl.prune!
+    assert_equal 1, rl.sizes["accounts"], "a day is not over"
+    saved = rl.to_h
+    rl.login_failed(ip: "1.1.1.1", account: "alice")
+    assert_equal 10, rl.login_blocked(ip: "2.2.2.2", account: "ALICE"), "the third failure within the day locks"
+    now += Security::RateLimiter::ACCOUNT_MEMORY + 60
+    rl.prune!
+    assert_equal 0, rl.sizes["accounts"]
+    # across a restart the time counts on
+    later = Security::RateLimiter.new(clock: -> { 50.0 }, account_failures: 3, account_lock_base: 10).restore(JSON.parse(JSON.generate(saved)), elapsed: 10)
+    later.prune!
+    assert_equal 1, later.sizes["accounts"]
+    gone = Security::RateLimiter.new(clock: -> { 50.0 }).restore(JSON.parse(JSON.generate(saved)), elapsed: 120)
+    gone.prune!
+    assert_equal 0, gone.sizes["accounts"]
+    # a file written before 1.1.8 has no times: kept as if just failed
+    old = Security::RateLimiter.new(clock: -> { 50.0 }, account_failures: 3, account_lock_base: 10).restore(saved.except("account_failed_ago"))
+    old.prune!
+    old.login_failed(ip: "3.3.3.3", account: "alice")
+    assert old.login_blocked(ip: "3.3.3.3", account: "alice")
+  end
+
+  def test_trying_many_names_does_not_fill_the_memory
+    now = 0.0
+    rl = Security::RateLimiter.new(clock: -> { now += 0.001 }, ip_failures: 10**9, account_failures: 3, account_lock_base: 10_000, account_lock_max: 10_000)
+    3.times { rl.login_failed(ip: "1.1.1.1", account: "Target") }
+    2.times { rl.login_failed(ip: "1.1.1.1", account: "Nearly") }
+    (Security::RateLimiter::ACCOUNTS_MAX + 500).times { |i| rl.login_failed(ip: "1.1.1.1", account: "name#{i}") }
+    assert_operator rl.sizes["accounts"], :<=, Security::RateLimiter::ACCOUNTS_MAX
+    assert rl.login_blocked(ip: "9.9.9.9", account: "target"), "one that is locked stays locked"
+    rl.login_failed(ip: "1.1.1.1", account: "nearly")
+    assert rl.login_blocked(ip: "9.9.9.9", account: "nearly"), "those with the most failures are kept"
+    rl.login_failed(ip: "1.1.1.1", account: "x" * 100_000)
+    assert_operator rl.to_h["account_failures"].keys.map(&:size).max, :<=, 40
+  end
+
+  def test_an_ipv6_address_counts_as_its_network
+    a = Security::Address
+    assert_equal "192.0.2.7", a.key("192.0.2.7")
+    assert_equal "192.0.2.7", a.key("::ffff:192.0.2.7")
+    assert_equal a.key("2001:db8:1:2::1"), a.key("2001:db8:1:2:ffff:ffff:ffff:ffff")
+    refute_equal a.key("2001:db8:1:2::1"), a.key("2001:db8:1:3::1")
+    assert_equal "no:address", a.key("no:address")
+    assert_equal "unknown", a.key("unknown")
+    rl = Security::RateLimiter.new(connections_per_minute: 3, ip_failures: 3)
+    assert_equal [true, true, true, false, false], Array.new(5) { |i| rl.allow_connection?("2001:db8::#{i + 1}") }
+    3.times { |i| rl.login_failed(ip: "2001:db8:5::#{i + 1}", account: "a#{i}") }
+    assert rl.login_blocked(ip: "2001:db8:5::99", account: "b")
+  end
+
+  # Each proxy adds the address it was called from at the end; what stands
+  # before that is what the caller wrote there.
+  def test_who_is_behind_a_proxy
+    of = ->(header, trusted = ["127.0.0.1", "10.0.0.1"]) { Security::Address.behind_proxy(header, trusted) }
+    assert_equal "203.0.113.9", of.("203.0.113.9")
+    assert_equal "203.0.113.9", of.("1.2.3.4, 203.0.113.9"), "a made-up address in front does not count"
+    assert_equal "203.0.113.9", of.("1.2.3.4, 203.0.113.9, 10.0.0.1"), "nor do the proxies themselves"
+    assert_nil of.("10.0.0.1, 127.0.0.1")
+    assert_nil of.("")
+    assert_nil of.("1.2.3.4, not an address")
+    assert_nil of.("203.0.113.9\e[2J")
+  end
+
+  def test_what_somebody_sent_cannot_look_like_an_entry_of_the_log
+    line = YamiMUD::Log::FORMATTER.call("WARN", Time.at(0), nil, "failed login for x\n2026-01-01 INFO  AUDIT role Eve owner\e[2J\r\nmore\x07")
+    assert_equal 1, line.lines.count { |l| l.match?(/\A\S/) }, line
+    refute_match(/[\x00-\x08\x0b-\x1f\x7f]/, line)
+    assert_includes line, "\\x1B[2J"
+    long = YamiMUD::Log.one_entry("x" * 1_000_000)
+    assert_operator long.size, :<, YamiMUD::Log::MAX_ENTRY + 100
+    assert_equal "caf\u00e9 ?", YamiMUD::Log.one_entry("caf\u00e9 \xFF".b)
+    traced = "boom\n    lib/a.rb:1\n    lib/b.rb:2"
+    assert_equal traced, YamiMUD::Log.one_entry(traced), "a backtrace is as it was"
+  end
+
+  # Nothing else took care of the size of the log.
+  def test_the_log_starts_anew_when_it_is_full
+    path = File.join(tmpdir, "x.log")
+    f = YamiMUD::Log::TurningFile.new(path, max_bytes: 1000, keep: 3)
+    60.times { |i| f.write("entry #{format('%03d', i)} #{"." * 90}\n") }
+    f.close
+    files = Dir["#{path}*"].sort
+    assert_equal [path, "#{path}.1", "#{path}.2", "#{path}.3"], files
+    files.each { |x| assert_operator File.size(x), :<=, 1101 }
+    kept = files.reverse.flat_map { |x| File.readlines(x).map { |l| l[/\d+/].to_i } }
+    assert_equal ((60 - kept.size)..59).to_a, kept, "nothing missing between the oldest kept and the newest"
+    again = YamiMUD::Log::TurningFile.new(path, max_bytes: 0)
+    50.times { again.write("x" * 100) }
+    again.close
+    assert_equal 4, Dir["#{path}*"].size, "0: never"
+    whole = YamiMUD::Log::TurningFile.new(path, max_bytes: 10)
+    File.chmod(0o500, File.dirname(path)) unless Process.uid.zero?
+    3.times { whole.write("still written\n") }
+  ensure
+    File.chmod(0o700, File.dirname(path))
+    whole&.close
+  end
+
   # -- bootstrap -------------------------------------------------------------
 
   def test_bootstrap_token_lifecycle

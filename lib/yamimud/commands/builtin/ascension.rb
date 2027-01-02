@@ -53,7 +53,7 @@ module YamiMUD
         # [item, rest words]: the longest leading words that name something carried.
         def item_and_rest(ctx, words)
           ctx.usage! if words.empty?
-          words.size.downto(1) do |k|
+          Targeting.runs(words.size).each do |k|
             item = Targeting.find(ctx.actor.items, words.first(k).join(" ")) or next
             return [item, words.drop(k)]
           end
@@ -282,7 +282,7 @@ module YamiMUD
 
         def item_and_spec(ctx, g, words)
           ctx.usage! if words.size < 2
-          (words.size - 1).downto(1) do |k|
+          Targeting.runs(words.size - 1).each do |k|
             item = Targeting.find(ctx.actor.items, words.first(k).join(" ")) or next
             s = g.defs.find(:specialization, words.drop(k).join(" ")) or next
             return [item, s]

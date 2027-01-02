@@ -28,7 +28,7 @@ module YamiMUD
 
       def faction!(word) = find_faction(word) || raise(ValidationError, "There is no faction called #{word}.")
       def faction_name(id) = faction(id)&.[]("name") || id.to_s.tr('_', ' ').capitalize
-      def factions_of(c) = c ? @member_idx[c.respond_to?(:id) ? c.id : c.to_s].select { |id| faction(id) } : []
+      def factions_of(c) = c ? @member_idx.fetch(c.respond_to?(:id) ? c.id : c.to_s, []).select { |id| faction(id) } : []
       def member_of?(c, fid) = c.is_a?(Character) && !!faction(fid)&.dig("members", c.id)
       def managed?(fid) = !faction(fid).nil?
       def membership(c, f) = c.is_a?(Character) ? f.dig("members", c.id) : nil

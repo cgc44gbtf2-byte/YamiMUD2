@@ -82,6 +82,15 @@ module YamiMUD
 
     def size = @heap.size - @dead
 
+    # (Engine#tidy_up!: tasks that are over, and owners who have no others)
+    def tidy(sweep)
+      sweep.drop(@by_owner) do |_, list|
+        list.select!(&:live?)
+        list.instance_variable_set(:@live_after_prune, list.size)
+        list.empty?
+      end
+    end
+
     def tasks_for(owner) = (@by_owner[owner] || []).select(&:live?)
 
     # Seconds until the next live task is due (0 if overdue), nil if idle.

@@ -528,6 +528,11 @@ module YamiMUD
       # so a replay's log is identical to the original's).
       def act_count = @act_seq
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        sweep.things(@sent, @vital_cache, @wear_pending, @last_summary, @layout, @env_said)
+      end
+
       def summary
         { "enabled" => enabled?, "version" => @defs.version, "problems" => @defs.problems.size,
           "engagements" => @engagements.size, "fighters" => @active.size, "projectiles" => @projectiles.size,

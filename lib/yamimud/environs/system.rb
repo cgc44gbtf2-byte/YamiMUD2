@@ -229,7 +229,10 @@ module YamiMUD
 
       def gone(entity)
         forget(entity) if entity.is_a?(Actor)
-        calm(entity) if entity.is_a?(Vehicle)
+        if entity.is_a?(Vehicle)
+          calm(entity)
+          [@jumps, @turning].each { |h| h&.delete(entity)&.cancel! } # (a jump it was charging for, a turn it was making)
+        end
         @outfits.delete(entity)
       end
 
@@ -256,6 +259,11 @@ module YamiMUD
 
         breaches(v).each { |k| set_cell(v, k, b: 0) }
         touch_ship(v)
+      end
+
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        sweep.things(@outfits, @sent, @defended, @marked, @ship_last, @ship_told)
       end
 
       def summary

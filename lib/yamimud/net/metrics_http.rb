@@ -39,7 +39,12 @@ module YamiMUD
     # Called every loop iteration (cheap when idle).
     def poll
       accept
-      @pending.values.each { |p| p.out ? write(p) : read(p) }
+      @pending.values.each do |p|
+        p.out ? write(p) : read(p)
+      rescue StandardError => e # (ends with its own connection)
+        Log.exception(e, "metrics request from #{p.host}")
+        close_pending(p)
+      end
       now = Time.now
       @pending.values.each do |p|
         next unless now > p.deadline

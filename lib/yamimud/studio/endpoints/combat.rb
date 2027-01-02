@@ -53,9 +53,9 @@ module YamiMUD
 
         # Studio closing: the worker processes end with it.
         def combat_shutdown
-          (@combat_workers || {}).each_value(&:stop)
+          (@combat_workers || {}).each_value { |w| w.stop(wait: true) }
           @combat_workers = {}
-          (@combat_job_workers || []).each(&:stop)
+          (@combat_job_workers || []).each { |w| w.stop(wait: true) }
         end
 
         def combat_worker(draft)
@@ -122,7 +122,7 @@ module YamiMUD
           job = @combat_jobs[id] = { "id" => id, "state" => "running", "params" => params, "started" => Time.now.to_f,
                                      "by" => ctx.account.name }
           # Its own worker, so previews are not stuck behind a long batch.
-          w = YamiMUD::Combat::Simulation::Worker.new(@engine, draft: p["draft"] && ws.geo_draft ? true : false)
+          w = YamiMUD::Combat::Simulation::Worker.new(@engine, draft: p["draft"] && ws.geo_draft ? true : false, limit: YamiMUD::Combat::Simulation::JOB_SECONDS)
           (@combat_job_workers ||= []) << w
           w.request("simulate", params) do |result, error|
             job["state"] = error ? "failed" : "done"

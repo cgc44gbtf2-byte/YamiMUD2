@@ -34,6 +34,12 @@ module YamiMUD
                       SENDABLE_VARIABLES].freeze
       ALL = %w[gmcp msdp mssp mccp mxp charset eor mtts naws new_environ].freeze
 
+      # Modules one client may declare, and messages it may send: so many a
+      # second for long, ten times as many at once. Each is looked at by every
+      # system that listens; those beyond this are dropped.
+      MAX_SUPPORTS = 256
+      MESSAGE_RATE = 50.0
+
       attr_reader :client_name, :client_version, :terminal_type, :mtts, :width, :height, :environ,
                   :gmcp_supports, :charset, :ttype_values, :msdp_reported
 
@@ -55,6 +61,18 @@ module YamiMUD
         @msdp_last = {}
         @mxp = false
         @mtts = nil
+        @messages = MESSAGE_RATE * 10
+        @messages_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      end
+
+      def too_many_messages?
+        now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        @messages = [@messages + ((now - @messages_at) * MESSAGE_RATE), MESSAGE_RATE * 10].min
+        @messages_at = now
+        return true if @messages < 1
+
+        @messages -= 1
+        false
       end
 
       def enabled?(name) = @enabled.include?(name.to_s)
@@ -141,6 +159,8 @@ module YamiMUD
       end
 
       def telnet_subneg(opt, data)
+        return if too_many_messages?
+
         case opt
         when T::NAWS then handle_naws(data)
         when T::TTYPE then handle_ttype(data)
@@ -167,7 +187,9 @@ module YamiMUD
       end
 
       # GMCP received as a WebSocket TEXT frame.
-      def gmcp_text(payload) = handle_gmcp(payload.to_s.b[0, Telnet::MAX_SUBNEG])
+      def gmcp_text(payload)
+        handle_gmcp(payload.to_s.b[0, Telnet::MAX_SUBNEG]) unless too_many_messages?
+      end
 
       ALWAYS_ALLOWED = %w[core client external char.login].freeze
 
@@ -285,7 +307,7 @@ module YamiMUD
       def handle_ttype(data)
         return unless data.getbyte(0).zero? && !@ttype_done
 
-        value = text(data.byteslice(1..))[0, 64]
+        value = plain(text(data.byteslice(1..)))[0, 64]
         repeat = @ttype_values.last == value
         @ttype_values << value unless repeat
         if (m = value.match(/\AMTTS (\d+)\z/i))
@@ -319,7 +341,7 @@ module YamiMUD
           if mode == :name
             name = text(buf.pack("C*"))
           elsif mode == :value && name
-            @environ[name.upcase[0, 32]] = text(buf.pack("C*"))[0, 128] if @environ.size < 32
+            @environ[name.upcase[0, 32]] = plain(text(buf.pack("C*")))[0, 128] if @environ.size < 32
             name = nil
           end
           buf = []
@@ -386,13 +408,13 @@ module YamiMUD
         case package.downcase
         when "core.hello"
           if payload.is_a?(Hash)
-            @client_name = payload["client"].to_s[0, 40] if payload["client"]
-            @client_version = payload["version"].to_s[0, 40] if payload["version"]
+            @client_name = label(payload["client"]) if payload["client"]
+            @client_version = label(payload["version"]) if payload["version"]
           end
         when "core.supports.set"
           @gmcp_supports = parse_supports(payload)
         when "core.supports.add"
-          @gmcp_supports.merge!(parse_supports(payload))
+          @gmcp_supports.merge!(parse_supports(payload)) if @gmcp_supports.size < MAX_SUPPORTS
         when "core.supports.remove"
           parse_supports(payload).each_key { |k| @gmcp_supports.delete(k) }
         when "core.ping"
@@ -404,13 +426,17 @@ module YamiMUD
       def parse_supports(payload)
         Array(payload).first(64).each_with_object({}) do |entry, h|
           mod, ver = entry.to_s.split
-          h[mod.downcase] = ver.to_i if mod
+          h[mod.downcase] = ver.to_i if mod&.match?(GMCP_PACKAGE)
         end
       end
 
+      # What a client says of itself is shown to staff: letters only, no codes.
+      def label(value) = plain(value.to_s[0, 200].scrub(""))[0, 40]
+      def plain(text) = text.gsub(/[^[:print:]]|[{}]/, "")
+
       def handle_msdp(data)
         MSDP.decode(data).each do |name, value|
-          values = Array(value).map(&:to_s)
+          values = Array(value).map(&:to_s).uniq # (each once: SEND asks for work)
           case name.upcase
           when "LIST" then values.each { |v| msdp_list(v.upcase) }
           when "REPORT"
@@ -430,8 +456,8 @@ module YamiMUD
               @msdp_reported.clear
               @msdp_last.clear
             end
-          when "CLIENT_NAME" then @client_name ||= values.first.to_s[0, 40]
-          when "CLIENT_VERSION" then @client_version ||= values.first.to_s[0, 40]
+          when "CLIENT_NAME" then @client_name ||= label(values.first)
+          when "CLIENT_VERSION" then @client_version ||= label(values.first)
           end
         end
       end

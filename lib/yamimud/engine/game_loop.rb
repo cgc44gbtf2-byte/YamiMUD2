@@ -14,8 +14,8 @@ module YamiMUD
                                         extra_writers: (@metrics_http&.writers || []) + (@studio&.writers || []))
           drain_front
         end
-        @metrics_http&.poll
-        @studio&.poll
+        safely("metrics endpoint") { @metrics_http.poll } if @metrics_http
+        safely("studio") { @studio.poll } if @studio
         @watchdog&.heartbeat!
         phases = {}
         gc_before = GC.stat(:time)
@@ -106,7 +106,8 @@ module YamiMUD
         due.each do |s|
           next if s.closed?
 
-          s.prompt_if_needed # a busy session is re-queued when it stops being busy
+          # (one player's prompt that fails is that player's trouble, not the loop's)
+          safely("prompt of session ##{s.id}") { s.prompt_if_needed } # a busy session is re-queued when it stops being busy
         end
       end
 

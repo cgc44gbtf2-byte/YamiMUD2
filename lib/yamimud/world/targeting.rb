@@ -5,7 +5,16 @@ module YamiMUD
   #   "sword", "2.sword" (second match), "all", "all.sword",
   #   "@4f0c2b91d3aa" (exactly one thing: WebUI::Reference)
   module Targeting
+    # A command that takes a name and something after it ("compare steel
+    # sword iron shield") tries the longest run of words first. Nothing is
+    # asked for with more words than these, however many were typed: each
+    # run is looked for in everything that is carried or here.
+    NAME_WORDS = 12
+
     module_function
+
+    # How many words to try, the most first: runs(5) is 5, 4, 3, 2, 1.
+    def runs(words) = [words, NAME_WORDS].min.downto(1)
 
     # The actor a command runs for: people are matched by what they see of
     # them (Appearance: a stranger by their looks, an acquaintance by the

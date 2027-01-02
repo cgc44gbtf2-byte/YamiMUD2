@@ -22,6 +22,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [1. Architecture](WORLD_BUILDING.md#1-architecture) · YamiMUD World Building (0.8.0)
 - [1. Community Conduct](POLICIES.md#1-community-conduct) · YamiMUD: Official Policies & Terms of Service
 - [1. Storage failures and acknowledged progress (Medium): fixed](HARDENING.md#1-storage-failures-and-acknowledged-progress-medium-fixed) · YamiMUD Milestone 2: Engine Hardening Report
+- [1.1.8: what grows, and what comes in](HARDENING.md#118-what-grows-and-what-comes-in) · YamiMUD Milestone 2: Engine Hardening Report
 - [10. Mapping and GMCP](WORLD_BUILDING.md#10-mapping-and-gmcp) · YamiMUD World Building (0.8.0)
 - [10. Persistence and Character Wipes](POLICIES.md#10-persistence-and-character-wipes) · YamiMUD: Official Policies & Terms of Service
 - [10. Persistence and crash recovery](AUTONOMY.md#10-persistence-and-crash-recovery) · YamiMUD 0.9.0: Autonomous NPCs and an Interactive World

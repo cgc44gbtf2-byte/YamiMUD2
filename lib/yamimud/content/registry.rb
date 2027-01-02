@@ -19,6 +19,8 @@ module YamiMUD
         vehicle_drive combat_environment environment_policy environs_change
       ].freeze
 
+      NONE = {}.freeze # (asking for a kind that does not exist must not make one)
+
       def initialize
         @kinds = {}
         BUILTIN_KINDS.each { |k| @kinds[k] = :core }
@@ -50,10 +52,10 @@ module YamiMUD
         @defs[definition.kind][definition.id] = definition
       end
 
-      def get(kind, id) = @defs[kind.to_sym][id.to_s.to_sym]
+      def get(kind, id) = @defs.fetch(kind.to_sym, NONE)[id.to_s.to_sym]
       def fetch(kind, id) = get(kind, id) || raise(ContentError, "no #{kind} named #{id}")
-      def all(kind) = @defs[kind.to_sym].values
-      def ids(kind) = @defs[kind.to_sym].keys
+      def all(kind) = @defs.fetch(kind.to_sym, NONE).values
+      def ids(kind) = @defs.fetch(kind.to_sym, NONE).keys
 
       def remove_pack(pack)
         @defs.each_value { |h| h.delete_if { |_, d| d.pack == pack } }

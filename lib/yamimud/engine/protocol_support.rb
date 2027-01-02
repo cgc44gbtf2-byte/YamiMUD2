@@ -172,7 +172,8 @@ module YamiMUD
         session = @sessions[conn.id] or return
         case package.downcase
         when "char.login.credentials"
-          if data.is_a?(Hash) && session.handler.is_a?(Session::Handlers::Login) && session.account.nil?
+          if data.is_a?(Hash) && session.handler.is_a?(Session::Handlers::Login) && session.account.nil? &&
+             !session.busy # (one password at a time: lines wait for the answer, a message is dropped)
             name = (data["account"] || data["character"] || data["name"]).to_s.strip
             password = data["password"].to_s
             session.handler.gmcp_login(session, name, password) unless name.empty? || password.empty?

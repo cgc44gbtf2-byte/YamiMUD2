@@ -2,6 +2,38 @@
 
 Each system has its own document in [docs/](docs/README.md), with its design, configuration, measured performance and tests.
 
+## 1.1.8 — Hardening
+
+The engine was searched for what grows without end, and every door of it was given broken and hostile input while others played. What was found is corrected. How it was done, with the measurements: [docs/reports/1.1.8-release.md](docs/reports/1.1.8-release.md).
+
+**Security**
+
+- **The Studio's port could be used to shut the game down.** A request with a length below zero failed inside the game's own loop, and fifty of them in ten seconds were taken for a server that no longer works. No account was needed, only a way to the port. Whoever has the Studio switched on should update. (It is off unless switched on, and listens on the machine itself unless told otherwise.)
+- **One address could slow the game for everybody** by sending as fast as it can: with 15 connections, a command of anybody else took up to 4 seconds. A client may now send 16 KB a second for long and 128 KB at once (`network.max_input_rate`); who sends more is disconnected. Messages of clients (GMCP, MSDP) are limited to 50 a second, 500 at once.
+- Behind a proxy (`websocket.trusted_proxies`) a player could give another address than their own and so avoid the limits on failed sign-ins. The address is now the one the nearest trusted proxy saw. And players who come through a proxy are counted one by one, not all as the proxy.
+- An IPv6 address counts as its network (/64) for all limits. One line has more addresses there than could ever be blocked one by one.
+- Passwords sent as messages (`Char.Login.Credentials`) did not wait for the answer to the one before: hundreds could be given to the password check at once. One at a time now.
+- What somebody sends as a name can no longer look like an entry of its own in the log, or write codes to the terminal of who reads it. The same goes for what a client says it is, which staff see.
+- When the server is full, whoever has been connected longest without signing in (and longer than half a minute) makes way. Connections that are only held open kept everybody out.
+
+**Memory and disk**
+
+- Every visit with the web client, or another client that takes GMCP, stayed in memory until the server was restarted: the connection, the session and the character as it was. Now nothing of a visit is left. Once a minute the engine goes through what its systems noted about people, connections and things that are gone.
+- Ships that come and go left notes about their rooms with maps, resources and construction. Turning or charging for a jump kept a vessel that had been destroyed.
+- Names that failed to sign in were counted forever. They are forgotten a day after the last failure, and at most 20,000 are kept.
+- The log file grew forever. It starts anew at 50 MB, and five older ones are kept (`logging.max_mb`, `logging.keep`). The audit file is never cut.
+- Every simulation and preview of a fight in the Studio left a folder of about 1 MB in the system's folder for temporary files. Those of earlier versions can be deleted while the server is stopped: `rm -rf /tmp/yamimud-sim*`.
+
+**Fixed**
+
+- `install <component>` aboard a vehicle failed with an internal error whenever it had more than one word, also with a slot, as its own help says to use it.
+- The game could stand still when the Studio's fight preview was busy and more was asked of it. It never waits for the preview now. A preview is stopped after 30 seconds, a simulation after half an hour, and whoever asked is told.
+- `help` with hundreds of words took half a second, during which nobody else was served; `perform` and a line that is no command took a tenth. All take a few milliseconds. Searching the help is about twice as fast.
+- An error while one player's prompt is made, or in a request to the Studio or the metrics page, ends there. It was counted as an error of the whole game.
+- A Studio sign-in whose body is not an object is answered with 400, not 500.
+
+**Upgrading from 1.1.3 to 1.1.7:** put this archive in `deployment/engine/inbox`, then `update import YamiMUD-1.1.8-ready.zip`, `update validate 1.1.8`, `update hotboot 1.1.8`. Configuration and data stay as they are; the three new settings have defaults.
+
 ## 1.1.7 — Real browsers
 
 The web client and the Studio were tried in real Firefox, real Safari and on telephones, against a real server. What that found is corrected here, and one more point from the review of 1.1.6. How it was checked: [docs/reports/1.1.7-release.md](docs/reports/1.1.7-release.md).

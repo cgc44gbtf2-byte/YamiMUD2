@@ -217,6 +217,12 @@ module YamiMUD
         @people.delete(c.id) unless had
       end
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        t = now
+        sweep.drop(@recent) { |_, list| list.empty? || list.last[0] < t - 3600 }
+      end
+
       def stats_h
         @stats.merge("boards" => @boards.size, "notes" => @boards.values.sum(&:size), "people" => @people.size,
                      "reports" => @mod["reports"].count { |r| r["open"] }, "log" => @mod["log"].size)

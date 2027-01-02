@@ -25,6 +25,7 @@ network:
   max_input_line: 1024       # bytes; longer lines are truncated
   max_output_buffer: 524288  # bytes; stalled clients beyond this are dropped
   max_queued_lines: 64       # unprocessed lines per connection before flood drop
+  max_input_rate: 16384      # bytes a second a client may send for long (eight times as many at once); more ends the connection. 0 = no limit
   commands_per_second: 8     # sustained per-player command rate
   command_burst: 16
   login_timeout: 120         # seconds to finish logging in
@@ -444,6 +445,8 @@ logging:
   file: "log/yamimud.log"
   audit_file: "log/audit.log"  # role changes, bans, kicks, bootstrap, copyover, reload, shutdown
   stdout: true
+  max_mb: 50                   # the log file starts anew at this size (0: never); the audit file never does
+  keep: 5                      # so many older ones are kept: yamimud.log.1 ... .5
 
 # GitHub-integrated live update and deployment system (docs/DEPLOYMENT.md).
 # Updates (docs/DEPLOYMENT.md). Off by default. With enabled: true, staff can

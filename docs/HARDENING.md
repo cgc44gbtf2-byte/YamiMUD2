@@ -95,7 +95,7 @@ They then swap. If registration still fails (for example a fault injected during
 - UTF-8 validation of text frames;
 - close and ping handling;
 - an Origin allowlist and a handshake deadline;
-- X-Forwarded-For only from configured trusted proxies.
+- X-Forwarded-For only from configured trusted proxies, and of it only what they added themselves.
 
 Subprotocols follow the mudstandards.org proposal (<https://mudstandards.org/websocket/>):
 - `telnet.mudstandards.org` / `telnet`: the full Telnet stream in binary frames, so GMCP, MSDP, MCCP and the rest work unchanged;
@@ -359,3 +359,15 @@ The world-building framework is described in [WORLD_BUILDING.md](WORLD_BUILDING.
 - **Permissions extend the role model.** Zone owners inherit build rights over everything beneath their zone; `world.require_review` separates drafting from publishing; publishing and rollback are audit-logged.
 - **No per-iteration scans.** The game-hour tick, weather, events and routines are indexed; the large-world benchmark keeps loop p99 at 1.5 ms with 21,000 rooms and 5,500 active NPCs.
 - **Schema 4.** Older engines refuse the migrated data directory instead of dropping fields.
+
+## 1.1.8: what grows, and what comes in
+
+Measured, found and corrected in 1.1.8; the numbers are in the [report](reports/1.1.8-release.md).
+
+- **Notes about what is gone.** Many systems keep something about a player, a connection, an item or an area for a while: what a client was last sent, what somebody wears, how a map was drawn. Each has a method `tidy(sweep)` that lists those stores, and `Engine#tidy_up!` asks all of them once a minute (`engine/housekeeping.rb`). Only what can be worked out again belongs there: never saved data, and nothing with a task still running. A new system with such a store adds `tidy` and its name to `Housekeeping::SYSTEMS`. `test_housekeeping.rb`, `test_environs_leaks.rb` and `test_hostile_input.rb` hold this.
+- **Indexes that are only read.** An index that makes an empty list for everything it is asked about grows with the questions. They are read with `fetch` now.
+- **How much may come in.** `network.max_input_rate` (bytes a second for long, eight times that at once; 0: no limit), at most two reads from a connection before it is the next one's turn, and 50 client messages a second (500 at once).
+- **Own web servers.** The Studio and the metrics page run in the game's loop. Whatever goes wrong in one of their requests ends with that request and is not counted as a failure of the loop, which shuts the server down when it fails fifty times in ten seconds.
+- **Addresses.** `Security::Address` says what an address counts as: an IPv6 address as its /64, and somebody behind a trusted proxy as whoever called the nearest one.
+- **Helper processes.** The process that plays previews and simulations gets its requests from a thread of its own, has a time limit for each and 1.5 GB more memory than the server at most, ends with the server, and its folder is removed.
+- **The log.** An entry cannot contain another: further lines are indented, other control characters are written out. The file starts anew at `logging.max_mb`.

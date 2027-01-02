@@ -49,4 +49,13 @@ class TestCommandRegistry < Minitest::Test
     cmd.call(ctx)
     assert_equal "hello there", ctx.out
   end
+
+  # (1.1.8) A line of five hundred words is not five hundred searches through
+  # everything that is carried.
+  def test_names_are_tried_with_a_reasonable_number_of_words
+    assert_equal [3, 2, 1], YamiMUD::Targeting.runs(3).to_a
+    assert_equal YamiMUD::Targeting::NAME_WORDS.downto(1).to_a, YamiMUD::Targeting.runs(500).to_a
+    assert_empty YamiMUD::Targeting.runs(0).to_a
+    assert_empty YamiMUD::Targeting.runs(-1).to_a
+  end
 end

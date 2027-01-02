@@ -88,6 +88,9 @@ module YamiMUD
           if p.out then write(p)
           elsif !p.busy then read(p)
           end
+        rescue StandardError, SystemStackError => e # (one request that goes wrong ends with its own connection)
+          Log.exception(e, "studio request from #{p.host}")
+          close_pending(p)
         end
         now = Time.now
         @pending.values.each do |p|
@@ -131,7 +134,10 @@ module YamiMUD
         return unless head_end
 
         req = parse_head(p, head_end) or return
-        length = req.header("content-length").to_i
+        given = req.header("content-length").to_s
+        return finish(p, 400, json_error("bad request")) unless given.match?(/\A\d*\z/)
+
+        length = given.to_i
         return finish(p, 413, json_error("body too large")) if length > @max_body
         return if p.buf.bytesize < head_end + 4 + length
 

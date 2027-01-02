@@ -254,6 +254,7 @@ module YamiMUD
         raise ValidationError, "Only an owner can make owners." if role_name == "owner"
         raise ValidationError, "#{b['name']} has enough people." if b["members"].size >= settings["max_members"].to_i
 
+        @invites.delete_if { |_, i| i["until"] < now } # (nobody answered)
         @invites[[b["id"], who.id]] = { "role" => role_name, "wage" => wage.to_i, "until" => now + 600, "by" => actor.name }
         who.send_text("{yellow}#{actor.name} offers you a place at #{b['name']} as #{role_name}#{" for #{@s.fmt(b['currency'], wage)} a day" if wage.to_i.positive?} ('business join #{b['name']}').{x}")
       end

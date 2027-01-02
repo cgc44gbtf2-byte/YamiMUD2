@@ -32,7 +32,7 @@ LAYERS = {
                optional_gem localization security/guard event_bus scheduler jobs permissions ownership],
   "storage" => %w[storage/atomic_file storage/journal storage/transaction storage/fallback_journal storage/store
                   storage/writer storage/migrator storage/fsck storage/maintenance_lock storage/backup_manager],
-  "security" => %w[security/hash_pool security/rate_limiter security/bootstrap security/landlock],
+  "security" => %w[security/hash_pool security/address security/rate_limiter security/bootstrap security/landlock],
   "world" => %w[world/directions world/container world/purse world/entity world/reward_ledger world/exit world/room world/item world/mobile world/vehicle
                 world/character world/prototype world/area world/targeting
                 world/attributes world/records world/geography
@@ -115,7 +115,7 @@ LAYERS = {
                   studio/endpoints/live studio/endpoints/drafts studio/endpoints/stats studio/endpoints/resources studio/endpoints/gear studio/endpoints/combat studio/endpoints/vehicles studio/endpoints/environs studio/endpoints/economy studio/endpoints/appearance studio/endpoints/companions studio/endpoints/parties studio/endpoints/notes studio/endpoints/extraction studio/endpoints/territory studio/endpoints/property studio/endpoints/warfare studio/endpoints/construction studio/endpoints/achievements studio/endpoints/presentation studio/endpoints/deployment studio/api studio/http],
   "engine" => %w[engine/lifecycle engine/game_loop engine/sessions engine/persistence engine/auth
                  engine/rate_limit_state engine/networking engine/tls_front_support engine/copyover
-                 engine/copyover_support engine/protocol_support engine/instrumentation engine/world_systems engine],
+                 engine/copyover_support engine/protocol_support engine/instrumentation engine/housekeeping engine/world_systems engine],
   # Last: wraps engine operations defined above with timeout safe points.
   "hardening" => %w[security/critical_sections]
 }.freeze

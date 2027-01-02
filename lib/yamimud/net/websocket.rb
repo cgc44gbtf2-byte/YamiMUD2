@@ -132,14 +132,18 @@ module YamiMUD
         headers = {}
         header_lines.first(64).each do |l|
           k, v = l.split(":", 2)
-          headers[k.to_s.strip.downcase] = v.to_s.strip if v
+          next unless v
+
+          name = k.to_s.strip.downcase
+          # (a proxy may add its own line of this one instead of adding to it)
+          headers[name] = name == "x-forwarded-for" && headers[name] ? "#{headers[name]}, #{v.strip}" : v.to_s.strip
         end
         path = target.to_s.split("?", 2).first
         return reject(events, 405, "Method Not Allowed") unless method == "GET"
         return reject(events, 400, "Bad Request") unless version.to_s.start_with?("HTTP/1.1")
 
         @origin = headers["origin"]
-        @forwarded_for = headers["x-forwarded-for"]&.split(",")&.first&.strip
+        @forwarded_for = headers["x-forwarded-for"]
         upgrade = headers["upgrade"].to_s.casecmp?("websocket") &&
                   headers["connection"].to_s.downcase.split(",").map(&:strip).include?("upgrade")
         unless upgrade

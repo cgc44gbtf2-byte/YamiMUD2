@@ -143,7 +143,7 @@ module YamiMUD
           entering(session, session.character)
           entered(session)
         elsif session.account.nil?
-          resume(session, data["resume"]) if data["resume"].is_a?(String)
+          resume(session, data["resume"]) if data["resume"].is_a?(String) && !session.busy
         else
           characters(session)
         end

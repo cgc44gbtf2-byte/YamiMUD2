@@ -250,6 +250,11 @@ module YamiMUD
                                  "room_list" => rooms_of(st).map { |r| { "id" => r.id, "name" => r.name, "exits" => r.exits.transform_values { |e| e.to.to_s } } })
       end
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        sweep.things(@cleared)
+      end
+
       def stats_h
         { "enabled" => active?, "blueprints" => @defs.ids(:blueprint).size, "structures" => @structures.size,
           "projects" => live_projects.size, "rooms" => made_rooms_total, "last_tick_ms" => @last_tick_ms }

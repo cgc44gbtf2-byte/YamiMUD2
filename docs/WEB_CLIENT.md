@@ -177,6 +177,8 @@ Everything shown is then sent anew, and nothing typed is ever sent a second time
 
 For players outside your own network use `wss://`: `websocket.tls: true`, or a proxy in front.
 
+**With a proxy in front**, name it in `websocket.trusted_proxies`, for example `["127.0.0.1"]`, and let it add the address it was called from to `X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`). The server then takes the last address there that is not one of the trusted proxies: what a caller writes into that header does not count. All limits (connections at once, connections a minute, failed sign-ins) go by that address. Without the setting, all players behind the proxy count as one address.
+
 ## How it is built
 
 **Typefaces** are in `public/client/fonts`: JetBrains Mono for the game's text, Instrument Sans for the interface, Tektur for titles. The engine serves them itself, so every device shows the same letters. They are the work of their own authors under the SIL Open Font License, whose texts are beside them; the license of YamiMUD does not cover them.

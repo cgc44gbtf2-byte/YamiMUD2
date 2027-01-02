@@ -143,7 +143,7 @@ module YamiMUD
         rescue StandardError
           "unknown"
         end
-        if @clients.values.uniq.count { |c| c.host == host && c.state == :handshake } >= MAX_HANDSHAKES_PER_HOST
+        if @clients.values.uniq.count { |c| c.state == :handshake && Security::Address.key(c.host) == Security::Address.key(host) } >= MAX_HANDSHAKES_PER_HOST
           tcp.close
           next
         end

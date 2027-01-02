@@ -1,5 +1,5 @@
 {
-  "version": "1.1.7",
+  "version": "1.1.8",
   "schema": 10,
   "pack_dsl": [
     "achievement",
@@ -1583,7 +1583,9 @@
     "logging.audit_file",
     "logging.enabled",
     "logging.file",
+    "logging.keep",
     "logging.level",
+    "logging.max_mb",
     "logging.stdout",
     "mapping.gmcp",
     "mapping.max_bookmarks",
@@ -1619,6 +1621,7 @@
     "network.login_timeout",
     "network.max_connections",
     "network.max_input_line",
+    "network.max_input_rate",
     "network.max_output_buffer",
     "network.max_per_host",
     "network.max_queued_lines",

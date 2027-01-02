@@ -123,18 +123,36 @@ module YamiMUD
         nil
       end
 
+      SEARCH_WORDS = 12
+
+      # What is searched, in small letters: made once for these entries.
+      def search_texts
+        list = entries
+        return @search_texts[1] if @search_texts && @search_texts[0].equal?(list)
+
+        texts = {}.compare_by_identity
+        list.each_value do |e|
+          texts[e] = { each: e.names, names: e.names.join(" "), title: e.title.to_s.downcase, keywords: Array(e.keywords).join(" ").downcase,
+                       summary: e.summary.to_s.downcase, body: [e.text, e.details, Array(e.syntax).join(" "), Array(e.examples).flatten.join(" "), Array(e.commands).flatten.join(" ")].join(" ").downcase }
+        end
+        @search_texts = [list, texts]
+        texts
+      end
+
       # Ranked matches for every word of a query.
       def search(query, role)
-        words = query.to_s.downcase.scan(/[a-z0-9_]+/)
+        # (each word once, and no more than anybody asks for: every one is
+        # looked for in the whole text of every entry)
+        words = query.to_s.downcase.scan(/[a-z0-9_]+/).uniq.first(SEARCH_WORDS)
         return [] if words.empty?
 
+        texts = search_texts
         visible(role).filter_map do |e|
-          hay = { names: e.names.join(" "), title: e.title.to_s.downcase, keywords: Array(e.keywords).join(" ").downcase,
-                  summary: e.summary.to_s.downcase, body: [e.text, e.details, Array(e.syntax).join(" "), Array(e.examples).flatten.join(" "), Array(e.commands).flatten.join(" ")].join(" ").downcase }
+          hay = texts[e]
           score = 0
           ok = words.all? do |w|
             s = 0
-            s += 100 if e.names.include?(w)
+            s += 100 if hay[:each].include?(w)
             s += 30 if hay[:names].include?(w) || hay[:title].include?(w)
             s += 20 if hay[:keywords].include?(w)
             s += 10 if hay[:summary].include?(w)

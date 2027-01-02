@@ -207,6 +207,8 @@ module YamiMUD
         end
 
         body = JSON.parse(req.body.to_s, max_nesting: 4)
+        return respond.(400, { "error" => "account and password required" }) unless body.is_a?(Hash)
+
         name = body["account"].to_s[0, 32]
         password = body["password"].to_s[0, 256]
         return respond.(400, { "error" => "account and password required" }) if name.empty? || password.empty?

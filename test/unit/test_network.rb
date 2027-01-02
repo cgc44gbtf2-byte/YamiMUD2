@@ -166,6 +166,100 @@ class TestConnection < Minitest::Test
     @conn.read_available
     assert @conn.closed?
   end
+
+  # (1.1.8) Whoever sends without end is cut off; what anybody types or pastes
+  # is far below that.
+  def test_a_connection_that_sends_too_much_is_closed
+    conn = YamiMUD::Connection.new(@a, id: 2, max_line: 1024, max_queue: 64, max_rate: 4096)
+    allowed = 4096 * YamiMUD::Connection::INPUT_BURST
+    feed = lambda do |bytes|
+      bytes.each_slice(8192) do |part|
+        break if conn.closed?
+
+        @b.write(part.pack("C*"))
+        conn.read_available
+      end
+    end
+    feed.call([65] * (allowed - 1000))
+    refute conn.closed?, "a large paste"
+    feed.call([65] * 20_000)
+    assert conn.closed?
+    assert_equal "input flood", conn.close_reason
+    assert_includes @b.read_nonblock(4000).b, "too much at once"
+  end
+
+  def test_no_limit_when_it_is_switched_off
+    conn = YamiMUD::Connection.new(@a, id: 2, max_rate: 0)
+    40.times do
+      @b.write("A" * 8192)
+      conn.read_available
+    end
+    refute conn.closed?
+  end
+end
+
+class TestServer < Minitest::Test
+  def serve(**opts)
+    @server = YamiMUD::Server.new(host: "127.0.0.1", port: 0, on_connect: ->(c) { (@on ||= []) << c }, on_disconnect: ->(c) { (@off ||= []) << c }, **opts).start
+  end
+
+  def teardown
+    @clients&.each { |c| c.close unless c.closed? }
+    @server&.stop
+    super
+  end
+
+  def join(n = 1)
+    made = Array.new(n) { TCPSocket.new("127.0.0.1", @server.port) }
+    (@clients ||= []).concat(made)
+    10.times { @server.poll(0.01) }
+    n == 1 ? made.first : made
+  end
+
+  # (1.1.8) Connections that are only held open keep nobody out.
+  def test_a_full_server_makes_room_for_whoever_wants_to_sign_in
+    serve(max_connections: 3, max_per_host: 100)
+    join(3)
+    playing, waiting, newcomer = @on
+    playing.session = Struct.new(:account).new(:somebody)
+    [playing, waiting].each { |c| c.instance_variable_set(:@connected_at, Time.now - 300) }
+    last = join
+    assert waiting.closed?, "who has waited longest without signing in makes way"
+    refute playing.closed?
+    refute newcomer.closed?
+    assert_equal 4, @on.size
+    turned = join
+    assert_includes turned.read_nonblock(200), "The server is full"
+    refute newcomer.closed?, "not somebody who has just connected"
+    assert_raises(IO::WaitReadable) { last.read_nonblock(200) }
+  end
+
+  UPGRADE = "GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\n" \
+            "Sec-WebSocket-Key: MDEyMzQ1Njc4OWFiY2RlZg==\r\n%s\r\n"
+
+  # (1.1.8) Players who come through a proxy all have its address: each
+  # counts as whoever the proxy says, and nobody can say it for themselves.
+  def test_people_behind_a_proxy_are_counted_one_by_one
+    options = YamiMUD::WebSocket::Options.new(path: "/", allowed_origins: [], max_frame: 65_536, max_message: 262_144, trusted_proxies: ["127.0.0.1"])
+    asked = []
+    @server = YamiMUD::Server.new(binds: [YamiMUD::Server::Bind.new(name: "websocket", host: "127.0.0.1", port: 0, websocket: options)], max_per_host: 2,
+                                  allow: ->(host) { asked << host }, on_connect: ->(c) { (@on ||= []) << c }, on_disconnect: ->(_) {}).start
+    enter = lambda do |from|
+      s = TCPSocket.new("127.0.0.1", @server.port)
+      (@clients ||= []) << s
+      s.write(format(UPGRADE, from))
+      10.times { @server.poll(0.01) }
+      s.read_nonblock(2000, exception: false).to_s
+    end
+    5.times { |i| enter.call("X-Forwarded-For: 203.0.113.#{i}\r\n") }
+    assert_equal (0..4).map { |i| "203.0.113.#{i}" }, @on.map(&:remote_host), "five people, two connections an address"
+    assert_equal @on.map(&:remote_host), asked, "the limit of connections a minute is asked about them, not about the proxy"
+    enter.call("X-Forwarded-For: 198.51.100.1, 203.0.113.0\r\n")
+    assert_equal "203.0.113.0", @on.last.remote_host, "who writes another address there is still known"
+    out = enter.call("X-Forwarded-For: 198.51.100.2\r\nX-Forwarded-For: 203.0.113.0\r\n")
+    assert_equal 6, @on.size, "the third of one address is refused"
+    assert_includes out, "Too many connections from your address"
+  end
 end
 
 class TestServer < Minitest::Test

@@ -99,7 +99,8 @@ module YamiMUD
           max_connections: config["network.max_connections"], max_per_host: config["network.max_per_host"],
           connection_options: { max_line: config["network.max_input_line"],
                                 max_output: config["network.max_output_buffer"],
-                                max_queue: config["network.max_queued_lines"] },
+                                max_queue: config["network.max_queued_lines"],
+                                max_rate: config["network.max_input_rate"] },
           on_connect: method(:on_connect), on_disconnect: method(:on_disconnect),
           selector: config["network.selector"],
           allow: ->(host) { @rate_limiter.allow_connection?(host) }
@@ -331,6 +332,7 @@ module YamiMUD
           @rate_limiter.prune!
           save_rate_limits_async
         end
+        @scheduler.every(Housekeeping::EVERY, name: "housekeeping") { tidy_up! }
         @scheduler.every(2, name: "TLS front monitor") { check_front }
         @scheduler.every(config["metrics.interval"], name: "metrics dump") { dump_metrics }
       end
@@ -355,7 +357,7 @@ module YamiMUD
         return unless config["logging.enabled"]
 
         Log.setup(level: config["logging.level"], file: config.path_for("logging.file"),
-                  stdout: config["logging.stdout"])
+                  stdout: config["logging.stdout"], max_mb: config["logging.max_mb"], keep: config["logging.keep"])
         audit = config.path_for("logging.audit_file")
         Log.setup_audit(audit) if audit
       end

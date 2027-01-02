@@ -151,6 +151,11 @@ module YamiMUD
         session.gmcp(pkg, data) if config("gmcp", true)
       end
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        sweep.things(@sent_gear, @changed_eq, @changed_inv, @changed_craft)
+      end
+
       def flush_protocols
         return unless enabled?
 

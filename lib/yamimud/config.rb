@@ -30,6 +30,7 @@ module YamiMUD
         "max_input_line" => 1024,
         "max_output_buffer" => 524_288,
         "max_queued_lines" => 64,
+        "max_input_rate" => 16_384,      # bytes a second a client may send for long (eight times as many at once); 0 = no limit
         "commands_per_second" => 8,
         "command_burst" => 16,
         "login_timeout" => 120,
@@ -338,7 +339,9 @@ module YamiMUD
         "level" => "info",
         "file" => "log/yamimud.log",
         "audit_file" => "log/audit.log",
-        "stdout" => true
+        "stdout" => true,
+        "max_mb" => 50,                 # the log file starts anew at this size (0: never); the audit file never does
+        "keep" => 5                     # so many older ones are kept: yamimud.log.1 ... .5
       },
       "deployment" => {
         "enabled" => false,               # live update and deployment system (docs/DEPLOYMENT.md)
@@ -527,6 +530,9 @@ module YamiMUD
       integer("network.max_input_line", 64, 65_536)
       integer("network.max_output_buffer", 4096, 64 * 1024 * 1024)
       integer("network.max_queued_lines", 1, 10_000)
+      integer("network.max_input_rate", 0, 1024 * 1024 * 1024)
+      number("logging.max_mb", 0)
+      integer("logging.keep", 1, 1000)
       number("network.commands_per_second", 0.1)
       number("appearance.occupants_interval", 0)
       number("network.command_burst", 1)

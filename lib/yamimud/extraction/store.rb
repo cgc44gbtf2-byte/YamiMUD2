@@ -144,12 +144,14 @@ module YamiMUD
         world&.prototype(item.proto_id)&.data&.[]("deposit")
       end
 
+      NONE = [].freeze # (asking about a room must not add one to the index)
+
       # Every deposit reachable in a room: its own, its area's, and the
       # objects in it that are deposits.
       def deposits_in(room)
         return [] unless room
 
-        list = @by_room[room.id] + (room.area ? @by_area[room.area.key] : [])
+        list = @by_room.fetch(room.id, NONE) + (room.area ? @by_area.fetch(room.area.key, NONE) : NONE)
         room.contents.each do |e|
           dep = e.is_a?(Item) && object_deposit(e)
           list += [dep] if dep

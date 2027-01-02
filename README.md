@@ -6,7 +6,7 @@ A modular, content-agnostic MUD engine in pure Ruby.
 
 YamiMUD keeps the live world in memory, serves many players from a single non-blocking event loop, and persists everything to flat JSON files through a write-ahead journal. The engine itself ships with **no gameplay**: statistics, resources, equipment, combat and vehicles are optional systems switched on by content packs written in a Ruby DSL, so one engine can host very different universes.
 
-- **Version:** 1.1.7 ([what is new and how it was checked](docs/reports/1.1.7-release.md); [1.1.6](docs/reports/1.1.6-release.md), [1.1.5](docs/reports/1.1.5-release.md)): the standalone engine, with every fix and engine feature made since 1.0.0 ([changelog](CHANGELOG.md)). The pack DSL, script API, events, GMCP, settings, commands and data format are kept through 1.x ([stability](docs/STABILITY.md))
+- **Version:** 1.1.8 ([what is new and how it was checked](docs/reports/1.1.8-release.md); [1.1.7](docs/reports/1.1.7-release.md), [1.1.6](docs/reports/1.1.6-release.md), [1.1.5](docs/reports/1.1.5-release.md)): the standalone engine, with every fix and engine feature made since 1.0.0 ([changelog](CHANGELOG.md)). The pack DSL, script API, events, GMCP, settings, commands and data format are kept through 1.x ([stability](docs/STABILITY.md))
 - **Requires:** Ruby 3.1+ and its standard library only. No database, no gems ([some are used for development](docs/DEVELOPMENT.md)).
 - **Clients:** any Telnet MUD client (Mudlet gets GMCP, maps and auto-login), TLS, WebSocket, and a full [web client](docs/WEB_CLIENT.md) for computers and phones, served by the engine itself.
 

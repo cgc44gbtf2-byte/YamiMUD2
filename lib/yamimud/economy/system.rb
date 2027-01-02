@@ -283,6 +283,11 @@ module YamiMUD
           end }
       end
 
+      # (Engine#tidy_up!)
+      def tidy(sweep)
+        sweep.things(@sent_wallet)
+      end
+
       def flush_protocols
         @sent_wallet&.delete_if { |s, _| s.respond_to?(:closed?) && s.closed? } # (sessions gone since)
         return if changed_wallets.empty?

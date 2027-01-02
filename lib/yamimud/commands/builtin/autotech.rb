@@ -183,7 +183,7 @@ module YamiMUD
           ctx.fail!("Which technique?") if words.empty?
           list = entries_of(at, me, comp).filter_map { |e| at.combat.defs.get(:action, e["id"]) }
           ctx.fail!("That list is empty ('add <technique>').") if list.empty?
-          words.size.downto(1) do |n|
+          Targeting.runs(words.size).each do |n|
             d, = ctx.engine.shortcuts.find(me, words.first(n).join(" "), among: list)
             return [d, words.drop(n)] if d
           end

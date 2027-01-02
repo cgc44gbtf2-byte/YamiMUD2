@@ -110,11 +110,13 @@ module YamiMUD
       def controlled_by(actor)
         return [] unless @ctl&.key?(actor.id)
 
-        @ctl[actor.id].keys.filter_map do |id|
+        list = @ctl[actor.id].keys.filter_map do |id|
           c = world.find(id)
           ctl = c && companion?(c) ? cd(c)["ctl"] : nil
           ctl && ctl["id"] == actor.id && ctl["until"].to_f > wall_now && owner_id(c) != actor.id ? c : (@ctl[actor.id].delete(id) && nil)
         end
+        @ctl.delete(actor.id) if @ctl[actor.id].empty?
+        list
       end
 
       # -- requirements ------------------------------------------------------------------------

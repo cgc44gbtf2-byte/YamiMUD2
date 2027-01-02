@@ -338,7 +338,7 @@ module YamiMUD
               who, *words = ctx.rest(1).split
               ctx.usage! if who.nil? || words.empty?
               cur = amount = nil
-              cut = words.size.downto(1).find { |k| (cur, amount = eco.parse_money(words.first(k).join(" "), at: ctx.actor)) && cur }
+              cut = Targeting.runs(words.size).find { |k| (cur, amount = eco.parse_money(words.first(k).join(" "), at: ctx.actor)) && cur }
               ctx.fail!("How much?") unless cut
               reason = words.drop(cut).join(" ").sub(/\A(?:because|for|:)\s*/i, "")
               reason = (reason.empty? ? "admin" : reason)[0, 120]
