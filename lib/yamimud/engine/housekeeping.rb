@@ -15,8 +15,8 @@ module YamiMUD
     # nothing that still has a task running.
     module Housekeeping
       EVERY = 60.0
-      SYSTEMS = %i[rpg gear combat autotech vehicles environs mapping economy appearance companions parties notes
-                   extraction territories properties warfare construction achievements webui].freeze
+      SYSTEMS = %i[world rpg gear combat autotech vehicles environs mapping economy appearance companions parties notes
+                   extraction territories properties warfare construction achievements interactions logic webui].freeze
 
       # What a system's `tidy` is given.
       class Sweep
@@ -54,6 +54,9 @@ module YamiMUD
           store.delete_if(&)
           @dropped += before - store.size
         end
+
+        # What a system dropped by itself.
+        def count(number) = (@dropped += number)
 
         def gone?(thing)
           return thing.world.nil? if thing.is_a?(Entity)

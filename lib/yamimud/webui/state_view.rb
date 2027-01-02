@@ -61,6 +61,7 @@ module YamiMUD
         default = @engine.config["webclient.theme"] || themes.reverse.find { |d| d[:default] }&.id || (logo && "yamimud")
         { "v" => 1, "time" => Time.now.to_i, "game" => title, "key" => game_key, "tagline" => setting("tagline"), "emblem" => setting("emblem"), "logo" => logo, "welcome" => setting("welcome"),
           "engine" => VERSION, "terms" => packs.map { |d| d[:terms] || {} }.reduce({}, :merge).merge(plain(@engine.config["webclient.terms"])),
+          "kinds" => @engine.presentation.kinds.all.values.map { |k| { "id" => k.id, "name" => k.name, "hides" => k.hides } },
           "tabs" => tabs(packs), "themes" => themes.map { |d| theme(d) }, "theme" => default&.to_s,
           "login" => { "new" => @engine.config["security.allow_new_accounts"] ? true : false }, "refresh" => @engine.config["webclient.refresh"] }.compact
       end

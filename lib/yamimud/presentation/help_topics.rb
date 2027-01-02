@@ -456,6 +456,22 @@ module YamiMUD
           examples: [["redit set map_layer interior", "this room is inside a building"], ["redit set coords 3 -2 0", "3 east and 2 south of the middle"], ["redit set coords none", "let its exits decide"]],
           related: %w[building_basics map maps], keywords: %w[coordinates layer space floor marker validation studio map]
         },
+        "triggers" => {
+          title: "Triggers, rules, scripts and timers", aliases: %w[trigger_basics rules_basics timers_basics], category: "building", permission: "build",
+          summary: "Making things happen without writing code.",
+          text: <<~TEXT,
+            A trigger waits for something to happen at a place or a thing: somebody enters, says a word, opens a door, turns a wheel. If its condition holds, it does its actions. Actions are chosen from a list; no code can be entered.
+
+            A rule is a condition with a name, for use in many places. A script is a list of actions with a name. A timer does something after a time or again and again, and goes on after a restart.
+
+            Triggers that come before something happens, such as 'before_move', can refuse it. All the actions of one run are done, or none of them: if the player cannot pay, the door does not open. Write them in the Studio under Triggers & Timers, or with 'recedit'. They are live when the area's draft is published.
+          TEXT
+          commands: [["trigger list [<words>]", "all triggers"], ["trigger at [<thing>]", "what is tied to this room or thing"], ["trigger why <name>", "why it does not run for you"],
+                     ["trigger log [<name>]", "what ran last"], ["trigger events | actions | conditions", "what there is to choose from"],
+                     ["rule test <name> [<who>]", "ask a rule about somebody"], ["script test <name>", "what it would do"], ["timer list", "what is running and when it is due"]],
+          examples: [["recedit trigger bell create", "begin a trigger of this area"], ["recedit trigger bell set on enter", "it waits for somebody to come in"], ["trigger why bell", "why nothing happens"]],
+          related: %w[trigger rule script timer recedit building_basics], keywords: %w[event condition action automatic script rule timer bell door]
+        },
         "administration_basics" => {
           title: "Administration", aliases: %w[admin_guide staff], category: "administration", permission: "admin",
           summary: "Running the game: players, saves, restarts.",
@@ -468,6 +484,21 @@ module YamiMUD
                      ["rooms <words>", "search rooms"], ["restore <player | here | all>", "refill and heal"], ["combatadmin peace", "end a fight"]],
           examples: [["goto npc sentry", "to the sentry"], ["goto 2.sentry", "to the second one"], ["restore here", "everyone in the room"]],
           related: %w[users setrole saveall backup copyover shutdown goto where rooms restore deployment_basics], keywords: %w[staff admin backup restart goto teleport]
+        },
+        "diagnostics" => {
+          title: "Looking after the engine", aliases: %w[engine_diagnostics health monitoring], category: "administration", permission: "admin",
+          summary: "What the server is doing, what it holds in memory and what is slow.",
+          text: <<~TEXT,
+            'engine' sums it up and says what needs attention. The other pages go into detail. Nothing on them can change the game, and passwords, session tokens and what players write are never shown.
+
+            To look for a leak, type 'engine snapshot', let the game run for an hour or a day, and type 'engine compare'. It lists every number that has changed, the largest difference first. 'engine diagnostics' finds things that are nowhere, records of players who have left, and timers of something that is gone.
+
+            'engine network <player>' shows what a connection can do and how much is waiting to be sent. 'engine network trace <player>' follows what their client and the server agree on, for a few minutes. It never shows what anybody writes, and the log keeps who used it.
+          TEXT
+          commands: [["engine", "a summary"], ["engine memory", "what fills the memory"], ["engine events", "what happens, and who hears it"], ["engine timers", "what the scheduler does"],
+                     ["engine network", "every connection"], ["engine snapshot", "keep the numbers"], ["engine compare", "what has changed since"], ["engine diagnostics", "look for what should not be there"]],
+          examples: [["engine health", "is all well?"], ["engine snapshot", "before"], ["engine compare", "after"]],
+          related: %w[engine administration_basics trigger], keywords: %w[memory leak slow lag performance connections health]
         },
         "deployment_basics" => {
           title: "Deploying updates", aliases: %w[deployment deploy updates], category: "administration", permission: "admin",

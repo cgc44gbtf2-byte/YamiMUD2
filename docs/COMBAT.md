@@ -621,7 +621,11 @@ A companion's part is its owner's (one share, never two); a player whose
 connection drops (still in the world) keeps their part. A fight broken
 off and taken up again within five minutes (a foe that fled a room and
 was caught) is the same encounter: what was done before comes with each
-combatant into the new engagement, once (`Engagements::CARRY_SECONDS`). Tests:
+combatant into the new engagement, once (`Engagements::CARRY_SECONDS`).
+Who has left the game gets nothing. Within a minute their name is taken
+out of the fight's records, so that a fight that never ends keeps nobody
+in memory; what they did still counts towards the whole, as that of
+`departed` (1.1.9). Tests:
 `test/unit/test_combat_contribution.rb`.
 
 ## NPC combat AI and threat

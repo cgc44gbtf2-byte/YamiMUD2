@@ -54,12 +54,17 @@ module YamiMUD
 
       # Sends text to one character (colour tags allowed). Does nothing for nil
       # or for someone without a connection.
-      def tell(character, message) = character&.send_text(message)
+      # kind::     what kind of message it is ("quests", "combat", a pack's own
+      #            message_category): players can hide kinds, clients sort by
+      #            them. Without it: the kind of whatever this happens in.
+      # priority:: "low", "normal", "high" (shown even if the kind is hidden)
+      #            or "urgent".
+      def tell(character, message, kind: nil, priority: nil) = of_kind(kind, priority) { character&.send_text(message) }
 
       # Sends text to everyone in a room.
       #
       # except:: one character, or several, who don't get it.
-      def broadcast(room, message, except: nil) = room&.broadcast(message, except: except)
+      def broadcast(room, message, except: nil, kind: nil, priority: nil) = of_kind(kind, priority) { room&.broadcast(message, except: except) }
 
       # Tells every player in the game, marked as an announcement.
       def announce(message) = @engine.announce(message)
@@ -350,7 +355,125 @@ module YamiMUD
       # Raises ArgumentError for an interval that isn't positive.
       def every(seconds, owner: nil, &block) = @engine.scheduler.every(seconds, owner: owner, name: "content.every", &block)
 
+      # -- doing things by name (docs/LOGIC.md#from-ruby) ------------------------
+
+      # Runs actions as data, the ones triggers and scripts have: all of them,
+      # or none if one is refused. `actions` is one (a Hash) or a list.
+      #
+      #   api.act([{ take: "town:token" }, { money: { crowns: 20 } }], actor: character)
+      #
+      # actor, subject, target, item:: whom and what it is about.
+      # room::   where (theirs, unless given).
+      # data::   plain values for texts and conditions (%{event.name}).
+      #
+      # Raises ValidationError when an action isn't one or is refused; then
+      # nothing of it has happened. Returns true.
+      def act(actions, actor: nil, subject: nil, target: nil, item: nil, room: nil, data: {})
+        @engine.logic.act(actions, actor: actor, subject: subject, target: target, item: item, room: room, data: data)
+      end
+
+      # Runs an action_script by its name. Raises as #act does.
+      def run_script(name, actor: nil, subject: nil, target: nil, room: nil, data: {})
+        act({ "script" => name.to_s }, actor: actor, subject: subject, target: target, room: room, data: data)
+      end
+
+      # Does a rule (or a condition as data) hold for somebody?
+      def rule?(rule, entity, room: nil) = rule_check(rule, entity, room: room).first
+
+      # The same with the reason: [true, nil] or [false, "being a member"].
+      def rule_check(rule, entity, room: nil)
+        cond = rule.is_a?(Hash) || rule.is_a?(Array) ? rule : { "rule" => rule.to_s }
+        Gear::Conditions.check(@engine, entity, cond, room: room)
+      end
+
+      # An NPC, item, vehicle or character by its id; nil when there is none.
+      def entity(id) = world.find(id.to_s)
+
+      # What is in a room (or in a container, or carried), of one prototype if
+      # one is given.
+      def things_in(holder, proto: nil)
+        list = holder.respond_to?(:contents) ? holder.contents : []
+        proto ? list.select { |e| e.respond_to?(:proto_id) && e.proto_id == proto.to_s } : list.dup
+      end
+
+      # Puts somebody into a room, past doors and ways; those who see it are
+      # told unless silent. Raises ValidationError in a fight.
+      def move_to(actor, room, silent: false)
+        act({ "move" => room.respond_to?(:id) ? room.id : room.to_s, "silent" => silent }, actor: actor)
+      end
+
+      # Gives (or with less than nothing takes) some of a resource. Raises
+      # ValidationError when they have too little.
+      def change_resource(entity, resource, amount) = act({ "resource" => resource.to_s, "add" => amount }, actor: entity)
+
+      # Gives health back.
+      def heal(entity, amount) = act({ "heal" => amount }, actor: entity)
+
+      # Takes health outside of a fight. At none left the combat settings
+      # decide what follows, as in a fight. text:: what they are told.
+      def hurt(entity, amount, text: nil) = act({ "hurt" => amount, "text" => text }.compact, actor: entity)
+
+      # Gives a combat state (stunned, blessed...), and ends one.
+      def apply_state(entity, state, seconds: nil) = act({ "state" => state.to_s, "seconds" => seconds }.compact, actor: entity)
+      def clear_state(entity, state) = act({ "clear_state" => state.to_s }, actor: entity)
+
+      # Has somebody use an ability, by the rules of combat.
+      def use_ability(entity, ability, on: nil) = act({ "perform" => ability.to_s, "on" => on ? "target" : nil }.compact, subject: entity, target: on)
+
+      # Gives items of a prototype, or takes them. Raises ValidationError when
+      # they have too few.
+      def give_item(entity, proto, count: 1) = act({ "give" => proto.to_s, "count" => count }, actor: entity)
+      def take_item(entity, proto, count: 1) = act({ "take" => proto.to_s, "count" => count }, actor: entity)
+
+      # Opens, closes, locks or unlocks a way, both sides: api.door("town:gate/north", :open).
+      def door(way, what) = act({ "door" => way.to_s, "do" => what.to_s })
+
+      # Ends a named condition of a place (see #set_condition).
+      def clear_condition(scope, name) = @engine.environment.clear_condition(scope, name.to_s)
+
+      # Has an NPC begin its dialogue with a player.
+      def start_dialogue(npc, character) = act({ "dialogue" => "subject" }, actor: character, subject: npc)
+
+      # Takes up, completes or gives up a quest for somebody, by the quest's
+      # own conditions. what:: :accept, :complete or :abandon.
+      def quest(character, key, what = :accept) = act({ "quest" => key.to_s, "do" => what.to_s }, actor: character)
+
+      # Publishes an event of the game's own. Triggers hear it as "custom:<name>",
+      # handlers as :custom_event with :name and :data.
+      def publish_event(name, data = {}, actor: nil, subject: nil, target: nil, room: nil)
+        act({ "event" => name.to_s, "data" => data }, actor: actor, subject: subject, target: target, room: room)
+      end
+
+      # Starts a timer that is kept across restarts (a definition of its own:
+      # the DSL's `timer`). owner:: for a timer of each entity. seconds::
+      # another first time. One that runs already goes on. Returns its state.
+      def start_timer(name, owner: nil, seconds: nil) = timer_command(name, "start", owner, seconds)
+      def restart_timer(name, owner: nil, seconds: nil) = timer_command(name, "restart", owner, seconds)
+      def stop_timer(name, owner: nil) = timer_command(name, "stop", owner)
+      def suspend_timer(name, owner: nil) = timer_command(name, "suspend", owner)
+      def resume_timer(name, owner: nil) = timer_command(name, "resume", owner)
+
+      # What is known of a timer that was started ({"state", "remaining",
+      # "runs", ...}); nil when it was not.
+      def timer_state(name, owner: nil) = @engine.logic.timers.view(owner ? "#{name}@#{owner.id}" : name.to_s)
+
+      # Switches a trigger on or off, as staff can. Saved.
+      def enable_trigger(name, on = true)
+        t = @engine.logic.trigger(name.to_s) or raise ValidationError, "there is no trigger #{name}"
+        @engine.logic.switch!(t, on ? true : false)
+        nil
+      end
+
+      def logic = @engine.logic # rules, triggers, scripts of actions, lasting timers (docs/LOGIC.md)
+
       private
+
+      def of_kind(kind, priority, &) = kind || priority ? Presentation::MessageKinds.as(kind&.to_s || Presentation::MessageKinds.current, priority&.to_s, &) : yield
+
+      def timer_command(name, what, owner, seconds = nil)
+        @engine.logic.timers.command(name.to_s, what, owner: owner, seconds: seconds)
+        timer_state(name, owner: owner)
+      end
 
       def stringify(h) = h.to_h { |k, v| [k.to_s, v] }
     end

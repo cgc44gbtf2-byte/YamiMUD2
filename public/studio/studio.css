@@ -421,3 +421,19 @@ pre.terminal { background: #000; color: #ececf0; font: 13px/1.35 var(--mono); pa
 @media (prefers-contrast: more) {
   :root:not([data-theme]) { --line: #8a8a8a; --line-2: #c0c0c0; --fg-3: #d0d0d0; }
 }
+
+/* Triggers, rules and timers: conditions in groups, actions in a list */
+.cond-group { margin: 4px 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.cond-group legend { padding: 0 4px; }
+.cond-part, .act > .row { gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+.cond-part select, .act > .row > select { max-width: 260px; }
+.cond-part input { min-width: 90px; flex: 1 1 120px; }
+.act { margin: 4px 0; padding: 4px 8px; border-left: 3px solid var(--line); }
+.act > .row > input { flex: 1 1 220px; }
+.acts-inner { margin: 4px 0 4px 14px; }
+.cond-tree { list-style: none; padding-left: 14px; }
+.cond-tree li { margin: 3px 0; }
+input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--err); }
+@media (min-width: 700px) { .act > .row { flex-wrap: nowrap; } .act > .row > select { max-width: 200px; } }
+.partlist { border: 1px solid var(--line-2); border-radius: 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 6px 18px; margin: 8px 0; padding: 8px 12px; }
+.partlist label { display: flex; gap: 8px; align-items: baseline; }

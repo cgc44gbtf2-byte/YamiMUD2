@@ -46,6 +46,7 @@ module YamiMUD
       # Called with (:out or :in, package, data) for each GMCP
       # message while staff watch this connection (GmcpWatch); nil otherwise.
       attr_accessor :gmcp_tap
+      attr_reader :telnet
 
       def initialize(connection, provider, enabled: ALL, strict_supports: false)
         @strict_supports = strict_supports
@@ -69,7 +70,10 @@ module YamiMUD
         now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         @messages = [@messages + ((now - @messages_at) * MESSAGE_RATE), MESSAGE_RATE * 10].min
         @messages_at = now
-        return true if @messages < 1
+        if @messages < 1
+          @telnet.faults["messages too fast (left out)"] += 1
+          return true
+        end
 
         @messages -= 1
         false
@@ -394,13 +398,17 @@ module YamiMUD
       def handle_gmcp(data)
         raw = text(data)
         package, json = raw.split(/\s+/, 2)
-        return unless package&.match?(GMCP_PACKAGE)
+        unless package&.match?(GMCP_PACKAGE)
+          @telnet.faults["GMCP without a package name"] += 1
+          return
+        end
 
         payload = nil
         if json && !json.strip.empty?
           payload = begin
             JSON.parse(json, max_nesting: 16)
           rescue JSON::ParserError
+            @telnet.faults["GMCP that is not JSON"] += 1 unless json.strip.match?(/\A[\w .:-]{1,64}\z/) # (a bare word is common)
             json.strip
           end
         end

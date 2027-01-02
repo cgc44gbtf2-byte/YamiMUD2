@@ -34,7 +34,7 @@ module YamiMUD
 
       # Room at coordinates in a map space (see Inheritance#map_space).
       def room_at(space, coords)
-        id = coord_index[space][coords]
+        id = coord_index.fetch(space, nil)&.[](coords) # (asking does not make a space)
         id && room(id)
       end
 
@@ -70,7 +70,7 @@ module YamiMUD
         # (where it was indexed: its own space may have changed since)
         index = coord_index
         space = @own_space&.delete(room.id) || map_space(room.area)
-        leave_cell(index[space], space, coords, room.id)
+        leave_cell(index[space], space, coords, room.id) if index.key?(space)
       end
 
       def coords_changed(room, old)
@@ -514,11 +514,23 @@ module YamiMUD
         def trim
           return if @p.size < ((@trimmed || 0) * 2) + SLACK
 
-          kept = @p.each_index.select { |i| yield @v[i] }.sort_by { |i| [@p[i], i] }
-          @p = kept.map { |i| @p[i] }
-          @v = kept.map { |i| @v[i] }
+          keep { |v| yield v }
           @trimmed = @p.size
         end
+
+        # Only those the block says yes to, whatever the size. How many went.
+        def keep
+          kept = @p.each_index.select { |i| yield @v[i] }
+          gone = @p.size - kept.size
+          return 0 if gone.zero?
+
+          kept.sort_by! { |i| [@p[i], i] }
+          @p = kept.map { |i| @p[i] }
+          @v = kept.map { |i| @v[i] }
+          gone
+        end
+
+        def each(&) = @v.each(&)
 
         def pop
           p = @p

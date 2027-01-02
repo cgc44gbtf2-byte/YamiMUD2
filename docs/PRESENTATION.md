@@ -15,6 +15,7 @@ Related: [the help system](HELP.md), [Player Guide](guides/PLAYER_GUIDE.md), [St
 - [Combat presentation](#combat-presentation) *(1.0.12)*
 - [Screens](#screens)
 - [Message templates](#message-templates)
+- [Kinds of messages](#kinds-of-messages) *(1.1.9)*
 - [Packs](#packs)
 - [The Studio](#the-studio)
 - [Clients and accessibility](#clients-and-accessibility)
@@ -653,6 +654,35 @@ message_template "combat.critical", "{@critical}*CRITICAL*{x}"
 
 Placeholders are `%{name}` (unknown ones are empty), colours are tags or `{@role}`; links (`{send}`) are refused. Combat placeholders: `attacker`, `attackers` (possessive), `defender`, `action`, `severity`, `target` (with the body part, from the reader's point of view), `thing`, `avoid`, `avoids`, `source`, `result`.
 
+## Kinds of messages
+
+*(1.1.9)* Everything the game sends is of a kind: communication, combat, movement, environment, exploration, resources, equipment, inventory, abilities, effects, progression, quests, companions, vehicles, economy, factions, territory, system, administration. What a command answers has the kind of the command, and what a system says by itself has the kind of the system.
+
+On Telnet all of them stay one stream, in the order in which things happen. What a player can do with them:
+
+| Command | |
+|---|---|
+| `messages` | the kinds, and which are hidden |
+| `messages hide movement`, `messages show movement`, `messages show all` | leaves a kind out, or not |
+| `messages marks on` | `[Combat]` before each message, for a screen reader or a log |
+
+Never left out: answers to what the player typed, whatever matters more than usual (running out of air, a warning of the server), and the kinds communication, system and administration.
+
+**Clients.** The web client can hide kinds as well (Settings, Text), in that browser only. Other clients that declare `Yami.Message` are told the kind of each message before it ([PROTOCOLS.md](PROTOCOLS.md#kinds-of-messages)).
+
+**Colors.** A message that has no color of its own can have one by its kind: `presentation.message_colors` in the configuration names a role of the theme for a kind (`{environment: muted, quests: title}`). Nothing is set there by default, so nothing looks different.
+
+**Packs** add kinds and say what kind a message is:
+
+```ruby
+message_category :rumors, name: "Rumors", doc: "what people whisper", priority: "low"
+
+on(:game_hour) { |_e| api.broadcast(api.room("town:square"), "Two traders whisper about the mill.", kind: :rumors) }
+api.tell(character, "The rope is about to break!", kind: :environment, priority: :high)
+```
+
+The priorities are `low`, `normal`, `high` and `urgent`; `high` and `urgent` are never hidden. In actions of [triggers](LOGIC.md#actions) it is `"kind": "environment"`.
+
 ## Packs
 
 | DSL | |
@@ -661,6 +691,7 @@ Placeholders are `%{name}` (unknown ones are empty), colours are tags or `{@role
 | `help_category id, title:, order:, description:` | a help category |
 | `presentation_theme id, roles:, base:, description:, style:, default:` | a theme; `default: true` (1.0.36): what players who chose none see |
 | `message_template id, text` | a message's wording |
+| `message_category id, name:, doc:, priority:, hide:, color:` *(1.1.9)* | a [kind of message](#kinds-of-messages); `hide: false`: players cannot leave it out |
 
 The last pack loaded wins; the Studio's records win over packs. `--check-content` checks all of them.
 

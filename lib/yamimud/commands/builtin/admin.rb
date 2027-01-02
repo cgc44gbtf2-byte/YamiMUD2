@@ -215,11 +215,18 @@ module YamiMUD
             end
           end
 
-          r.register("reload", capability: "owner", category: "admin", usage: "reload <pack>",
-                               help: "Hot-reload a content pack from disk. The old version stays if the new one fails.") do |ctx|
+          r.register("reload", capability: "owner", category: "admin", usage: "reload <pack> [check] [<part> ...]",
+                               help: "Hot-reload a content pack from disk, or only parts of it ('reload arena commands triggers'). With 'check' it says what would change and does nothing. " \
+                                     "The old version stays if the new one fails. 'reload parts' lists the parts.") do |ctx|
             ctx.require_args!
             name = ctx.arg(0)
+            if name == "parts"
+              next ctx.reply("What can be reloaded by itself:\n" + Content::Selective::PARTS.map { |k, v| "  #{k.ljust(15)} #{v[:doc]}" }.join("\n") +
+                             "\nStatistics, resources, vehicles, currencies and the like touch what characters have: reload the whole pack, or use a hot reboot.")
+            end
             ctx.fail!("Pack #{name} is not loaded.") unless ctx.engine.loader.loaded.key?(name)
+            next Admin.reload_parts(ctx, name, ctx.argv.drop(1).map(&:downcase)) if ctx.arg(1)
+
             begin
               ctx.engine.loader.reload(name)
               Log.audit("RELOAD #{name} by #{ctx.actor.name}")
@@ -229,6 +236,29 @@ module YamiMUD
               ctx.reply("{red}Reload failed; the previous version is still active (incident #{incident}).{x}\n#{ANSI.escape(e.message)}")
             end
           end
+        end
+
+        # Parts of a pack (Content::Selective).
+        def reload_parts(ctx, name, words)
+          look = words.delete("check")
+          sel = Content::Selective.new(ctx.engine)
+          parts = words.empty? ? Content::Selective::PARTS.keys : words
+          plan = sel.plan(name, parts, by: ctx.actor.name)
+          lines = plan.changes.reject { |p, _, _| p == "events" && look }.first(40).map { |_, how, what| "  #{how.ljust(8)} #{ANSI.escape(what)}" }
+          lines << "  and #{plan.changes.size - 40} more" if plan.changes.size > 40
+          (plan.world&.items || []).reject { |i| i["state"] == "same" }.first(30).each { |i| lines << "  #{(i['state'] == 'new' ? 'added' : 'changed').ljust(8)} #{i['what']}#{" (#{ANSI.escape(i['changes'].first(4).join(', '))})" if i['changes']}" }
+          lines.concat(plan.warnings.first(10).map { |w| "  {yellow}warning{x} #{ANSI.escape(w)}" })
+          lines.concat(plan.problems.first(20).map { |w| "  {red}problem{x} #{ANSI.escape(w)}" })
+          return ctx.reply("Nothing of #{name} (#{parts.join(', ')}) has changed.") if lines.empty?
+          return ctx.reply("{red}This cannot be reloaded; nothing has changed.{x}\n#{lines.join("\n")}") unless plan.ok?
+          return ctx.reply("What 'reload #{[name, *words].join(' ')}' would do:\n#{lines.join("\n")}") if look
+
+          sel.apply!(plan)
+          Log.audit("RELOAD #{name} (#{parts.join(', ')}) by #{ctx.actor.name}")
+          more = plan.world&.changes? ? "\nThe pack's areas: 'content import #{ctx.engine.exchange.keep(plan.world)}' puts these prototypes and records in the place of the live ones (it can be taken back)." : ""
+          ctx.reply("Reloaded #{parts.join(', ')} of #{name}:\n#{lines.join("\n")}#{more}")
+        rescue ContentError => e
+          ctx.reply("{red}#{ANSI.escape(e.message)}{x}")
         end
 
         # -- gmcp (1.0.29): docs/PROTOCOLS.md#watching-gmcp ---------------------------------------

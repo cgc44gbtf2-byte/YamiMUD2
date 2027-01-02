@@ -1,0 +1,510 @@
+{
+  "format": 2,
+  "key": "demohall",
+  "name": "The Demonstration Hall",
+  "description": "Six small rooms that show triggers, rules, scripts and timers. They belong to the optional pack logic_demo.",
+  "builders": [
+
+  ],
+  "reset_interval": 300,
+  "flags": [
+
+  ],
+  "props": {
+  },
+  "rooms": [
+    {
+      "kind": "room",
+      "id": "demohall:hall",
+      "name": "The Demonstration Hall",
+      "description": "A plain, bright hall. A sign lists what the rooms show.\nNorth: a steel door with a brass wheel beside it. It opens for one token.\nEast: the office. Only people with a badge, or who have finished the round of the rooms, may go in.\nSouth: the machine room. Its press makes tokens, and its shutter moves by itself.\nWest: the glasshouse. Its valve fills the room with mist for a minute.\nUp: the gallery. The attendant greets everybody who comes in.",
+      "keywords": [
+
+      ],
+      "flags": [
+        "safe"
+      ],
+      "props": {
+      },
+      "exits": [
+        {
+          "direction": "north",
+          "to": "demohall:vault",
+          "flags": [
+            "door",
+            "closed",
+            "locked"
+          ],
+          "door_name": "steel door"
+        },
+        {
+          "direction": "east",
+          "to": "demohall:office",
+          "flags": [
+
+          ]
+        },
+        {
+          "direction": "south",
+          "to": "demohall:machines",
+          "flags": [
+
+          ]
+        },
+        {
+          "direction": "west",
+          "to": "demohall:glasshouse",
+          "flags": [
+
+          ]
+        },
+        {
+          "direction": "up",
+          "to": "demohall:gallery",
+          "flags": [
+
+          ]
+        }
+      ],
+      "coords": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "room",
+      "id": "demohall:vault",
+      "name": "The Vault",
+      "description": "A small room with steel walls. A tray of visitors' badges stands on a shelf. The door locks by itself after half a minute; a ladder leads down to the machine room.",
+      "keywords": [
+
+      ],
+      "flags": [
+        "safe"
+      ],
+      "props": {
+      },
+      "exits": [
+        {
+          "direction": "south",
+          "to": "demohall:hall",
+          "flags": [
+            "door",
+            "closed",
+            "locked"
+          ],
+          "door_name": "steel door"
+        },
+        {
+          "direction": "ladder",
+          "to": "demohall:machines",
+          "flags": [
+            "one_way"
+          ]
+        }
+      ],
+      "coords": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "kind": "room",
+      "id": "demohall:office",
+      "name": "The Office",
+      "description": "A desk, a chair and a shelf of folders. One rule decides who may come in here, and the same rule is used by other rooms.",
+      "keywords": [
+
+      ],
+      "flags": [
+        "safe"
+      ],
+      "props": {
+      },
+      "exits": [
+        {
+          "direction": "west",
+          "to": "demohall:hall",
+          "flags": [
+
+          ]
+        }
+      ],
+      "coords": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "room",
+      "id": "demohall:machines",
+      "name": "The Machine Room",
+      "description": "A press stands in the middle of the floor, with a long lever. A metal shutter covers the window; it opens and closes every two minutes.",
+      "keywords": [
+
+      ],
+      "flags": [
+        "safe"
+      ],
+      "props": {
+      },
+      "exits": [
+        {
+          "direction": "north",
+          "to": "demohall:hall",
+          "flags": [
+
+          ]
+        }
+      ],
+      "coords": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "room",
+      "id": "demohall:glasshouse",
+      "name": "The Glasshouse",
+      "description": "Ferns grow in long beds under a glass roof. A valve on the wall lets mist into the room.",
+      "keywords": [
+
+      ],
+      "flags": [
+        "safe"
+      ],
+      "props": {
+      },
+      "exits": [
+        {
+          "direction": "east",
+          "to": "demohall:hall",
+          "flags": [
+
+          ]
+        }
+      ],
+      "coords": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "room",
+      "id": "demohall:gallery",
+      "name": "The Gallery",
+      "description": "A balcony over the hall, with a row of unlit lamps along the rail.",
+      "keywords": [
+
+      ],
+      "flags": [
+        "safe"
+      ],
+      "props": {
+      },
+      "exits": [
+        {
+          "direction": "down",
+          "to": "demohall:hall",
+          "flags": [
+
+          ]
+        }
+      ],
+      "coords": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "prototypes": [
+    {
+      "id": "demohall:token",
+      "kind": "item",
+      "data": {
+        "name": "a brass token",
+        "keywords": [
+          "token",
+          "brass"
+        ],
+        "description": "A round token from the press in the machine room. It opens the steel door of the Demonstration Hall once."
+      }
+    },
+    {
+      "id": "demohall:badge",
+      "kind": "item",
+      "data": {
+        "name": "a visitor's badge",
+        "keywords": [
+          "badge",
+          "visitor"
+        ],
+        "description": "A badge that opens the office of the Demonstration Hall. Carrying it is enough."
+      }
+    },
+    {
+      "id": "demohall:wheel",
+      "kind": "item",
+      "data": {
+        "name": "a brass wheel",
+        "keywords": [
+          "wheel",
+          "brass"
+        ],
+        "description": "The wheel of the steel door's lock, with a slot for a token. Type 'turn wheel'.",
+        "flags": [
+          "no_take"
+        ],
+        "mechanism": {
+          "states": [
+            "still"
+          ],
+          "initial": "still",
+          "actions": {
+            "turn": {
+              "from": [
+                "still"
+              ],
+              "to": "still",
+              "message": "$n turns $o."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "demohall:press",
+      "kind": "item",
+      "data": {
+        "name": "a heavy press",
+        "keywords": [
+          "press",
+          "lever"
+        ],
+        "description": "It stands as tall as a man, and has a long lever. Type 'pull lever': it makes three tokens, one every 20 seconds.",
+        "flags": [
+          "no_take"
+        ],
+        "mechanism": {
+          "states": [
+            "ready"
+          ],
+          "initial": "ready",
+          "actions": {
+            "pull": {
+              "from": [
+                "ready"
+              ],
+              "to": "ready",
+              "message": "$n pulls the lever of $o."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "demohall:shutter",
+      "kind": "item",
+      "data": {
+        "name": "a metal shutter",
+        "keywords": [
+          "shutter",
+          "metal"
+        ],
+        "description": "It opens and closes by itself, every two minutes.",
+        "flags": [
+          "no_take"
+        ],
+        "mechanism": {
+          "states": [
+            "closed",
+            "open"
+          ],
+          "initial": "closed",
+          "effects": {
+            "open": [
+              {
+                "message": "The metal shutter rolls up, and light falls into the room."
+              }
+            ],
+            "closed": [
+              {
+                "message": "The metal shutter rolls down."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "demohall:valve",
+      "kind": "item",
+      "data": {
+        "name": "a mist valve",
+        "keywords": [
+          "valve",
+          "mist"
+        ],
+        "description": "Type 'turn valve' to let mist into the glasshouse. It clears after a minute.",
+        "flags": [
+          "no_take"
+        ],
+        "mechanism": {
+          "states": [
+            "shut"
+          ],
+          "initial": "shut",
+          "actions": {
+            "turn": {
+              "from": [
+                "shut"
+              ],
+              "to": "shut",
+              "message": "$n turns $o."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "demohall:attendant",
+      "kind": "npc",
+      "data": {
+        "name": "the attendant",
+        "keywords": [
+          "attendant"
+        ],
+        "description": "The attendant knows every room of the hall. Type 'quest list' to see what there is to do."
+      }
+    }
+  ],
+  "resets": [
+    {
+      "id": "wheel1",
+      "type": "item",
+      "proto": "demohall:wheel",
+      "room": "demohall:hall",
+      "limit": 1
+    },
+    {
+      "id": "press1",
+      "type": "item",
+      "proto": "demohall:press",
+      "room": "demohall:machines",
+      "limit": 1
+    },
+    {
+      "id": "shutter1",
+      "type": "item",
+      "proto": "demohall:shutter",
+      "room": "demohall:machines",
+      "limit": 1
+    },
+    {
+      "id": "valve1",
+      "type": "item",
+      "proto": "demohall:valve",
+      "room": "demohall:glasshouse",
+      "limit": 1
+    },
+    {
+      "id": "attendant1",
+      "type": "npc",
+      "proto": "demohall:attendant",
+      "room": "demohall:gallery",
+      "limit": 1
+    },
+    {
+      "id": "badge1",
+      "type": "item",
+      "proto": "demohall:badge",
+      "room": "demohall:vault",
+      "limit": 1
+    }
+  ],
+  "records": {
+    "quest": {
+      "demo_round": {
+        "name": "A Round of the Rooms",
+        "giver": "demohall:attendant",
+        "summary": "Look at the machine room and the glasshouse, and come back to the attendant.",
+        "objectives": [
+          "visit:demohall:machines",
+          "visit:demohall:glasshouse"
+        ],
+        "repeatable": true
+      }
+    },
+    "trigger": {
+      "office_door": {
+        "name": "The office door",
+        "on": "before_move",
+        "attach": [
+          "exit:demohall:hall/east"
+        ],
+        "when": {
+          "rule": "demo_welcome"
+        },
+        "refuse": true,
+        "failure": "The office door does not open for you. You need a badge, or to have finished A Round of the Rooms.",
+        "notes": "An access-controlled room: a rule, asked before somebody moves."
+      },
+      "mist": {
+        "name": "The valve in the glasshouse",
+        "on": "operate",
+        "attach": [
+          "item:demohall:valve"
+        ],
+        "cooldown": 60,
+        "cooldown_for": "all",
+        "do": [
+          {
+            "echo": "Mist pours out of the pipes and fills the glasshouse.",
+            "kind": "environment"
+          },
+          {
+            "condition": "demo_mist",
+            "scope": "room:demohall:glasshouse",
+            "value": true,
+            "seconds": 60
+          }
+        ],
+        "notes": "A condition of a place that ends by itself."
+      },
+      "mist_clears": {
+        "name": "The mist clears",
+        "on": "condition",
+        "attach": [
+          "room:demohall:glasshouse"
+        ],
+        "who": "anyone",
+        "when": {
+          "all": [
+            {
+              "event": {
+                "name": "demo_mist"
+              }
+            },
+            {
+              "not": {
+                "place": "demo_mist"
+              }
+            }
+          ]
+        },
+        "do": [
+          {
+            "echo": "The mist clears.",
+            "kind": "environment"
+          }
+        ]
+      }
+    }
+  }
+}

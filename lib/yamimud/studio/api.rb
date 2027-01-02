@@ -88,6 +88,9 @@ module YamiMUD
       include Endpoints::Achievements
       include Endpoints::Presentation
       include Endpoints::Deployment
+      include Endpoints::Logic
+      include Endpoints::EngineRoom
+      include Endpoints::ExchangeRoom
 
       WB = Commands::Builtin::WorldBuilding
       ROUTES = {}
@@ -98,7 +101,7 @@ module YamiMUD
 
       [Endpoints::World, Endpoints::Mapping, Endpoints::Content, Endpoints::Live, Endpoints::Drafts, Endpoints::Stats, Endpoints::Resources, Endpoints::Gear,
        Endpoints::Combat, Endpoints::Vehicles, Endpoints::Environs, Endpoints::Economy, Endpoints::Appearance,
-       Endpoints::Companions, Endpoints::Parties, Endpoints::Notes, Endpoints::Extraction, Endpoints::Territory, Endpoints::Property, Endpoints::Warfare, Endpoints::Construction, Endpoints::Achievements, Endpoints::Presentation, Endpoints::Deployment].each do |m|
+       Endpoints::Companions, Endpoints::Parties, Endpoints::Notes, Endpoints::Extraction, Endpoints::Territory, Endpoints::Property, Endpoints::Warfare, Endpoints::Construction, Endpoints::Achievements, Endpoints::Presentation, Endpoints::Deployment, Endpoints::Logic, Endpoints::EngineRoom, Endpoints::ExchangeRoom].each do |m|
         m::ROUTES.each { |verb, path, method, write| route(verb, path, method, write: write ? true : false) }
       end
 

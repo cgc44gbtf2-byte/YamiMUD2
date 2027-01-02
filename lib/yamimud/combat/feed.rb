@@ -685,7 +685,7 @@ module YamiMUD
       # A ranked foe defeated: a victory line for everyone who saw it.
       # The players who struck a foe in an engagement (its damage table).
       def fought(eng, victim)
-        Array(eng.damage[victim]&.keys).flat_map { |a| listeners(a) }.select { |c| c.is_a?(Character) }.uniq
+        Array(eng.damage[victim]&.keys).flat_map { |a| a.equal?(DEPARTED) ? [] : listeners(a) }.select { |c| c.is_a?(Character) }.uniq
       rescue StandardError
         []
       end

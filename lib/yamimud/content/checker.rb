@@ -135,6 +135,7 @@ module YamiMUD
         # what packs declare for maps (the areas' own records are done above)
         Mapping::Checks.new(world, engine.mapping.defs).definitions.each { |sev, m| add(sev, "maps", m) if m.start_with?("pack:") }
         Environs::Checks.new(engine).definitions.each { |sev, m| add(sev, "environs", m) }
+        Logic::Checker.new(engine).packs.each { |sev, m| add(sev, "logic", m) }
         report = world.integrity_report
         Array(report.is_a?(Hash) ? report.values.flatten : report).each { |m| add("error", "world", m) if m.is_a?(String) }
         missing = world.npcs.flat_map(&:behaviors).uniq.reject { |b| engine.content.get(:behavior, b) }

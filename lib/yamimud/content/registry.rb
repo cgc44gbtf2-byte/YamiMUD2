@@ -17,6 +17,7 @@ module YamiMUD
         map_space map_layer map_marker_type map_marker map_overlay transport_service world_level
         environment_type atmosphere gravity_profile movement_capability exposure environment_trait hull_profile life_support_system
         vehicle_drive combat_environment environment_policy environs_change
+        rule trigger action_script timer trigger_action message_category
       ].freeze
 
       NONE = {}.freeze # (asking for a kind that does not exist must not make one)
@@ -57,7 +58,10 @@ module YamiMUD
       def all(kind) = @defs.fetch(kind.to_sym, NONE).values
       def ids(kind) = @defs.fetch(kind.to_sym, NONE).keys
 
-      def remove_pack(pack)
+      # kinds: only those (and the pack's own kinds stay).
+      def remove_pack(pack, kinds: nil)
+        return @defs.each { |k, h| h.delete_if { |_, d| d.pack == pack } if kinds.include?(k) } if kinds
+
         @defs.each_value { |h| h.delete_if { |_, d| d.pack == pack } }
         @kinds.delete_if { |_, owner| owner == pack }
       end

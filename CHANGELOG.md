@@ -2,6 +2,55 @@
 
 Each system has its own document in [docs/](docs/README.md), with its design, configuration, measured performance and tests.
 
+## 1.1.9 — Triggers, rules and lasting timers
+
+A world can react without code: builders choose from lists what happens when, and packs write the same in Ruby. Beside that, staff can look into the running engine, take content out of one game and into another, and reload parts of a pack. Nothing of it changes a world that does not use it. How it was checked, with the limits: [docs/reports/1.1.9-release.md](docs/reports/1.1.9-release.md).
+
+**Triggers, rules, scripts and timers** ([docs/LOGIC.md](docs/LOGIC.md))
+
+- **Triggers** on 71 events, at rooms, exits, areas, zones, NPCs, things, vehicles, companions, mechanisms, structures, properties, territories, deposits, every player or the world. Those that come before something happens can refuse it. Priority, conditions, cooldowns, limits for each player or for all, chance, and words for success and failure. DSL: `trigger`.
+- **Rules**: conditions with a name, used wherever the engine takes a condition. Conditions have more to ask: `any`, `all` and `not` nested, `compare` of two values, belongings, money, places, companions, vehicles, property and territory, mechanisms, doors, weather, season, and what the event says. DSL: `rule`.
+- **Actions**, about 40 of them, chosen from a list; a list of them happens all together or not at all, also when the last one fails. Lists with a name are scripts. DSL: `action_script`, and `trigger_action` for an action of a pack's own.
+- **Timers that are kept** across a restart, a hot reboot and a reload, of the world, an area, a zone or each thing and player, with four ways to treat the time the server was down. DSL: `timer`. All other timers are as they were.
+- Commands for builders: `trigger`, `rule`, `script`, `timer`. Records are part of an area's draft, as everything else is.
+- The script API has the same services: `act`, `run_script`, `rule?`, `rule_check`, `start_timer` and its companions, `give_item`, `take_item`, `door`, `heal`, `hurt`, `apply_state`, `move_to`, `quest`, `publish_event` and more.
+- An optional pack, `logic_demo`, shows each of them in six small rooms. It is not switched on.
+
+**Looking into the engine** ([docs/OPERATIONS.md](docs/OPERATIONS.md#diagnostics))
+
+- `engine` with `health`, `memory`, `objects`, `timers`, `events`, `storage`, `network`, `snapshot`, `compare` and `diagnostics`, for administrators. Handlers of events can be timed and events followed for a while; a handler that was switched off after failures is listed and can be switched on again.
+- `engine network` shows what each client agreed on, what waits for it and what was wrong with what it sent, and can follow negotiation. What people write, passwords and tokens are never shown.
+
+**Content as files** ([docs/EXCHANGE.md](docs/EXCHANGE.md))
+
+- `content export`, `preview`, `import` and `undo`: areas, zones, single rooms and prototypes, records of every kind, or what a pack has, as JSON or YAML. A preview checks everything and shows conflicts first; areas can get another name; an import is all or nothing, and can be taken back. No accounts, characters or possessions are ever in a file.
+
+**Reloading a part of a pack** ([docs/CONTENT_PACKS.md](docs/CONTENT_PACKS.md#reloading-a-part))
+
+- `reload <pack> check triggers commands` shows what would change, and without `check` does it. Sixteen parts can be reloaded by themselves; what cannot is said.
+
+**Kinds of messages** ([docs/PRESENTATION.md](docs/PRESENTATION.md#kinds-of-messages))
+
+- Every message is of one of 19 kinds, and packs can add more (`message_category`). `messages` hides kinds one does not want or names them for a screen reader; the web client has the same in its settings. Answers and warnings are always shown. Clients that declare `Yami.Message` are told the kind. Telnet stays one stream, in order.
+
+**The Studio** ([docs/STUDIO.md](docs/STUDIO.md#triggers-and-timers))
+
+- Three pages: **Triggers & Timers** with an editor for conditions and actions, a preview that changes nothing and what ran last; **Content Exchange**, also with what uses a thing; **Engine**.
+
+**Settings**: `logic.enabled`, `logic.max_actions`, `logic.max_timers`, `presentation.message_colors`, and `logic_demo.entrance`, read only by that pack. All have defaults.
+
+**New events**: `before_transfer` (can be refused), `examined`, `logic_timer`, `custom_event`, `content_imported`, `content_reloaded`.
+
+**Fixed**
+
+- **Fights kept people in memory.** An NPC that stays where it is remembered whom it had parried, and the record of a fight everybody who was ever part of it, for as long as the fight went on or could be taken up again: whoever fought a training dummy and left stayed in memory with it. So did whoever left the game while sitting, on the way to another room, or with an effect or a state that lasts for hours. A long run with 24 players found it: 372 characters after 25 minutes. Now it is none. What somebody who left had done in a fight still counts towards the whole, as before: the others' parts of a reward do not change.
+- A seat stayed taken when somebody left the game while sitting on it, until the server was restarted: "There is no room on the bench."
+- Asking for a room by coordinates in a map space that does not exist kept a little memory for each such name.
+
+Some of the ideas come from [TeensyMUD](https://github.com/cgc44gbtf2-byte/teensymud-rep); none of its code is used.
+
+**Upgrading from 1.1.3 to 1.1.8:** put this archive in `deployment/engine/inbox`, then `update import YamiMUD-1.1.9-ready.zip`, `update validate 1.1.9`, `update hotboot 1.1.9`. Configuration and data stay as they are.
+
 ## 1.1.8 — Hardening
 
 The engine was searched for what grows without end, and every door of it was given broken and hostile input while others played. What was found is corrected. How it was done, with the measurements: [docs/reports/1.1.8-release.md](docs/reports/1.1.8-release.md).

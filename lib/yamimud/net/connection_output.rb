@@ -107,14 +107,23 @@ module YamiMUD
         return if @wire.empty?
 
         n = @stream.write_nonblock(@wire, exception: false)
-        return if n == :wait_writable || n == :wait_readable
+        return behind(@wire.bytesize) if n == :wait_writable || n == :wait_readable
 
         @wire = @wire.byteslice(n..) || String.new(encoding: Encoding::BINARY)
+        behind(@wire.bytesize) unless @wire.empty?
         close(@close_after_flush) if @close_after_flush && @wire.empty? && sendable_bytes.zero? # (1.0.12: all of it out, then closed)
       rescue IOError, SystemCallError, OpenSSL::SSL::SSLError => e
         @out_buf.clear
         @wire.clear
         close("write error: #{e.class.name}")
+      end
+
+      # The client does not take it as fast as it comes.
+      def behind(bytes)
+        @full += 1
+        @most_waiting = bytes if bytes > @most_waiting
+        @tap&.call(:state, "the client does not keep up: #{bytes} bytes wait")
+        nil
       end
 
       # Moves `limit` raw bytes from the front of @out_buf to @wire, applying

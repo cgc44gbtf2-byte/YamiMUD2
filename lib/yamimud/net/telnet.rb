@@ -51,6 +51,11 @@ module YamiMUD
     MAX_SUBNEG = 32_768
 
     attr_accessor :delegate
+    # Called with (:in or :out, text) for each negotiation while staff trace
+    # this connection (GmcpWatch); nil otherwise.
+    attr_accessor :tap
+    # What the client did that is not Telnet as it should be: {"what" => how often}.
+    def faults = (@faults ||= Hash.new(0))
 
     def self.escape(bytes)
       b = bytes.b
@@ -87,6 +92,9 @@ module YamiMUD
             @state = :sb_iac
           elsif @sb.bytesize < MAX_SUBNEG
             @sb << b
+          elsif !@sb_long
+            @sb_long = true
+            faults["a subnegotiation that is too long"] += 1
           end
         when :sb_iac
           if b == SE
@@ -97,6 +105,7 @@ module YamiMUD
             @state = :sb
           else
             @state = :data
+            faults["a subnegotiation without an end"] += 1
           end
         end
       end
@@ -152,6 +161,7 @@ module YamiMUD
     end
 
     def send_subneg(opt, payload = "")
+      @tap&.call(:out, "SB #{name_of(opt)} (#{payload.to_s.bytesize} bytes)") unless opt == GMCP # (GMCP has a watch of its own)
       @sender.call([IAC, SB, opt].pack("C*") + Telnet.escape(payload.to_s) + [IAC, SE].pack("C*"))
     end
 
@@ -169,7 +179,12 @@ module YamiMUD
       { local: on.(@local), remote: on.(@remote) }
     end
 
+    # An option by its name, for people.
+    def name_of(opt) = NAMES[opt] || "option #{opt}"
+
     private
+
+    VERBS = { WILL => "WILL", WONT => "WONT", DO => "DO", DONT => "DONT" }.freeze
 
     def stringify(h) = h.to_h { |k, v| [k.to_s, v] }
 
@@ -182,12 +197,14 @@ module YamiMUD
         @state = :opt
       when SB
         @sb = String.new(encoding: Encoding::BINARY)
+        @sb_long = false
         @state = :sb
       when AYT then @sender.call("\r\n[yes]\r\n".b)
       end
     end
 
     def negotiate(verb, opt)
+      @tap&.call(:in, "#{VERBS[verb]} #{name_of(opt)}")
       case verb
       when WILL
         if @pending_remote.key?(opt)
@@ -248,9 +265,13 @@ module YamiMUD
     def dispatch_subneg(data)
       return if data.empty?
 
+      @tap&.call(:in, "SB #{name_of(data.getbyte(0))} (#{data.bytesize - 1} bytes)") unless data.getbyte(0) == GMCP
       @delegate&.telnet_subneg(data.getbyte(0), data.byteslice(1..) || "".b)
     end
 
-    def send_cmd(verb, opt) = @sender.call([IAC, verb, opt].pack("C*"))
+    def send_cmd(verb, opt)
+      @tap&.call(:out, "#{VERBS[verb]} #{name_of(opt)}")
+      @sender.call([IAC, verb, opt].pack("C*"))
+    end
   end
 end

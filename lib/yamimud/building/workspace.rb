@@ -400,6 +400,24 @@ module YamiMUD
         n
       end
 
+      # The areas of an import become live together (they were checked
+      # together). {key => the revision that holds how it was, nil for a new one},
+      # filled in `before` as it goes.
+      def install_imports(areas, before, by:, message:)
+        fallback = @world.room(@engine.config["game.start_room"])
+        areas.each_key do |key|
+          live = @world.areas[key]
+          before[key] = live && record(key, live, by: by, kind: "checkpoint", message: "before the #{message}")
+        end
+        # (a way to an area that is not there yet would be dropped: first all
+        # rooms, then the same again with every way)
+        areas.each_value { |a| @world.apply_area(World::Publishing.detached_area(JSON.parse(a.definition_json)), fallback: fallback) } if areas.size > 1
+        areas.each do |key, a|
+          @world.apply_area(a, fallback: fallback)
+          record(key, @world.areas[key], by: by, kind: before[key] ? "publish" : "create", message: message)
+        end
+      end
+
       # Saves the live state as a revision without changing anything.
       def checkpoint(key, by:, message: nil)
         live = @world.areas[key.to_s] or raise ValidationError, "no area '#{key}'"

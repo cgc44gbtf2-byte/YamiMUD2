@@ -53,9 +53,13 @@ module YamiMUD
       # Content packs' record types (replaced on every content load).
       def custom=(types)
         @custom = types.to_h { |name, fields| [name.to_s, fields.to_h { |k, v| [k.to_s, v.to_sym] }] }.freeze
+        @types = nil
       end
 
-      def types = BUILTIN.merge(RPG::RECORD_TYPES).merge(Gear::RECORD_TYPES).merge(Combat::RECORD_TYPES).merge(Vehicles::RECORD_TYPES).merge(Economy::RECORD_TYPES).merge(Appearance::RECORD_TYPES).merge(Companions::RECORD_TYPES).merge(Parties::RECORD_TYPES).merge(Notes::RECORD_TYPES).merge(Extraction::RECORD_TYPES).merge(Territory::RECORD_TYPES).merge(Property::RECORD_TYPES).merge(Warfare::RECORD_TYPES).merge(Construction::RECORD_TYPES).merge(Achievements::RECORD_TYPES).merge(Presentation::RECORD_TYPES).merge(Mapping::Schema::RECORD_TYPES).merge(Environs::RECORD_TYPES).merge(@custom)
+      def types
+        @types ||= BUILTIN.merge(RPG::RECORD_TYPES).merge(Gear::RECORD_TYPES).merge(Combat::RECORD_TYPES).merge(Vehicles::RECORD_TYPES).merge(Economy::RECORD_TYPES).merge(Appearance::RECORD_TYPES).merge(Companions::RECORD_TYPES).merge(Parties::RECORD_TYPES).merge(Notes::RECORD_TYPES).merge(Extraction::RECORD_TYPES).merge(Territory::RECORD_TYPES).merge(Property::RECORD_TYPES).merge(Warfare::RECORD_TYPES).merge(Construction::RECORD_TYPES).merge(Achievements::RECORD_TYPES).merge(Presentation::RECORD_TYPES).merge(Mapping::Schema::RECORD_TYPES).merge(Environs::RECORD_TYPES).merge(Logic::RECORD_TYPES).merge(@custom).freeze
+      end
+
       def type?(type) = types.key?(type.to_s)
       def fields(type) = types.fetch(type.to_s) { raise ValidationError, "unknown record type '#{type}' (#{types.keys.join(', ')})" }
 
@@ -86,6 +90,7 @@ module YamiMUD
         return Achievements.check_record(type.to_s, out) if Achievements::RECORD_TYPES.key?(type.to_s)
         return Mapping::Schema.check_record(type.to_s, out) if Mapping::Schema::RECORD_TYPES.key?(type.to_s)
         return Environs.check_record(type.to_s, out) if Environs::RECORD_TYPES.key?(type.to_s)
+        return Logic.check_record(type.to_s, out) if Logic::RECORD_TYPES.key?(type.to_s)
 
         BUILTIN.key?(type.to_s) ? Gameplay::Rules.check_record(type.to_s, out) : out
       end

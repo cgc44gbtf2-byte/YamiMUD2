@@ -50,6 +50,7 @@ Each writes JSON results (`--out FILE`) and is described in the document it meas
 ```sh
 ruby bench/profile.rb                                # game-loop blocking times
 ruby bench/load.rb                                   # concurrent players (CAPACITY.md)
+ruby bench/workload.rb [--players 24] [--minutes 30] [--hotboot]   # every pack; players come, fight and go while packs are reloaded: answer times, memory, what is left behind (1.1.9)
 ruby bench/world.rb                                  # world building at scale: areas, NPC walkers (WORLD_BUILDING.md)
 KEEP=1 ruby bench/autonomy.rb --seconds 5 --warmup 20   # 25,700 rooms, 10,000 NPCs; KEEP=1 keeps the world for the WORLD_DIR benches (AUTONOMY.md)
 ruby bench/studio.rb WORLD_DIR                       # the Studio at that size (STUDIO.md)
@@ -73,6 +74,35 @@ Without a `banner_file`, a game that goes by the engine's name greets with the Y
 **Policies and terms of service** *(1.1.5)*. `policies` (also `rules`, `tos`) shows them in the game, section by section, and typed instead of an account name it shows them to somebody who has no account yet. The text is [POLICIES.md](POLICIES.md) while the game goes by the engine's name. For a game of your own, name a file in `server.policy_file`: plain text with `## ` before the title of each section. Two things in it only you can say: `server.policy_contact` (whom to ask about personal data) and `server.policy_retention` (how long which data are kept, in a sentence). Until they are set, the section on privacy says that they are not published yet. The server does not ask anybody to accept the policies, and keeps no record of who has read them.
 
 **Staff tools (1.0.14).** `goto` takes builders and admins to a room by id or name, a player (or the start of a name), an NPC or an object (`goto npc sentry`, `goto 2.sentry`). Rooms have no numbers: when several things match, the list is numbered and `goto #2` goes to the second. `where` shows where everyone online is, or every player, NPC and object of a name; `rooms <words | area>` searches rooms. Admins: `restore <player | here | all>` refills every resource, heals injuries, clears combat states and every cooldown (1.0.15), for them and their companions, audited; a pack clears its own timers on the `staff_restored` event.
+
+## Diagnostics
+
+*(1.1.9)* What the running engine is made of, for administrators: the command `engine`, and the Studio's page **Engine**. It only looks; nothing is changed or repaired. Passwords, session tokens and what players write are never in it.
+
+| Command | |
+|---|---|
+| `engine`, `engine health` | the game loop, memory, storage, connections, events, triggers and waiting tasks, each marked good, watch or bad |
+| `engine memory` | the process, Ruby's heap, garbage collection, and the longest lists that the systems hold |
+| `engine objects` | rooms, NPCs, items, vehicles, companions, sessions, fights, effects, entities made and destroyed |
+| `engine timers` | what waits in the scheduler, by kind, and tasks of something that is gone |
+| `engine events` | how many handlers there are and whose; those switched off after failures; those of packs that are gone |
+| `engine events <event>` | who hears an event, in the order they are asked |
+| `engine events measure [<minutes>]`, `top` | times every handler for a while (10 minutes, at most 60), then lists the slowest |
+| `engine events trace <event \| here \| thing \| all>`, `log`, `stop` | follows events: what was published, what it was about, how long it took, who refused it and why |
+| `engine events enable <number>` | a handler that was switched off after failures gets another chance |
+| `engine storage` | waiting writes, the journal's size, what is not saved yet, how long a commit takes |
+| `engine network`, `engine network <player>` | every connection: client, what was agreed on, bytes waiting and held back, lines dropped, protocol errors |
+| `engine network trace <player \| new>` | negotiation, GMCP, and how much comes and goes, for 10 minutes at most. Never what anybody writes ([PROTOCOLS.md](PROTOCOLS.md#watching-gmcp)) |
+| `engine snapshot [<name>]`, `engine compare [<name>] [<name>]` | keeps all numbers; lists those that have changed since, the largest difference first. Twelve are kept until the server restarts |
+| `engine diagnostics [deep]` | looks for what should not be there: tasks and handlers without an owner, lasting timers without an owner, items and NPCs of prototypes that are gone, things that are nowhere, fights that nobody is in, lists that are very long |
+
+**Looking for a leak.** `engine snapshot` when the server has been up for an hour, `engine compare` a day later. Objects and lists should go up and down with the number of players, not only up. `engine memory` says how many megabytes an hour the process has grown. `engine diagnostics deep` also counts characters, sessions and connections that are gone and still in memory; it stops the game for a moment (about a second for a million objects) and can be asked for once in 30 seconds.
+
+**What is slow.** `engine events measure 5`, then `engine events top`. Measuring costs about a microsecond for each handler that runs, and ends by itself. Without it nothing is measured.
+
+**Who may see whom.** As with `gmcp`: an administrator sees players, and nobody sees staff of their own rank or above, except owners. Tracing events and connections is written to the audit log.
+
+`engine` stands beside what was there already: `metrics` and the monitoring address for numbers over time, `world` and `validate` for the world, `storage` for durability.
 
 ## Hot reboot (copyover)
 

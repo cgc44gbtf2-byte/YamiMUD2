@@ -62,10 +62,47 @@ module YamiMUD
             display(ctx)
           end
 
+          # Kinds of messages (Presentation::MessageKinds).
+          r.register("messages", category: "general", abbrev: false, usage: "messages [hide <kind> | show <kind | all> | marks on|off]",
+                                 help: "The kinds of messages there are. Hide the kinds you don't want, such as movement or environment: you still get what you ask for, and warnings. " \
+                                       "'messages marks on' puts the kind before each message, for a screen reader.") do |ctx|
+            messages(ctx)
+          end
+
           r.register("hud", category: "general", usage: "hud",
                             help: "Your status at a glance: where you are, resources, combat, states, mount, companions, party, " \
                                   "equipment ranks, sets and load. 'display hud compact' keeps a line above your prompt.") do |ctx|
             ctx.reply(ctx.engine.presentation.hud.block(ctx.actor, fmt(ctx)))
+          end
+        end
+
+        # -- messages -------------------------------------------------------------------------------------
+
+        def messages(ctx)
+          k = ctx.engine.presentation.kinds
+          me = ctx.actor
+          word, name = ctx.args.downcase.split(/\s+/, 2)
+          hidden = Array(k.prefs(me)["hide"])
+          case word
+          when nil
+            rows = k.all.values.map { |c| [c.name, c.hides ? (hidden.include?(c.id) ? "hidden" : "shown") : "always shown", c.doc] }
+            marks = k.prefs(me)["marks"] ? "Each message begins with its kind ('messages marks off')." : "'messages marks on' puts the kind before each message."
+            ctx.reply([fmt(ctx).header("Messages"), Views.table(rows, %w[kind you what\ it\ is], viewer: me), "'messages hide <kind>' and 'messages show <kind>' change it. What you ask for and warnings are always shown.", marks].join("\n"))
+          when "hide", "show"
+            ctx.usage! if name.nil?
+            if word == "show" && name == "all"
+              k.set!(me, hide: [])
+              return ctx.reply(fmt(ctx).success("You get every kind of message."))
+            end
+            c = k.find(name) or ctx.fail!("There is no kind of message called #{name}. 'messages' lists them.")
+            ctx.fail!("#{c.name} messages are always shown.") if word == "hide" && !c.hides
+            k.set!(me, hide: word == "hide" ? hidden + [c.id] : hidden - [c.id])
+            ctx.reply(fmt(ctx).success(word == "hide" ? "#{c.name} messages are hidden now. You still get answers to your commands, and warnings." : "You get #{c.name.downcase} messages again."))
+          when "marks", "mark", "labels"
+            on = { "on" => true, "off" => false }.fetch(name) { ctx.usage! }
+            k.set!(me, marks: on)
+            ctx.reply(fmt(ctx).success(on ? "Each message you did not ask for begins with its kind." : "Messages no longer begin with their kind."))
+          else ctx.usage!
           end
         end
 

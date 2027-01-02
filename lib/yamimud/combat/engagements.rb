@@ -151,6 +151,7 @@ module YamiMUD
 
       def remember_fight(actor, eng)
         now = clock_now
+        (@fought ||= {}.compare_by_identity)[actor] = now # (#tidy)
         # (nothing kept for the fallen, the departed or the long past)
         @remembered.delete_if { |a, (at, _)| now - at > CARRY_SECONDS || a.world.nil? || !alive?(a) }
         return if actor.world.nil? || !alive?(actor)
@@ -162,7 +163,7 @@ module YamiMUD
         at, old = @remembered.delete(actor)
         return unless old && !old.equal?(eng) && clock_now - at <= CARRY_SECONDS && alive?(actor)
 
-        done = (eng.instance_variable_get(:@carried) || eng.instance_variable_set(:@carried, {}))
+        done = eng.carried
         carry = lambda do |victim, attacker, n|
           key = [old.id, victim.object_id, attacker.object_id]
           next if done[key]

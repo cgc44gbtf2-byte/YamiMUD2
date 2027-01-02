@@ -265,7 +265,7 @@ module YamiMUD
         [Commands::Builtin::General, Commands::Builtin::Interface, Commands::Builtin::Movement, Commands::Builtin::Objects,
          Commands::Builtin::Communication, Commands::Builtin::Building, Commands::Builtin::StaffTools, Commands::Builtin::Admin,
          Commands::Builtin::DeploymentCommands,
-         Commands::Builtin::WorldBuilding, Commands::Builtin::Mapping].each do |mod|
+         Commands::Builtin::WorldBuilding, Commands::Builtin::Mapping, Commands::Builtin::Logic, Commands::Builtin::EngineCommand, Commands::Builtin::ExchangeCommand].each do |mod|
           mod.register(@commands)
         end
         Commands::Builtin::GameplayCommands.register(@commands) unless config["world.gameplay"] == false

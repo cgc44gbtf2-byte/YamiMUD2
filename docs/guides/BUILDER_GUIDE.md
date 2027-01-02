@@ -35,6 +35,10 @@ Lakes, seas and what lies under them, heights, orbits, stations and moons, and w
 
 Autonomous NPCs with needs and occupations, dialogue, mechanisms and spreading conditions: [Autonomy](../AUTONOMY.md).
 
+## Making things happen
+
+A bell that rings when somebody comes in, a door that opens for members, a mill that grinds through the night: [Triggers, rules, scripts and timers](../LOGIC.md) *(1.1.9)*, chosen from lists under **Triggers & Timers** in the Studio. In the game: `help triggers`. To keep an area as a file or give it to another game: [World content as files](../EXCHANGE.md).
+
 ## Game systems
 
 Each system has a designer in the Studio and a document covering its data: [RPG](../RPG.md), [Resources](../RESOURCES.md), [Equipment](../EQUIPMENT.md), [Advancement](../ADVANCEMENT.md), [Ascension](../ASCENSION.md), [Skills](../SKILLS.md), [Combat](../COMBAT.md), [Vehicles](../VEHICLES.md), [Economy](../ECONOMY.md), [Appearance](../APPEARANCE.md), [Effects](../EFFECTS.md), [Companions](../COMPANIONS.md).

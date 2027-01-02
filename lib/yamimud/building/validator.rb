@@ -19,10 +19,22 @@ module YamiMUD
       BUILTIN_ROOM_FLAGS = %w[dark safe private solitary no_npc no_teleport no_recall no_map no_weather no_build
                               indoors no_entry isolated vehicle_interior].freeze
 
-      def initialize(engine)
+      # also: areas that become live together with the one that is checked
+      # ({key => Area}), geo: the geography that will be then (an import).
+      def initialize(engine, also: {}, geo: nil)
         @engine = engine
         @world = engine.world
         @content = engine.content
+        @also = also
+        @next_geo = geo
+      end
+
+      def find_room(ref) = @area.rooms[ref] || found(ref, :rooms) { @world.room(ref) }
+      def find_proto(ref) = @area.prototypes[ref] || found(ref, :prototypes) { @world.prototype(ref) }
+
+      def found(ref, what)
+        a = @also.empty? ? nil : @also[ref.to_s.split(":", 2).first]
+        a ? a.public_send(what)[ref] : yield
       end
 
       # Flags a room may have: the engine's own, those packs declare
@@ -46,7 +58,7 @@ module YamiMUD
         @area = area
         limit = (@engine.config["world.max_draft_rooms"] || 5000).to_i
         @errors << "#{area.rooms.size} rooms exceed world.max_draft_rooms (#{limit})" if area.rooms.size > limit
-        @errors << "parent zone '#{area.parent}' does not exist" if area.parent && !@world.geography.key?(area.parent)
+        @errors << "parent zone '#{area.parent}' does not exist" if area.parent && !(@next_geo || @world.geography).key?(area.parent)
         # (an area of prototypes or records alone is fine: packs keep item
         # and NPC definitions in one)
         @warnings << "area has no rooms" if area.rooms.empty? && area.prototypes.empty? && area.records.to_h.empty?
@@ -58,12 +70,13 @@ module YamiMUD
         check_reachability
         check_map
         sort_findings(Environs::Checks.new(@engine).area(@area))
+        sort_findings(Logic::Checker.new(@engine, also: @also).area(@area))
         Report.new(@errors, @warnings, @infos)
       end
 
       # The maps of an area (Mapping::Checks), and its map records.
       def check_map
-        checks = Mapping::Checks.new(@world, @engine.mapping.defs, lookup: ->(id) { @area.rooms[id] || @world.room(id) })
+        checks = Mapping::Checks.new(@world, @engine.mapping.defs, lookup: ->(id) { find_room(id) })
         sort_findings(checks.area(@area))
         (@area.records || {}).each do |type, recs|
           next unless Mapping::Schema::RECORD_TYPES.key?(type) && recs.is_a?(Hash)
@@ -127,6 +140,7 @@ module YamiMUD
         check_records(geo.records, "global ")
         checks = Mapping::Checks.new(@world, @engine.mapping.defs)
         @infos = []
+        sort_findings(Logic::Checker.new(@engine).geography(geo))
         [["global ", geo.records], *geo.zones.each_value.map { |z| ["zone #{z.key}: ", z.records] }].each do |where, recs|
           Mapping::Schema::KINDS.each { |t| (recs[t] || {}).each { |id, rec| sort_findings(checks.record(t, id, Records.check(t, rec), where)) } }
         rescue ValidationError
@@ -172,7 +186,7 @@ module YamiMUD
         case type
         when "shop"
           Array(rec["sells"]).each do |ref|
-            p = @area.prototypes[ref] || @world.prototype(ref)
+            p = find_proto(ref)
             if p.nil? then @warnings << "#{label}: sells #{ref}, which is not a known prototype"
             # dealers sell vehicle prototypes (docs/VEHICLES.md, "vehicle buy")
             elsif p.kind != "item" && p.kind != "vehicle" then @errors << "#{label}: sells #{ref}, which is not an item or a vehicle"
@@ -194,8 +208,8 @@ module YamiMUD
         end
       end
 
-      def room?(ref) = @area.rooms.key?(ref) || !@world.room(ref).nil?
-      def proto?(ref) = @area.prototypes.key?(ref) || !@world.prototype(ref).nil?
+      def room?(ref) = !find_room(ref).nil?
+      def proto?(ref) = !find_proto(ref).nil?
 
       def check_env(env, where)
         if (t = env["terrain"]) && !terrain?(t)
@@ -209,7 +223,7 @@ module YamiMUD
         end
       end
 
-      def terrain?(id) = id == "default" || @content.get(:terrain, id) || (@geo || @world.geography).terrains.key?(id)
+      def terrain?(id) = id == "default" || @content.get(:terrain, id) || (@geo || @next_geo || @world.geography).terrains.key?(id)
 
       def check_rooms
         flags = Validator.room_flags(@content, @engine)
@@ -245,7 +259,7 @@ module YamiMUD
         end
         return if ex.one_way? || ex.dynamic?
 
-        target = @area.rooms[ex.to] || @world.room(ex.to)
+        target = find_room(ex.to)
         return unless target
         return if target.exits.each_value.any? { |back| back.to == room.id }
 
@@ -384,7 +398,7 @@ module YamiMUD
         # look at exits from other areas.
         wanted = orphans.to_h { |id| [id, true] }
         prefix = "#{@area.key}:"
-        @world.areas.values.each do |a|
+        (@world.areas.values.reject { |a| @also.key?(a.key) } + @also.values).each do |a|
           next if a.key == @area.key
 
           a.rooms.values.each_with_index do |r, i|

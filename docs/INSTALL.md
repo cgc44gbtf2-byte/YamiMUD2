@@ -13,7 +13,7 @@ sudo install -d -o yamimud -g yamimud /opt/yamimud
 Then put the engine into `/opt/yamimud`, in one of two ways:
 
 - from your repository: `sudo -u yamimud git clone https://github.com/OWNER/REPOSITORY /opt/yamimud` (a private one asks for a GitHub login);
-- from the release's ZIP: `unzip YamiMUD-1.1.8-ready.zip && sudo cp -a YamiMUD/. /opt/yamimud/ && sudo chown -R yamimud: /opt/yamimud`
+- from the release's ZIP: `unzip YamiMUD-1.1.9-ready.zip && sudo cp -a YamiMUD/. /opt/yamimud/ && sudo chown -R yamimud: /opt/yamimud`
 
 The settings are in `/opt/yamimud/config/yamimud.yml` ([configuration](OPERATIONS.md#configuration)).
 
@@ -83,8 +83,8 @@ Log in, make an account and a character, and type `bootstrap` and the token. The
 
    ```
    update import new.zip
-   update validate 1.1.8
-   update hotboot 1.1.8
+   update validate 1.1.9
+   update hotboot 1.1.9
    ```
 
 Nobody is disconnected. `update rollback --hotboot` goes back. Do not use `git pull` in the folder: the game runs from `releases/`, so it would change nothing but the copy that the first start was made from. Everything about updates is in [DEPLOYMENT.md](DEPLOYMENT.md).

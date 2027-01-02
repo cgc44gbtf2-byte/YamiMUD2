@@ -364,22 +364,22 @@ async function showZone(key) {
 // Every system, grouped; searchable, with favourites and recently opened
 // editors. TABS keeps the order and labels every older caller knows.
 const TABS = [["map", "Map"], ["objects", "Objects"], ["npcs", "NPCs"], ["dialogue", "Dialogue"], ["quests", "Quests"],
-  ["mechanisms", "Mechanisms"], ["environment", "Environment"], ["statistics", "Statistics"], ["skills", "Skills"],
+  ["mechanisms", "Mechanisms"], ["logic", "Triggers & Timers"], ["environment", "Environment"], ["statistics", "Statistics"], ["skills", "Skills"],
   ["resources", "Resources"], ["equipment", "Equipment"], ["combat", "Combat"], ["vehicles", "Vehicles & Mounts"], ["environs", "Water, Air & Space"], ["economy", "Economy"],
-  ["appearance", "Appearance"], ["companions", "Companions"], ["parties", "Parties"], ["notes", "Notes & Boards"], ["extraction", "Extraction"], ["territory", "Territory"], ["property", "Property"], ["warfare", "Faction Warfare"], ["construction", "Construction"], ["achievements", "Achievements & Rankings"], ["presentation", "Presentation"], ["drafts", "Drafts"], ["deployment", "Updates & Deployment"]];
+  ["appearance", "Appearance"], ["companions", "Companions"], ["parties", "Parties"], ["notes", "Notes & Boards"], ["extraction", "Extraction"], ["territory", "Territory"], ["property", "Property"], ["warfare", "Faction Warfare"], ["construction", "Construction"], ["achievements", "Achievements & Rankings"], ["presentation", "Presentation"], ["drafts", "Drafts"], ["exchange", "Content Exchange"], ["engine", "Engine"], ["deployment", "Updates & Deployment"]];
 const VIEWS = { map: () => viewMap(), objects: () => viewObjects(), npcs: () => viewNpcs(), dialogue: () => viewDialogue(), quests: () => viewQuests(),
-  mechanisms: () => viewMechanisms(), environment: () => viewEnvironment(), statistics: () => viewStatistics(), skills: () => viewSkills(), resources: () => viewResources(),
+  mechanisms: () => viewMechanisms(), logic: () => viewLogic(), environment: () => viewEnvironment(), statistics: () => viewStatistics(), skills: () => viewSkills(), resources: () => viewResources(),
   equipment: () => viewEquipment(), combat: () => viewCombat(), vehicles: () => viewVehicles(), environs: () => viewEnvirons(), economy: () => viewEconomy(),
-  appearance: () => viewAppearance(), companions: () => viewCompanions(), parties: () => viewParties(), notes: () => viewNotes(), extraction: () => viewExtraction(), territory: () => viewTerritory(), property: () => viewProperty(), warfare: () => viewWarfare(), construction: () => viewConstruction(), achievements: () => viewAchievements(), presentation: () => viewPresentation(), drafts: () => viewDrafts(), deployment: () => viewDeployment() };
+  appearance: () => viewAppearance(), companions: () => viewCompanions(), parties: () => viewParties(), notes: () => viewNotes(), extraction: () => viewExtraction(), territory: () => viewTerritory(), property: () => viewProperty(), warfare: () => viewWarfare(), construction: () => viewConstruction(), achievements: () => viewAchievements(), presentation: () => viewPresentation(), drafts: () => viewDrafts(), exchange: () => viewExchange(), engine: () => viewEngine(), deployment: () => viewDeployment() };
 const NAV = [
-  ["World building", [["map", "◫", "Rooms, exits and placements on the map"], ["environment", "☁", "Terrains, climates, calendars"], ["mechanisms", "⚙", "Doors, levers, traps and machines"]]],
+  ["World building", [["map", "◫", "Rooms, exits and placements on the map"], ["environment", "☁", "Terrains, climates, calendars"], ["mechanisms", "⚙", "Doors, levers, traps and machines"], ["logic", "⚡", "What happens when something happens: triggers, conditions, actions and timers"]]],
   ["Content creation", [["objects", "◇", "Object prototypes"], ["npcs", "☺", "NPC prototypes and live NPCs"], ["dialogue", "❝", "Conversation trees"], ["quests", "✦", "Quest definitions"], ["notes", "✎", "Notes, boards and moderation"]]],
   ["Character systems", [["statistics", "Σ", "Statistics, ranks and modifiers"], ["skills", "⚔", "Skills, techniques, trainers and progression"], ["appearance", "☻", "Appearance, effects and scenes"], ["companions", "♞", "Companions, bonds and growth"], ["parties", "⚇", "Parties and shared rewards"], ["achievements", "★", "Achievements, titles, records, leaderboards and seasons"]]],
   ["Combat and gameplay", [["combat", "⚔", "Attacks, defences and simulation"], ["equipment", "⛨", "Equipment, sets, upgrades and loot"], ["vehicles", "⛵", "Vehicles and mounts"], ["environs", "≈", "What places do to people; hulls, air, gravity and older areas"]]],
   ["Economy and resources", [["economy", "¤", "Currencies, shops and markets"], ["resources", "♦", "Resources and pools"], ["extraction", "⛏", "Deposits, gathering and yields"]]],
   ["Organizations and warfare", [["territory", "⚑", "Territories, claims and objectives"], ["property", "⌂", "Properties, estates and permissions"], ["warfare", "⚔", "Factions, diplomacy, wars, objectives and supplies"], ["construction", "⌂", "Blueprints, projects, structures and their owners"]]],
   ["Presentation", [["presentation", "▣", "Themes, messages, help, prompts and previews"]]],
-  ["Administration", [["drafts", "⇪", "Drafts, review, publishing and history"], ["deployment", "↻", "GitHub live updates, staged validation, copyover and rollback"]]]
+  ["Administration", [["drafts", "⇪", "Drafts, review, publishing and history"], ["exchange", "⇄", "World content as files, what uses what, and parts of packs reloaded"], ["engine", "♥", "Health, memory, events, connections and a look for trouble"], ["deployment", "↻", "GitHub live updates, staged validation, copyover and rollback"]]]
 ];
 const TAB_LABEL = Object.fromEntries(TABS);
 // A symbol as a letter: iPhones, iPads and Macs draw some of them as colored
@@ -5115,4 +5115,311 @@ async function viewDeployment() {
         ["ID", "Release", "Category", "State", "By", "Started"])
       : UI.empty("No deployment history recorded yet.")
   );
+}
+
+// ---------------------------------------------------------------- triggers, rules, scripts and timers
+// Definitions are records of an area, a zone or the whole game and go through
+// the drafts like all others. The editor builds conditions and actions from
+// lists; the server checks every change and says in words what it means.
+const LOGIC_TYPES = { triggers: ["trigger", "trigger"], rules: ["rule", "rule"], scripts: ["action_script", "script"], timers: ["timer", "timer"] };
+const LOGIC_NEW = { trigger: { on: "enter", do: [{ tell: "..." }] }, rule: { when: { flag: "member" } }, action_script: { do: [{ tell: "..." }] }, timer: { every: "10m", do: [{ tell: "..." }] } };
+const logicFail = (out, e) => clear(out).append(el("p", { class: "error" }, e.message || String(e)));
+const logicTabs = (views, key, tab) => el("div", { class: "toolbar" }, ...views.map(([id, label]) => el("button", { class: "tool" + (S[key] === id ? " active" : ""), "aria-pressed": String(S[key] === id), onclick: () => { S[key] = id; showTab(tab); } }, label)));
+const logicTable = (head, rows) => el("div", { class: "dt-scroll" }, el("table", {}, el("tr", {}, ...head.map((h) => el("th", {}, h))), ...rows.map((r) => el("tr", {}, ...r.map((c) => el("td", {}, c === null || c === undefined ? "" : c))))));
+const logicTime = (s) => (s === null || s === undefined ? "-" : s >= 86400 ? `${(s / 86400).toFixed(1)} d` : s >= 3600 ? `${(s / 3600).toFixed(1)} h` : s >= 60 ? `${Math.round(s / 6) / 10} min` : `${Math.round(s * 10) / 10} s`);
+
+async function viewLogic() {
+  const v = clear($("view")); S.logicView = S.logicView || "triggers";
+  v.append(logicTabs([["triggers", "Triggers"], ["rules", "Rules"], ["scripts", "Scripts"], ["timers", "Timers"], ["running", "Running timers"], ["try", "Try a condition"], ["journal", "What ran"], ["words", "Reference"]], "logicView", "logic"));
+  const body = el("div"); v.append(body);
+  const w = S.logicWords = S.logicWords || await get("/api/logic/words");
+  const d = S.logicDefs = await get("/api/logic/defs");
+  if (!d.enabled) body.append(el("p", { class: "warn" }, "Switched off in the configuration (logic.enabled): triggers don't run and timers wait."));
+  if (LOGIC_TYPES[S.logicView]) return logicList(body, d, w, ...LOGIC_TYPES[S.logicView]);
+  return ({ running: logicRunning, try: logicTry, journal: logicJournal, words: logicReference })[S.logicView](body, d, w);
+}
+// "area:mill" -> "mill", as the records' place is called everywhere else.
+const logicWhere = (origin) => (origin.startsWith("area:") ? origin.slice(5) : origin);
+function logicList(body, d, w, type, word) {
+  const defs = d.draft || d.live; const live = Object.fromEntries(d.live[type].map((x) => [x.key, x]));
+  const find = el("input", { type: "search", placeholder: `Find a ${word}`, "aria-label": `Find a ${word}`, value: S.logicFind || "" }); const out = el("div");
+  body.append(el("p", { class: "muted" }, { trigger: "What happens when something happens: on an event, at a place or thing, if a condition holds.", rule: "Conditions with a name. Triggers, ways, shops, quests and equipment can ask for them.", action_script: "Lists of actions with a name, for triggers and timers.", timer: "Actions at a time. They go on after a restart." }[type] +
+    (d.draft ? " Shown as it will be once the open drafts are published." : "")));
+  if ((defs.problems || []).length) body.append(el("ul", { role: "alert" }, ...defs.problems.map((p) => el("li", { class: "error" }, p))));
+  body.append(el("div", { class: "toolbar" }, el("button", { class: "primary", onclick: () => logicEditor(type, null, S.area || d.areas[0] || "global", LOGIC_NEW[type]) }, `+ New ${word}`), find), out);
+  const what = (x) => ({ trigger: () => [el("strong", {}, x.on), " ", el("span", { class: "muted" }, (x.attach || []).join(", ") || "given to things by name")], timer: () => [x.at ? `once, ${x.at}` : x.every ? `every ${x.every}` : `after ${x.after}`, el("span", { class: "muted" }, ` ${x.owner === "entity" ? "for each thing it is started for" : ""}`)],
+    action_script: () => [`${(x.do || []).length} action${(x.do || []).length === 1 ? "" : "s"}`], rule: () => [el("span", { class: "muted" }, JSON.stringify(x.when).slice(0, 110))] }[type])();
+  const state = (x) => { const l = live[x.key]; if (!l) return el("span", { class: "status draft warn" }, "not published"); if (type === "trigger") return el("span", { class: `status ${l.off || x.enabled === false ? "warn" : "ok"}`, title: l.off ? [l.off.why, l.off.by].filter(Boolean).join(", ") : "" }, l.off ? "switched off" : x.enabled === false ? "off" : "on"); if (type === "timer") return el("span", { class: `status ${l.running ? "ok" : ""}` }, l.running ? l.running.state : "not started"); return ""; };
+  const draw = () => {
+    S.logicFind = find.value; const t = find.value.trim().toLowerCase(); const list = defs[type].filter((x) => !t || JSON.stringify(x).toLowerCase().includes(t)).sort((a, b) => a.key.localeCompare(b.key)); clear(out);
+    if (!list.length) { out.append(UI.empty(t ? `No ${word} like that.` : `There are no ${word}s yet.`)); return; }
+    out.append(logicTable([word, "what", "from", "state", "ran", ""], list.slice(0, 500).map((x) => { const own = !x.origin.startsWith("pack:"); const { id, key, origin, off, count, running, code, ...data } = x; const c = live[x.key] && live[x.key].count;
+      return [el("span", {}, x.key, x.name ? el("span", { class: "muted" }, ` ${x.name}`) : "", code ? el("span", { class: "chip", title: "It also runs code of the pack" }, "code") : ""), el("span", {}, ...[].concat(what(x))), el("span", { class: "chip" }, origin), state(x),
+        c ? el("span", { title: `${c.errors} failures, ${(c.checked ? c.ms / c.checked : 0).toFixed(2)} ms on average` }, `${c.runs} of ${c.checked}`) : "",
+        el("span", {}, own || d.can_edit ? el("button", { "aria-label": `${own ? "Edit" : "Change"} ${x.key}`, title: own ? "" : "Makes a record of this game's own that takes the place of the pack's", onclick: () => logicEditor(type, own ? id : null, own ? logicWhere(origin) : "global", data, own ? {} : { id }) }, own ? "Edit" : "Change") : "",
+          type === "trigger" && live[x.key] ? el("button", { onclick: async () => { await api("/api/logic/switch", { trigger: x.key, on: !!live[x.key].off }); showTab("logic"); } }, live[x.key].off ? "Switch on" : "Switch off") : "",
+          el("button", { onclick: () => { S.logicView = "journal"; S.logicName = x.key; showTab("logic"); } }, "Runs"))]; })));
+  };
+  find.addEventListener("input", draw); draw();
+}
+
+// -- conditions: groups of parts that can hold groups
+function condParse(c) {
+  if (c === undefined || c === null || c === true) return { op: "all", items: [] };
+  if (Array.isArray(c)) return { op: "all", items: c.map(condPart) };
+  const p = condPart(c);
+  return p.op ? p : { op: "all", items: [p] };
+}
+const COND_MORE = ["min", "max", "of", "max_at_least", "state", "room"];
+// What may stand beside a condition, with an example.
+const COND_WITH = { stat: "min=20", rank: "min=C", resource: "min=10", faction: "min=100", reputation: "min=100", quest: "state=active", skill: "min=200", has: "min=2", place: "min=30", mechanism: "state=open", exit: "state=closed" };
+function condPart(c) {
+  if (c === true || c === false) return { key: "always", value: c, more: {} };
+  const keys = Object.keys(c || {}); const main = keys.filter((k) => !COND_MORE.includes(k)); const more = Object.fromEntries(keys.filter((k) => COND_MORE.includes(k)).map((k) => [k, c[k]]));
+  if (main.length !== 1) return { op: "all", items: main.map((k) => condPart({ [k]: c[k], ...more })) };
+  const k = main[0];
+  if ((k === "all" || k === "any") && Array.isArray(c[k])) return { op: k, items: c[k].map(condPart) };
+  if (k === "not") { const p = condPart(c[k]); return p.op === "any" ? { op: "none", items: p.items } : { op: "none", items: [p] }; }
+  return { key: k, value: c[k], more };
+}
+function condJson(n) {
+  if (!n.op) return { [n.key]: n.value, ...n.more };
+  const l = n.items.map(condJson).filter((x) => x !== undefined);
+  if (!l.length) return undefined;
+  if (n.op === "none") return { not: l.length === 1 ? l[0] : { any: l } };
+  return l.length === 1 ? l[0] : { [n.op]: l };
+}
+const jsonText = (v) => (v === undefined || v === null ? "" : typeof v === "string" ? v : JSON.stringify(v));
+// What was typed: JSON where it is JSON, a list where commas divide it, a number, else the words.
+function typed(t, kind) {
+  const s = t.trim(); if (s === "") return undefined;
+  if (/^[[{"]/.test(s)) return JSON.parse(s);
+  if (kind === "number" || /^-?\d+(\.\d+)?$/.test(s)) return Number(s);
+  if (s === "true" || s === "false") return s === "true";
+  return ["texts", "places", "items"].includes(kind) && s.includes(",") ? s.split(",").map((x) => x.trim()).filter(Boolean) : s;
+}
+function textIn(value, set, opts = {}) {
+  const i = el(opts.rows ? "textarea" : "input", { rows: opts.rows, value: jsonText(value), placeholder: opts.hint || "", "aria-label": opts.label || "", list: opts.list, title: opts.title || "" });
+  i.addEventListener("input", () => { try { set(opts.plain ? i.value : typed(i.value, opts.kind)); i.removeAttribute("aria-invalid"); } catch (e) { i.setAttribute("aria-invalid", "true"); } });
+  return i;
+}
+const pickIn = (list, value, set, label) => el("select", { "aria-label": label, onchange: (ev) => set(ev.target.value) }, ...list.map(([v, t]) => el("option", { value: v, selected: v === value }, t)));
+function condEditor(value, set, w) {
+  const root = condParse(value); const box = el("div", { class: "cond" });
+  const done = () => set(condJson(root)); const redraw = () => { clear(box).append(group(root, null)); done(); };
+  const kinds = Object.entries(w.conditions).filter(([k]) => !["all", "any", "not"].includes(k)).map(([k, x]) => [k, `${k.replace(/_/g, " ")} – ${x.doc}`]);
+  const leaf = (n, parent) => {
+    const kind = (w.conditions[n.key] || {}).kind || "any"; const row = el("div", { class: "row cond-part" });
+    row.append(pickIn(kinds.some(([k]) => k === n.key) ? kinds : [[n.key, `${n.key} (unknown)`], ...kinds], n.key, (k) => { n.key = k; n.value = k === "compare" ? ["stat.strength", ">=", 10] : w.conditions[k].kind === "bool" ? true : ""; n.more = {}; redraw(); }, "What is asked"));
+    if (n.key === "compare") {
+      const v = Array.isArray(n.value) ? n.value : [(n.value || {}).left, (n.value || {}).op, (n.value || {}).right]; n.value = v; const put = (i) => (x) => { v[i] = x === undefined ? "" : x; done(); };
+      row.append(textIn(v[0], put(0), { label: "Value", list: "logic-values", hint: "stat.strength" }), pickIn(Object.entries(w.operators).map(([k, t]) => [k, t]), v[1], put(1), "Comparison"), textIn(v[2], put(2), { label: "Compared with", hint: "20", kind: ["in", "not_in"].includes(v[1]) ? "texts" : "" }));
+    } else if (kind === "bool") row.append(pickIn([["true", "yes"], ["false", "no"]], String(n.value), (x) => { n.value = x === "true"; done(); }, "Yes or no"));
+    else row.append(textIn(n.value, (x) => { n.value = x === undefined ? "" : x; done(); }, { label: `${n.key}`, kind, hint: { items: "mill:sack", places: "area:mill", numbers: "{\"crowns\": 50}", hash: "{\"visits\": 3}", cond: "{\"flag\": \"member\"}" }[kind] || "" }));
+    if (COND_WITH[n.key] || Object.keys(n.more).length) row.append(textIn(Object.entries(n.more).map(([k, x]) => `${k}=${x}`).join(" "), (t) => { n.more = Object.fromEntries(String(t || "").split(/\s+/).map((x) => x.split("=")).filter((x) => x.length === 2 && COND_MORE.includes(x[0]) && x[1] !== "").map(([k, x]) => [k, typed(x)])); done(); }, { label: "More", hint: COND_WITH[n.key] || "", title: "min, max, of, state, room: as min=2 or state=open", plain: true }));
+    row.append(el("button", { class: "ghost icon", "aria-label": "Remove this part", title: "Remove", onclick: () => { parent.items.splice(parent.items.indexOf(n), 1); redraw(); } }, "✕"));
+    return row;
+  };
+  const group = (g, parent) => el("fieldset", { class: "cond-group" }, el("legend", {}, pickIn([["all", "all of these hold"], ["any", "one of these holds"], ["none", "none of these holds"]], g.op, (x) => { g.op = x; redraw(); }, "How the parts go together"),
+    parent ? el("button", { class: "ghost icon", "aria-label": "Remove this group", title: "Remove the group", onclick: () => { parent.items.splice(parent.items.indexOf(g), 1); redraw(); } }, "✕") : ""),
+  ...g.items.map((x) => (x.op ? group(x, g) : leaf(x, g))), g.items.length ? "" : el("p", { class: "muted" }, "No condition: it always holds."),
+  el("div", { class: "row" }, el("button", { onclick: () => { g.items.push({ key: "flag", value: "", more: {} }); redraw(); } }, "+ part"), el("button", { onclick: () => { g.items.push({ op: "any", items: [] }); redraw(); } }, "+ group")));
+  box.append(group(root, null));
+  return box;
+}
+
+// -- actions: one after the other; "if" holds lists of its own
+function actionEditor(value, set, w, depth = 0) {
+  const list = Array.isArray(value) ? value.map((a) => JSON.parse(JSON.stringify(a))) : []; const box = el("div", { class: "acts" }); const specs = Object.fromEntries(w.actions.map((a) => [a.name, a]));
+  const done = () => set(list.length ? list : undefined); const redraw = () => { draw(); done(); };
+  const fresh = (n) => ({ cond: {}, lists: [[]], bool: true, number: 1, json: {}, role: "subject" }[specs[n].args] ?? "");
+  const one = (a, i) => {
+    const name = Object.keys(a).find((k) => specs[k]) || "tell"; const sp = specs[name]; const put = (k, x) => { if (x === undefined || x === "") delete a[k]; else a[k] = x; done(); };
+    const move = (to) => { const [x] = list.splice(i, 1); list.splice(to, 0, x); redraw(); };
+    const head = el("div", { class: "row" }, el("span", { class: "muted" }, `${i + 1}.`), pickIn(w.actions.map((x) => [x.name, `${x.name.replace(/_/g, " ")} – ${x.doc}${x.admin ? " (administrators)" : ""}`]), name, (n) => { list[i] = { [n]: fresh(n) }; redraw(); }, "Action"));
+    if (name === "if") head.append("");
+    else if (sp.args === "bool") head.append(pickIn([["true", "yes"], ["false", "no"]], String(a[name]), (x) => put(name, x === "true"), name));
+    else head.append(textIn(a[name], (x) => { a[name] = x === undefined ? "" : x; done(); }, { label: name, plain: sp.args === "text", kind: sp.args, hint: { text: "Words. %{actor}, %{subject}, %{room}, %{event.x}", proto: "mill:sack", room: "mill:yard", way: "mill:yard/north", role: "subject, target or item", json: "{\"crowns\": 5}", lists: "[[...], [...]]" }[sp.args] || "" }));
+    head.append(el("button", { class: "ghost icon", "aria-label": "Up", disabled: i === 0, onclick: () => move(i - 1) }, "↑"), el("button", { class: "ghost icon", "aria-label": "Down", disabled: i === list.length - 1, onclick: () => move(i + 1) }, "↓"), el("button", { class: "ghost icon", "aria-label": "Remove this action", onclick: () => { list.splice(i, 1); redraw(); } }, "✕"));
+    const more = el("details", { open: Object.keys(a).length > 1 && name !== "if" }, el("summary", {}, "More"), el("div", { class: "row" }, ...Object.entries(sp.opts || {}).filter(([k]) => !(name === "if" && ["then", "else"].includes(k))).map(([k, doc]) => el("label", { title: doc }, `${k} `, textIn(a[k], (x) => put(k, x), { label: k, title: doc }))),
+      ...Object.entries(w.common).map(([k, doc]) => el("label", { title: doc }, `${k === "when" ? "only if" : k} `, textIn(a[k], (x) => put(k, x), { label: k, title: doc, hint: k === "when" ? "{\"flag\": \"member\"}" : "100" })))));
+    const inner = name === "if" && depth < 4 ? el("div", { class: "acts-inner" }, condEditor(a.if, (c) => { a.if = c === undefined ? { always: true } : c; done(); }, w), el("p", { class: "muted" }, "then"), actionEditor(a.then, (x) => put("then", x), w, depth + 1), el("p", { class: "muted" }, "else"), actionEditor(a.else, (x) => put("else", x), w, depth + 1)) : "";
+    return el("div", { class: "act" }, head, inner, more);
+  };
+  const draw = () => clear(box).append(...list.map(one), el("button", { onclick: () => { list.push({ tell: "" }); redraw(); } }, "+ action"));
+  draw(); return box;
+}
+
+// -- the editor
+function logicEditor(type, id, where, data, opts = {}) {
+  const w = S.logicWords; const word = type === "action_script" ? "script" : type; let h = JSON.parse(JSON.stringify(data || {})); let busy = null;
+  const said = el("div", { role: "status", class: "logic-said" }); const out = el("div", { role: "status" }); const form = el("div", { class: "fields" }); const idIn = el("input", { value: id || opts.id || "", disabled: !!id, "aria-label": "id", placeholder: "small letters, digits, _" });
+  const places = [...new Set([where, ...S.logicDefs.areas, ...(S.logicDefs.can_edit ? ["global"] : [])])]; const whereIn = pickIn(places.map((p) => [p, p === "global" ? "the whole game (global)" : p]), where, (x) => { where = x; check(); }, "Where it belongs"); whereIn.disabled = !!id;
+  const put = (k, x) => { if (x === undefined || x === "" || (Array.isArray(x) && !x.length)) delete h[k]; else h[k] = x; check(); };
+  const check = () => { clearTimeout(busy); busy = setTimeout(async () => {
+    try { const r = await api("/api/logic/check", { type, where, data: h }, { quiet: true }); clear(said).append(r.ok ? el("p", { class: "ok" }, r.asks ? `In order. It asks for: ${r.asks}` : "In order.") : el("p", { class: "error" }, r.error), ...(r.warnings || []).map((x) => el("p", { class: "warn" }, x))); } catch (e) { logicFail(said, e); }
+  }, 350); };
+  const row = (label, input, help) => form.append(el("label", { title: help || "" }, label), el("div", { class: "field" }, input, help ? el("p", { class: "help" }, help) : ""));
+  const F = w.fields[type] || {}; const text = (k, label, o = {}) => row(label || k.replace(/_/g, " "), textIn(h[k], (x) => put(k, x), { label: label || k, plain: true, ...o }), (F[k] || {}).help); const num = (k, label) => text(k, label, { plain: false, kind: "number" }); const tick = (k, label) => row(label || k, el("input", { type: "checkbox", checked: h[k] === true, "aria-label": label || k, onchange: (ev) => put(k, ev.target.checked ? true : undefined) }), (F[k] || {}).help);
+  const pick = (k, list, label) => row(label || k.replace(/_/g, " "), pickIn([["", "–"], ...list.map((x) => (Array.isArray(x) ? x : [x, x]))], h[k] || "", (x) => put(k, x), label || k), (F[k] || {}).help);
+  const draw = () => {
+    clear(form); row("id", idIn); row("belongs to", whereIn, "Its own names come first there, and it is published with that draft."); text("name"); text("description", null, { rows: 2 });
+    if (type === "trigger") {
+      const ev = w.events.find((e) => e.name === String(h.on || "").split(":")[0]);
+      row("on", el("span", {}, pickIn(w.events.map((e) => [e.name, `${e.name}${e.before ? " !" : ""} – ${e.doc}`]), ev ? ev.name : "enter", (x) => { h.on = x === "custom" ? "custom:my_event" : x; draw(); check(); }, "Event"), ev && ev.name === "custom" ? textIn(h.on, (x) => put("on", x), { label: "Name of the event", plain: true }) : ""),
+        ev ? `${ev.before ? "It comes before that happens, and can refuse it. " : ""}${ev.data.length ? `Conditions and texts can use: ${ev.data.map((x) => `event.${x}`).join(", ")}.` : ""}` : "");
+      row("at", textIn((h.attach || []).join(", "), (x) => put("attach", String(x || "").split(",").map((y) => y.trim()).filter(Boolean)), { label: "Places", plain: true, hint: "room:mill:yard, exit:mill:yard/north, npc:mill:miller, area:mill" }), `Where it is, divided by commas: ${Object.entries(w.places).map(([k, t]) => `${k} (${t})`).join(", ")}. Empty: things name it themselves.`);
+      pick("who", w.who);
+    }
+    if (type === "timer") { text("every", null, { hint: "30s, 10m, 2h, 1d" }); text("after", "first after", { hint: "5m" }); text("at", "or once, at", { hint: "2027-06-01T12:00:00Z" }); num("times"); pick("owner", w.owners); pick("start", ["auto", "manual"]); pick("downtime", w.downtime); if (h.downtime === "catch_up") num("catch_up"); text("script", null, { hint: "a script, or the actions below" }); }
+    row(type === "rule" ? "holds when" : "if", condEditor(h.when, (c) => put("when", c), w), (F.when || {}).help);
+    if (type === "rule") text("why");
+    if (F.do) row("do", actionEditor(h.do, (x) => put("do", x), w), "All of it happens, or nothing: if one cannot (they cannot pay), the others are taken back.");
+    if (F.else) row("else", actionEditor(h.else, (x) => put("else", x), w), F.else.help);
+    if (type === "trigger") { tick("refuse", "refuses it"); text("success", null, { rows: 2 }); text("success_others", null, { rows: 2 }); text("failure", null, { rows: 2 }); text("failure_others", null, { rows: 2 }); num("priority"); num("cooldown"); pick("cooldown_for", ["each", "all"]); tick("once"); num("limit"); pick("limit_for", ["each", "all"]); num("chance"); }
+    if (F.enabled) row("on", el("input", { type: "checkbox", checked: h.enabled !== false, "aria-label": "Switched on", onchange: (ev) => put("enabled", ev.target.checked ? undefined : false) }), "Off: it is kept and does nothing.");
+    text("notes", null, { rows: 2 });
+  };
+  const asJson = () => { const t = el("textarea", { rows: 18, cols: 70, "aria-label": "The definition as JSON", value: JSON.stringify(h, null, 2) }); const err = el("p", { class: "error", role: "alert" }); clear(form).append(el("label", {}, "JSON"), el("div", { class: "field" }, t, err, el("button", { onclick: () => { try { h = JSON.parse(t.value); draw(); check(); } catch (e) { err.textContent = e.message; } } }, "Use this"))); };
+  const who = el("input", { placeholder: "who: a player in the game, or an NPC's id (you)", "aria-label": "Who", value: S.logicWho || "" }); const room = el("input", { placeholder: "room: mill:yard", "aria-label": "Room", value: S.logicRoom || "" }); const ev = el("input", { placeholder: "event: {\"text\": \"please\"}", "aria-label": "What the event says" });
+  const attempt = async () => { S.logicWho = who.value.trim(); S.logicRoom = room.value.trim(); let data2 = {}; try { data2 = ev.value.trim() ? JSON.parse(ev.value) : {}; } catch (e) { logicFail(out, new Error("The event is JSON, like {\"text\": \"please\"}.")); return; }
+    try { logicResult(out, await api("/api/logic/preview", { who: S.logicWho, room: S.logicRoom, event: data2, near: where.includes(":") || where === "global" ? "" : where, when: h.when, do: h.do, else: h.else }, { quiet: true })); } catch (e) { logicFail(out, e); } };
+  const save = async () => {
+    const key = (id || idIn.value.trim()).toLowerCase();
+    try {
+      const r = await api("/api/logic/check", { type, where, data: h }, { quiet: true }); if (!r.ok) { logicFail(said, new Error(r.error)); return; }
+      await api(id ? "/api/record/set" : "/api/record/create", { type, id: key, where, data: h }, { quiet: true }); toast(`${word} ${key} is in the draft of ${where === "global" || where.startsWith("zone:") ? "the geography" : where}`); closeModal(); refreshBadge(); showTab("logic");
+    } catch (e) { logicFail(said, e); }
+  };
+  const remove = async () => { if (!(await UI.confirm(`Delete the ${word} ${id}?`, "It goes with the next publishing of this draft.", { danger: true, confirm: "Delete" }))) return; await api("/api/record/delete", { type, id, where }); refreshBadge(); showTab("logic"); };
+  UI.openModal([el("h2", {}, id ? `The ${word} ${id}` : `New ${word}`), el("datalist", { id: "logic-values" }, ...Object.entries(w.values).map(([k, t]) => el("option", { value: `${k}.` }, t))), form, said,
+    el("details", {}, el("summary", {}, "Try it (nothing happens)"), el("div", { class: "row" }, who, room, ev, el("button", { onclick: attempt }, "Try")), out),
+    el("div", { class: "actions" }, el("button", { onclick: asJson }, "As JSON"), id ? el("button", { class: "danger", onclick: remove }, "Delete…") : "", el("button", { onclick: closeModal }, "Cancel"), el("button", { class: "primary", onclick: save }, "Save to the draft"))], { label: `${word} editor` });
+  draw(); check();
+}
+function condTree(parts) { return el("ul", { class: "cond-tree" }, ...parts.map((p) => el("li", {}, el("span", { class: `status ${p.met ? "ok" : "warn"}` }, p.met ? "yes" : "no"), ` ${p.text}`, p.why ? el("span", { class: "muted" }, ` (${p.why})`) : "", p.parts && p.parts.length ? condTree(p.parts) : ""))); }
+function logicResult(out, r) {
+  clear(out).append(el("p", {}, `For ${r.who || "nobody"}${r.room ? ` in ${r.room}` : ""}: `, r.met === undefined ? "no condition." : el("strong", { class: r.met ? "ok" : "error" }, r.met ? "it holds" : `it does not hold${r.why ? `: ${r.why}` : ""}`)), r.parts ? condTree(r.parts) : "",
+    r.refused ? el("p", { class: "error" }, `It would be taken back: ${r.refused}`) : r.would && r.would.length ? el("div", {}, el("p", {}, "It would:"), el("ol", {}, ...r.would.map((x) => el("li", {}, x)))) : r.would ? el("p", { class: "muted" }, "It would do nothing.") : "");
+}
+function logicTry(body, d, w) {
+  S.logicCond = S.logicCond || { any: [{ flag: "member" }, { compare: ["stat.strength", ">=", 20] }] }; const out = el("div", { role: "status" }); const said = el("div", { role: "status" });
+  const who = el("input", { placeholder: "a player in the game, or an NPC's id (empty: you)", "aria-label": "Who", value: S.logicWho || "" }); const room = el("input", { placeholder: "room (empty: theirs)", "aria-label": "Room", value: S.logicRoom || "" });
+  const json = el("textarea", { rows: 4, cols: 70, readonly: true, "aria-label": "The condition as JSON", value: JSON.stringify(S.logicCond) });
+  const run = async () => { S.logicWho = who.value.trim(); S.logicRoom = room.value.trim(); try { logicResult(out, await api("/api/logic/preview", { who: S.logicWho, room: S.logicRoom, when: S.logicCond === undefined ? { always: true } : S.logicCond }, { quiet: true })); } catch (e) { logicFail(out, e); } };
+  body.append(el("datalist", { id: "logic-values" }, ...Object.entries(w.values).map(([k, t]) => el("option", { value: `${k}.` }, t))), el("p", { class: "muted" }, "Put a condition together and see part by part whether it holds for somebody now. It can be copied into any field that takes a condition: ways, equipment, recipes, shops, quests."),
+    condEditor(S.logicCond, (c) => { S.logicCond = c; json.value = c === undefined ? "" : JSON.stringify(c); }, w), el("div", { class: "toolbar" }, who, room, el("button", { class: "primary", onclick: run }, "Does it hold?")), said, out, json);
+}
+async function logicRunning(body) {
+  const r = await get("/api/logic/timers"); const act = (name, what) => el("button", { onclick: async () => { await api("/api/logic/timer", { name, do: what }); showTab("logic"); } }, what[0].toUpperCase() + what.slice(1));
+  body.append(el("p", { class: "muted" }, `${r.total} timer${r.total === 1 ? "" : "s"}. They are saved with the world and go on after a restart as their downtime rule says.`), r.orphans ? el("p", { class: "warn" }, `${r.orphans} without an owner: 'timer clean' in the game removes them.`) : "");
+  if (!r.total) { body.append(UI.empty("No timer runs.")); return; }
+  body.append(logicTable(["timer", "belongs to", "state", "due in", "every", "runs", "while down", ""], r.items.map((t) => [t.name, t.owner, el("span", { class: `status ${t.state === "running" ? "ok" : "warn"}`, title: t.why || "" }, t.state), t.remaining === undefined ? "-" : logicTime(t.remaining), t.every ? logicTime(t.every) : "once", String(t.runs), t.downtime,
+    el("span", {}, t.state === "suspended" ? act(t.name, "resume") : t.state === "running" ? act(t.name, "suspend") : "", t.state === "over" ? act(t.name, "restart") : act(t.name, "stop"))])));
+}
+async function logicJournal(body) {
+  const name = el("input", { type: "search", placeholder: "trigger or timer", "aria-label": "Trigger or timer", value: S.logicName || "" }); const result = pickIn([["", "every outcome"], ["ran", "ran"], ["condition", "condition not met"], ["refused", "refused it"], ["undone", "taken back"], ["error", "failed"], ["cooldown", "cooling down"], ["limit", "used up"]], S.logicResult || "", (x) => { S.logicResult = x; draw(); }, "Outcome"); const out = el("div");
+  const draw = async () => { S.logicName = name.value.trim(); const r = await get("/api/logic/journal", { name: S.logicName || undefined, result: S.logicResult || undefined, limit: 200 }); clear(out).append(el("p", { class: "muted" }, `Since the start: ${r.stats.ran || 0} ran, ${r.stats.refused || 0} refused something, ${r.stats.undone || 0} were taken back, ${r.stats.errors || 0} failed. The last 500 runs are kept in memory.`),
+    r.rows.length ? logicTable(["when", "what", "on", "by", "where", "outcome", "why", "ms"], r.rows.map((x) => [new Date(x.at * 1000).toLocaleTimeString(), x.name, x.event || x.kind, x.actor || x.subject || "", x.room || "", el("span", { class: `status ${x.result === "ran" ? "ok" : ["error"].includes(x.result) ? "err error" : "warn"}` }, r.words[x.result] || x.result), x.why || "", x.ms === undefined ? "" : x.ms.toFixed(2)])) : UI.empty("Nothing ran lately.")); };
+  name.addEventListener("change", draw); body.append(el("div", { class: "toolbar" }, name, result, el("button", { onclick: draw }, "Refresh")), out); await draw();
+}
+function logicReference(body, d, w) {
+  const part = (title, head, rows, open) => el("details", { open }, el("summary", {}, `${title} (${rows.length})`), logicTable(head, rows));
+  body.append(part("Events for triggers", ["event", "", "what", "what it says"], w.events.map((e) => [e.name, e.before ? el("span", { class: "chip", title: "Comes before it happens and can refuse it" }, "before") : "", e.doc, e.data.join(", ")]), true), part("Actions", ["action", "what", "may stand beside it"], w.actions.map((a) => [a.name, `${a.doc}${a.admin ? " (administrators, global records)" : ""}${a.pack ? ` (pack ${a.pack})` : ""}`, Object.entries(a.opts).map(([k, t]) => `${k}: ${t}`).join("; ")])),
+    part("Conditions", ["key", "what"], Object.entries(w.conditions).map(([k, x]) => [k, x.doc])), part("Values that can be compared", ["value", "what"], Object.entries(w.values)), part("Places a trigger can be at", ["place", "what"], Object.entries(w.places)));
+}
+
+// ---------------------------------------------------------------- the engine: health, memory, events, connections
+// The engine's own names for its numbers, in words.
+const ENGINE_WORDS = { rss_mb: "memory of the process (MB)", live_objects: "objects in use", free_slots: "places free for objects", heap_pages: "pages of memory for objects", heap_use: "of them in use (%)", old_objects: "objects that have been there for long",
+  allocated: "objects made since the start", malloc_mb: "outside of them, since the last cleaning (MB)", gc_runs: "times memory was cleaned up", gc_minor: "of these, quickly", gc_major: "of these, completely", gc_ms: "time spent on it (ms)", growth_mb_h: "growing by (MB an hour)", samples: "measurements kept",
+  waiting: "bytes waiting to be sent", held: "bytes held until they are saved", queued_lines: "lines waiting to be done", dropped_lines: "lines left out", slow: "connections that could not keep up", faults: "errors in what clients sent", limits: "counted for the limits", refused: "refused since the start" };
+async function viewEngine() {
+  const v = clear($("view")); S.engineView = S.engineView || "health"; if (!S.me.admin) { v.append(el("p", { class: "warn" }, "This page is for administrators.")); return; }
+  v.append(logicTabs([["health", "Health"], ["memory", "Memory"], ["objects", "What there is"], ["timers", "Tasks"], ["events", "Events"], ["storage", "Storage"], ["network", "Connections"], ["compare", "Snapshots"], ["diagnostics", "Look for trouble"]], "engineView", "engine"));
+  const body = el("div"); v.append(body); const kv = (h) => logicTable(["", ""], Object.entries(h).map(([k, x]) => [ENGINE_WORDS[k] || k.replace(/_/g, " "), x === null ? "-" : typeof x === "object" ? (Array.isArray(x) ? x.join(", ") || "-" : Object.entries(x).map(([a, b]) => `${a} ${b}`).join(", ") || "-") : String(x)]));
+  const page = { compare: "health", diagnostics: "health" }[S.engineView] || S.engineView; const all = await get("/api/engine/state", { page }); const d = all[page]; const again = () => showTab("engine");
+  const views = {
+    health: () => body.append(el("p", { class: "muted" }, `YamiMUD ${d.version}, up ${logicTime(d.up)}.`), logicTable(["part", "state", ""], d.rows.map(([n, s, t]) => [n, el("span", { class: `status ${s === "good" ? "ok" : s === "bad" ? "err error" : "warn"}` }, s), t]))),
+    memory: () => { const { stores, history, first_sample: _f, ...m } = d; body.append(engineCurve(history), kv(m), el("h3", {}, "The longest lists the engine keeps"), logicTable(["list", "entries"], stores.map(([n, c]) => [n, String(c)]))); },
+    objects: () => body.append(kv(d)), storage: () => body.append(kv(d)),
+    timers: () => body.append(el("p", {}, `${d.tasks} tasks wait, ${d.repeating} of them come again; ${d.lasting} lasting timers.`), d.orphans.length ? el("p", { class: "warn" }, `Of something that is gone: ${d.orphans.join(", ")}`) : "", logicTable(["task", "waiting", "repeating", "next in"], d.groups.map((g) => [g.name || "-", String(g.tasks), String(g.repeating), logicTime(Math.max(g.next, 0))]))),
+    events: () => engineEvents(body, d, again), network: () => engineNetwork(body, d, kv),
+    compare: () => engineCompare(body, all.snapshots, again),
+    diagnostics: () => { const out = el("div", { role: "status" }); const run = async (deep) => { clear(out).append(UI.spinner("Looking…")); try { const r = await api("/api/engine/diagnostics", { deep }); clear(out).append(r.findings.length ? logicTable(["", "what was found"], r.findings.map(([s, t]) => [el("span", { class: `status ${s === "error" ? "err error" : s === "warning" ? "warn" : ""}` }, s), t])) : el("p", { class: "ok" }, "Nothing that should not be there was found.")); } catch (e) { logicFail(out, e); } };
+      body.append(el("p", { class: "muted" }, "Tasks and handlers of what is gone, definitions that name what is not there, handlers that were switched off, broken references. Looking at every object in memory stops the game for a moment and can be done every 30 seconds."), el("div", { class: "toolbar" }, el("button", { class: "primary", onclick: () => run(false) }, "Look"), el("button", { onclick: () => run(true) }, "Look at every object too")), out); }
+  };
+  views[S.engineView]();
+}
+// Memory over the day: a line, its first and last value in words beside it.
+function engineCurve(list) {
+  if (!list || list.length < 2) return el("p", { class: "muted" }, "Memory is measured every five minutes; there is not enough yet to draw it.");
+  const mb = list.map((s) => s.rss_kb / 1024); const lo = Math.min(...mb); const hi = Math.max(...mb, lo + 1); const t0 = list[0].at; const t1 = list[list.length - 1].at;
+  const pts = list.map((s, i) => `${(600 * (s.at - t0) / Math.max(t1 - t0, 1)).toFixed(1)},${(110 - 100 * (mb[i] - lo) / (hi - lo)).toFixed(1)}`).join(" ");
+  return el("figure", {}, el("svg:svg", { viewBox: "0 0 600 120", width: "600", height: "120", role: "img", "aria-label": `Memory from ${mb[0].toFixed(0)} MB to ${mb[mb.length - 1].toFixed(0)} MB, between ${lo.toFixed(0)} and ${hi.toFixed(0)} MB` }, el("svg:polyline", { points: pts, fill: "none", stroke: "currentColor", "stroke-width": "2" })),
+    el("figcaption", { class: "muted" }, `The process in memory over ${logicTime(t1 - t0)}: ${mb[0].toFixed(0)} MB at first, ${mb[mb.length - 1].toFixed(0)} MB now, ${lo.toFixed(0)} to ${hi.toFixed(0)} MB between.`));
+}
+function engineEvents(body, d, again) {
+  const call = async (x) => { await api("/api/engine/events", x); again(); }; const ev = el("input", { placeholder: "event, such as moved", "aria-label": "Event" }); const thing = el("input", { placeholder: "or a thing: mill:yard, a name", "aria-label": "Thing" }); const out = el("div"); const pr = d.probe;
+  const who = async () => { try { const r = await get("/api/engine/event", { event: ev.value.trim() }); clear(out).append(el("h3", {}, `Who hears ${r.event}, in the order they are asked`), r.handlers.length ? logicTable(["priority", "owner", "failures", "runs", "ms each", "from"], r.handlers.map((h) => [String(h.priority), h.owner, String(h.failures), h.runs === undefined ? "-" : String(h.runs), h.mean === undefined ? "-" : h.mean.toFixed(3), h.from || ""])) : el("p", {}, "Nobody.")); } catch (e) { logicFail(out, e); } };
+  body.append(el("p", {}, `${d.handlers} handlers for ${d.events} events; ${d.errors} errors and ${d.stopped} circles stopped since the start.`), d.disabled.length ? el("div", {}, el("h3", {}, "Switched off after failures"), logicTable(["event", "owner", "why", ""], d.disabled.map((x, i) => [x.event, x.owner, x.error, el("button", { onclick: () => call({ do: "enable", number: i }) }, "Switch on again")]))) : "",
+    d.obsolete.length ? el("p", { class: "warn" }, `Of packs or things that are gone: ${d.obsolete.join(", ")}`) : "", el("div", { class: "toolbar" }, ev, thing, el("button", { onclick: who }, "Who hears it"), el("button", { onclick: () => call({ do: "trace", event: ev.value.trim(), thing: thing.value.trim() }) }, "Trace"), el("button", { onclick: () => call({ do: "measure" }) }, "Measure all"), pr.on ? el("button", { onclick: () => call({ do: "stop" }) }, `Stop (${logicTime(pr.seconds_left)} left)`) : "", el("button", { onclick: again }, "Refresh")), out,
+    d.top.length ? el("div", {}, el("h3", {}, "Handlers that took longest"), logicTable(["event", "owner", "runs", "ms", "each", "most", "refused"], d.top.map((x) => [x.event, x.owner, String(x.runs), x.ms.toFixed(1), x.mean.toFixed(3), x.max.toFixed(1), String(x.cancelled)]))) : "",
+    d.trace.length ? el("div", {}, el("h3", {}, "Traced"), logicTable(["when", "event", "about", "handlers", "ms", "refused by"], d.trace.slice().reverse().map((x) => [new Date(x.at * 1000).toLocaleTimeString(), x.event, x.about, String(x.handlers), x.ms.toFixed(2), x.cancelled_by ? `${x.cancelled_by}${x.reason ? `: ${x.reason}` : ""}` : ""]))) : "", el("p", { class: "muted" }, "Names and ids are shown, never what somebody wrote."));
+}
+function engineNetwork(body, d, kv) {
+  const out = el("div"); const one = async (id) => { try { const { numbers, ...r } = await get("/api/engine/connection", { id }); clear(out).append(el("h3", {}, `Connection ${id}`), kv(r), el("h3", {}, "What came and went"), kv(numbers)); } catch (e) { logicFail(out, e); } };
+  body.append(kv(d.totals), logicTable(["id", "who", "state", "client", "by", "waiting", "lines", "dropped", "slow", "faults", ""], d.connections.map((c) => [String(c.id), c.who, c.state, c.client, c.transport, String(c.waiting), String(c.queued), String(c.dropped), String(c.full), String(c.faults), el("button", { onclick: () => one(c.id) }, "Look")])), el("p", { class: "muted" }, "Following one connection is done in the game: engine network trace <player>."), out);
+}
+function engineCompare(body, snaps, again) {
+  const out = el("div"); const from = pickIn(snaps.map((s) => [s.name, `${s.name} (${new Date(s.at * 1000).toLocaleTimeString()})`]), snaps.length ? snaps[snaps.length - 1].name : "", () => {}, "Since"); const go = async () => { try { const r = await get("/api/engine/compare", { from: from.value }); clear(out).append(r.rows.length ? logicTable(["what", "was", "is", "difference"], r.rows.map(([n, a, b, x]) => [n, String(a), String(b), `${x > 0 ? "+" : ""}${x}`])) : el("p", {}, "Nothing has changed.")); } catch (e) { logicFail(out, e); } };
+  body.append(el("p", { class: "muted" }, "A snapshot keeps every number the engine can count. Comparing shows what has grown since. A restart forgets them."), el("div", { class: "toolbar" }, el("button", { class: "primary", onclick: async () => { await api("/api/engine/snapshot", {}); again(); } }, "Take a snapshot"), snaps.length ? from : "", snaps.length ? el("button", { onclick: go }, "Compare with now") : ""), out);
+}
+
+// ---------------------------------------------------------------- content exchange
+async function viewExchange() {
+  const v = clear($("view")); S.exView2 = S.exView2 || "export"; const d = await get("/api/exchange/state"); const views = [["export", "Export"], ...(d.admin ? [["import", "Import"], ["imports", "Imported"]] : []), ["uses", "What uses what"], ...(d.owner ? [["reload", "Reload parts of a pack"]] : [])];
+  if (!views.some(([x]) => x === S.exView2)) S.exView2 = "export"; v.append(logicTabs(views, "exView2", "exchange")); const body = el("div"); v.append(body); ({ export: exchangeExport, import: exchangeImport, imports: exchangeImports, uses: exchangeUses, reload: exchangeReload })[S.exView2](body, d);
+}
+const exchangeSum = (s) => [...Object.entries(s).filter(([k, n]) => k !== "records" && n).map(([k, n]) => `${n} ${n === 1 ? k.replace(/s$/, "") : k}`), ...Object.entries(s.records || {}).map(([t, n]) => `${n} ${t.replace(/_/g, " ")}`)].join(", ");
+function exchangeExport(body, d) {
+  const picked = new Set(S.exWhat || (S.area ? [`area:${S.area}`] : [])); const out = el("div", { role: "status" }); const more = el("textarea", { rows: 3, cols: 50, "aria-label": "Single things", placeholder: "single things, one per line: npc:mill:miller, quest:mill:old_well, trigger:bell, records:faction" }); const name = el("input", { placeholder: "a name for the file", "aria-label": "Name" }); const format = pickIn([["json", "JSON"], ["yaml", "YAML"]], "json", () => {}, "Format");
+  const box = (sel, label) => el("label", { class: "check" }, el("input", { type: "checkbox", checked: picked.has(sel), onchange: (ev) => { ev.target.checked ? picked.add(sel) : picked.delete(sel); S.exWhat = [...picked]; } }), ` ${label}`);
+  const go = async () => { const what = [...picked, ...more.value.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean)]; clear(out); try { const r = await api("/api/exchange/export", { what, name: name.value.trim() || undefined, format: format.value }, { quiet: true }); const file = `${(name.value.trim() || what[0]).toLowerCase().replace(/[^a-z0-9]+/g, "_")}.${r.format}`;
+    out.append(el("p", { class: "ok" }, `${exchangeSum(r.summary)}.`), r.requires.packs.length ? el("p", {}, `It needs the packs ${r.requires.packs.join(", ")}.`) : "", r.requires.refs.length ? el("p", { class: "warn" }, `It names things that are not in it: ${r.requires.refs.slice(0, 20).join(", ")}${r.requires.refs.length > 20 ? "…" : ""}`) : "", r.left_out.length ? el("details", {}, el("summary", {}, `${r.left_out.length} things are not in it`), el("ul", {}, ...r.left_out.map((x) => el("li", {}, x)))) : "",
+      el("button", { class: "primary", onclick: () => exchangeSave(file, r.text) }, `Save ${file}`)); } catch (e) { logicFail(out, e); } };
+  body.append(el("p", { class: "muted" }, "World content as one file, to keep or to take into another game. Accounts, characters, possessions and letters are never in it, nor is the code of packs."), el("fieldset", {}, el("legend", {}, "Areas"), ...d.areas.map((a) => box(`area:${a.key}`, `${a.name} (${a.key})${a.pack ? ` – pack ${a.pack}` : ""}`))),
+    d.admin ? el("fieldset", {}, el("legend", {}, "Zones, with the zones in them"), d.zones.length ? "" : el("span", { class: "muted" }, "none"), ...d.zones.map((z) => box(`zone:${z.key}`, `${z.name} (${z.key})`))) : "", d.admin ? el("fieldset", {}, el("legend", {}, "Packs: their areas and what they declare as data"), ...d.packs.map((p) => box(`pack:${p}`, p))) : "", d.admin ? box("world", "Everything the builders made") : "",
+    el("div", {}, more), el("div", { class: "toolbar" }, name, format, el("button", { class: "primary", onclick: go }, "Export")), out);
+}
+function exchangeSave(file, text) { const url = URL.createObjectURL(new Blob([text], { type: "application/octet-stream" })); const a = el("a", { href: url, download: file }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); }
+function exchangeImport(body, d) {
+  const out = el("div", { role: "status" }); const file = el("input", { type: "file", accept: ".json,.yaml,.yml", "aria-label": "File" }); const own = d.files.length ? pickIn([["", "or a file on the server"], ...d.files.map((f) => [f.name, `${f.name} (${Math.round(f.bytes / 1024)} KB)`])], "", () => {}, "File on the server") : null;
+  const how = pickIn([["stop", "what is here already and different: stop"], ["skip", "… leave it as it is"], ["replace", "… overwrite it"]], S.exHow || "stop", (x) => { S.exHow = x; }, "What is here already"); const names = el("input", { placeholder: "other names: mill=mill2, north=north2", "aria-label": "Other names", value: S.exNames || "" }); let src = null;
+  const send = async (f) => { const text = await f.text(); const size = 200000; const of = Math.max(1, Math.ceil(text.length / size)); const id = `u${Date.now()}`; for (let i = 0; i < of; i += 1) await api("/api/exchange/upload", { id, part: i, of, text: text.slice(i * size, (i + 1) * size) }, { quiet: true }); return { upload: id }; };
+  const look = async () => { S.exNames = names.value.trim(); clear(out).append(UI.spinner("Looking at it…"));
+    try { if (file.files && file.files[0]) src = await send(file.files[0]); else if (own && own.value) src = { file: own.value }; if (!src) throw new Error("Choose a file first."); const r = await api("/api/exchange/plan", { ...src, on_conflict: how.value, names: Object.fromEntries(S.exNames.split(",").map((x) => x.split("=").map((y) => y.trim())).filter((x) => x.length === 2 && x[0])) }, { quiet: true }); clear(out).append(exchangePlan(r)); } catch (e) { logicFail(out, e); } };
+  body.append(el("p", { class: "muted" }, "A file is looked at first: what is new, what is here already, whether all of it is valid. Nothing changes until you import it, and then all of it at once. It can be taken back."), el("div", { class: "toolbar" }, file, own || "", how, names, el("button", { class: "primary", onclick: look }, "Look at it")), out);
+}
+function exchangePlan(r) {
+  const by = (s) => r.items.filter((i) => i.state === s); const list = (title, rows, cls) => (rows.length ? el("details", { open: cls !== "muted" }, el("summary", {}, `${title} (${rows.length})`), el("ul", {}, ...rows.slice(0, 200).map((x) => el("li", { class: cls }, x)))) : "");
+  const go = async () => { if (!(await UI.confirm(`Import ${r.name}?`, "All of it becomes live at once. 'Imported' has a button to take it back.", { confirm: "Import" }))) return; try { const x = await api("/api/exchange/import", { number: r.number }); toast(`Import ${x.import} is live`); S.exView2 = "imports"; showTab("exchange"); } catch (e) { toast(e.message, true); } };
+  return el("div", {}, el("h3", {}, r.name || "Content"), el("p", {}, exchangeSum(r.summary)), list("Errors", r.errors, "error"), list("Warnings", r.warnings, "warn"), list("New", by("new").map((i) => i.what), ""), list("Here already and different", by("changed").map((i) => `${i.what}: ${(i.changes || []).slice(0, 8).join("; ")}`), "warn"), list("The same as here", by("same").map((i) => i.what), "muted"), list("Notes", r.notes, "muted"),
+    !r.ok && !r.errors.length ? el("p", { class: "warn" }, "Some of it is here already and different. Choose what becomes of that, or give the areas other names, and look again.") : "", r.ok && r.changes ? el("button", { class: "primary", onclick: go }, "Import") : r.ok ? el("p", {}, "There is nothing new in it.") : "");
+}
+function exchangeImports(body, d) {
+  if (!d.imports.length) { body.append(UI.empty("Nothing was imported yet.")); return; }
+  const back = async (e) => { if (!(await UI.confirm(`Take import ${e.id} back?`, `${e.areas.join(", ") || "The geography"} will be as before it. What was built there since goes too; its history keeps it.`, { danger: true, confirm: "Take it back" }))) return; try { await api("/api/exchange/undo", { id: e.id }); toast(`Import ${e.id} was taken back`); showTab("exchange"); } catch (x) { toast(x.message, true); } };
+  body.append(logicTable(["number", "content", "what", "by", "when", ""], d.imports.map((e) => [String(e.id), e.name, exchangeSum(e.summary), e.by, new Date(e.at * 1000).toLocaleString(), e.undone ? el("span", { class: "chip" }, "taken back") : el("button", { onclick: () => back(e) }, "Take back")])));
+}
+function exchangeUses(body, d) {
+  const kind = el("input", { list: "ex-kinds", placeholder: "kind: item, npc, room, damage_type", "aria-label": "Kind", value: S.exKind || "" }); const id = el("input", { placeholder: "id: mill:sack, fire", "aria-label": "Id", value: S.exId || "" }); const out = el("div", { role: "status" });
+  const go = async () => { [S.exKind, S.exId] = [kind.value.trim(), id.value.trim()]; try { const r = await get("/api/exchange/uses", { kind: S.exKind, id: S.exId }); clear(out).append(el("h3", {}, `What names ${r.kind} ${r.id}`), r.users.length ? el("ul", {}, ...r.users.map((u) => el("li", {}, u))) : el("p", {}, "Nothing does."), el("h3", {}, "What it names itself"), r.uses.length ? el("ul", {}, ...r.uses.map((u) => el("li", {}, `${u.kind} ${u.id}`))) : el("p", {}, "Nothing that is known here.")); } catch (e) { logicFail(out, e); } };
+  body.append(el("datalist", { id: "ex-kinds" }, ...["room", "item", "npc", "vehicle", ...d.types].map((t) => el("option", { value: t }))), el("p", { class: "muted" }, "Before something is renamed or removed: everything that names it."), el("div", { class: "toolbar" }, kind, id, el("button", { class: "primary", onclick: go }, "Look")), out); if (S.exKind && S.exId) go();
+}
+function exchangeReload(body, d) {
+  const pack = pickIn(d.packs.map((p) => [p, p]), S.exPack || d.packs[0], (x) => { S.exPack = x; }, "Pack"); const parts = new Set(S.exParts || []); const out = el("div", { role: "status" });
+  const go = async (apply) => { S.exParts = [...parts]; clear(out); try { const r = await api("/api/exchange/reload", { pack: pack.value, parts: [...parts], apply }, { quiet: true }); out.append(el("p", { class: r.ok ? "ok" : "error" }, r.applied ? "Reloaded." : r.ok ? (r.changes.length || (r.world && r.world.changes) ? "This would change:" : "Nothing has changed in the files.") : "This cannot be reloaded; nothing has changed."), el("ul", {}, ...r.problems.map((x) => el("li", { class: "error" }, x)), ...r.warnings.map((x) => el("li", { class: "warn" }, x)), ...r.changes.slice(0, 300).map((c) => el("li", {}, `${c.how} ${c.what}`))),
+    r.world ? el("div", {}, el("h3", {}, "In the pack's areas"), exchangePlan({ ...r.world, number: r.number, ok: r.world.ok && !!r.applied })) : "", r.ok && !r.applied && r.changes.length ? el("button", { class: "primary", onclick: () => go(true) }, "Reload these") : ""); } catch (e) { logicFail(out, e); } };
+  body.append(el("p", { class: "muted" }, "Parts of a pack are read from its files again and put into force in one step; the rest of the pack and everybody's game go on. What touches what characters have takes the whole pack or a hot reboot."), el("div", { class: "toolbar" }, pack, el("button", { onclick: () => go(false) }, "What would change?")), el("fieldset", { class: "partlist" }, el("legend", {}, "Parts"), ...Object.entries(d.parts).map(([k, doc]) => el("label", { class: "check", title: doc }, el("input", { type: "checkbox", checked: parts.has(k), onchange: (ev) => { ev.target.checked ? parts.add(k) : parts.delete(k); } }), ` ${k} – ${doc}`))), out);
 }

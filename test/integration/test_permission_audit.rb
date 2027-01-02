@@ -28,11 +28,11 @@ class PermissionAuditTest < Minitest::Test
   # -- commands --------------------------------------------------------------------------------------------
 
   COMMANDS = {
-    "build" => %w[aedit alist asave aset buildnet bulk clone combatadmin dig draft eedit envcond envinfo envset eset fedit gear
+    "build" => %w[aedit alist asave aset buildnet bulk clone combatadmin content dig draft eedit envcond envinfo envset eset fedit gear
                   generate goto link mech medit mind oedit pcreate plist pset pshow purge qedit rcreate recedit reclist redit
-                  reset revision rlist rooms rpgres rpgstat rset sedit shopstate simstat spawn stat tedit template unlink vehicleadmin
+                  reset revision rlist rooms rpgres rpgstat rset rule script sedit shopstate simstat spawn stat tedit template timer trigger unlink vehicleadmin
                   wevent where xedit zcreate zedit zlist], # (1.0.14: rooms and where only show places, as goto already reaches them)
-    "admin" => %w[achadmin acreate adminnet announce backup ban boardadmin buildadmin companionadmin copyover depositadmin gmcp grant integrity kick ledger metrics notemod repset
+    "admin" => %w[achadmin acreate adminnet announce backup ban boardadmin buildadmin companionadmin copyover depositadmin engine gmcp grant integrity kick ledger metrics notemod repset
                   propertyadmin restore saveall setrole shutdown storage territoryadmin tls transfer unban update users waradmin zdelete],
     "owner" => %w[reload]
   }.freeze
@@ -121,7 +121,16 @@ class PermissionAuditTest < Minitest::Test
     master = stable.npcs.find { |n| n.proto_id == "companions:stablemaster" }
     elsewhere = @world.spawn("companions:tinker", into: hall) # (an NPC in an area Bob doesn't build)
     held = give(player, "companions:raw_meat").first
+    audit_logic
     cases = [
+      # (1.1.9) triggers, timers and content: an area's belong to its builders, all others to administrators
+      ["trigger disable companions:audit", :npc], ["trigger disable audit_global", :admin], ["trigger hang here audit_loose", :npc],
+      ["timer stop companions:audit_timer", :npc], ["timer stop all_timer", :admin], ["timer clean", :admin],
+      ["script run companions:audit_script", :npc], ["script run all_script", :admin],
+      ["rule test audit_rule #{player.name}", :player], ["trigger why audit_global #{player.name}", :player], ["trigger trace all", :admin],
+      ["content export area:companions as audit", :npc], ["content export area:sanctum", :elsewhere], ["content export world", :admin],
+      ["content files", :admin], ["content imports", :admin], ["content import 1", :admin], ["content undo 1", :admin],
+      ["engine", :admin], ["engine network", :admin], ["engine diagnostics", :admin],
       ["stat #{master.id}", :npc], ["stat #{elsewhere.id}", :elsewhere], ["stat #{player.name}", :player],
       ["mind #{master.id}", :npc], ["mind #{elsewhere.id}", :elsewhere],
       ["mech #{held.id}", :player],
@@ -145,6 +154,21 @@ class PermissionAuditTest < Minitest::Test
         refute_match(/admins|don't build|Only admins|not permitted/i, msg.to_s, "#{acc.name}: #{line} => #{msg}")
       end
     end
+  end
+
+  # A trigger, a timer, a script and a rule of everybody's, and the same of
+  # the companions area.
+  def audit_logic
+    recs = { "trigger" => { "audit_global" => { "on" => "enter", "attach" => ["world"], "when" => { "rule" => "audit_rule" }, "do" => [{ "set" => { "audited" => 1 } }] },
+                            "audit_loose" => { "on" => "say", "do" => [{ "echo" => "Hm." }] } },
+             "timer" => { "all_timer" => { "every" => "1h", "do" => [{ "set" => { "x" => 1 } }] } },
+             "action_script" => { "all_script" => { "do" => [{ "echo" => "Hm." }] } }, "rule" => { "audit_rule" => { "when" => { "money" => { "crowns" => 1 } } } } }
+    mine = { "trigger" => { "audit" => { "on" => "enter", "attach" => ["area:companions"], "do" => [{ "echo" => "Hm." }] } },
+             "timer" => { "audit_timer" => { "every" => "1h", "do" => [{ "condition" => "dusty", "scope" => "area:companions" }] } },
+             "action_script" => { "audit_script" => { "do" => [{ "echo" => "Hm." }] } } }
+    recs.each { |t, h| @world.geography.records[t] = h }
+    mine.each { |t, h| @world.areas["companions"].records[t] = h }
+    @engine.world_definitions_changed
   end
 
   def test_vehicles_of_players_are_admins
@@ -302,6 +326,7 @@ class PermissionAuditTest < Minitest::Test
   # :admin admins and the owner
   # Order matters: earlier rows make what later ones need.
   def route_table
+    audit_logic
     npc = croom("stable").npcs.find { |n| n.proto_id == "companions:stablemaster" }
     wolf = @world.spawn("companions:wolf_cub", into: croom("den"))
     pia = owner("Pia", "stable")
@@ -417,6 +442,19 @@ class PermissionAuditTest < Minitest::Test
       ["GET /api/deployment/status", :admin, {}], ["GET /api/deployment/history", :admin, {}],
       ["GET /api/deployment/logs", :admin, {}], ["GET /api/deployment/config", :admin, {}],
       ["GET /api/deployment/operations", :admin, {}],
+      # (1.1.9)
+      ["GET /api/logic/defs", :any, {}], ["GET /api/logic/words", :any, {}], ["GET /api/logic/timers", :any, {}], ["GET /api/logic/journal", :any, {}],
+      ["POST /api/logic/check", :any, { "type" => "rule", "data" => { "when" => { "flag" => "x" } } }],
+      ["POST /api/logic/preview", :area, { "room" => "companions:stable", "who" => npc.id, "when" => { "flag" => "x" } }],
+      ["POST /api/logic/preview", :admin, { "room" => "companions:stable", "who" => "Pia", "when" => { "money" => { "crowns" => 1 } } }],
+      ["POST /api/logic/timer", :area, { "name" => "companions:audit_timer", "do" => "restart" }], ["POST /api/logic/timer", :admin, { "name" => "all_timer", "do" => "restart" }],
+      ["POST /api/logic/switch", :area, { "trigger" => "companions:audit", "on" => true }], ["POST /api/logic/switch", :admin, { "trigger" => "audit_global", "on" => true }],
+      ["GET /api/exchange/state", :any, {}], ["POST /api/exchange/export", :area, { "what" => ["area:companions"] }], ["POST /api/exchange/export", :admin, { "what" => ["world"] }],
+      ["POST /api/exchange/upload", :admin, { "id" => "audit", "part" => 0, "of" => 1, "text" => "{}" }], ["POST /api/exchange/plan", :admin, { "text" => AUDIT_FILE }],
+      ["GET /api/exchange/uses", :any, { "kind" => "item", "id" => "companions:raw_meat" }],
+      ["GET /api/engine/state", :admin, {}], ["GET /api/engine/state", :admin, { "page" => "memory,objects,timers,events,storage,network" }], ["GET /api/engine/event", :admin, { "event" => "boot" }],
+      ["POST /api/engine/events", :admin, { "do" => "stop" }], ["POST /api/engine/snapshot", :admin, { "name" => "audit" }], ["GET /api/engine/compare", :admin, { "from" => "audit" }],
+      ["POST /api/engine/diagnostics", :admin, {}],
       ["POST /api/logout", :any, {}]
     ]
   end
@@ -426,7 +464,11 @@ class PermissionAuditTest < Minitest::Test
   # node, a tracked shop, a world event, a wrecked vehicle): their
   # boundary is still checked (refused for those who may not), and the
   # test says which reason an authorized caller got.
+  # (1.1.9) A file that changes one thing.
+  AUDIT_FILE = JSON.generate("format" => "yamimud-content", "schema" => 1, "content" => { "records" => { "rule" => { "audit_import" => { "when" => { "flag" => "x" } } } } })
+
   STATEFUL = {
+    "GET /api/engine/connection" => :admin, "POST /api/exchange/import" => :admin, "POST /api/exchange/undo" => :admin, "POST /api/exchange/reload" => :admin,
     "GET /api/dialogue/check" => :any, "POST /api/dialogue/preview" => :any, "POST /api/mechanism/preview" => :any,
     "POST /api/economy/restock" => :any, "POST /api/resource/set" => :any, "POST /api/environment/event" => :admin, "POST /api/environment/weather" => :admin,
     "POST /api/gear/entity" => :area, "POST /api/gear/preview/set" => :any, "POST /api/gear/preview/recipe" => :any,

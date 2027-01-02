@@ -141,6 +141,7 @@ module YamiMUD
         register_gmcp_package("Client.Map", requires: "mudlet.map_url")
         register_gmcp_package("Client.Media", requires: "mudlet.media_url")
         register_gmcp_package("External.Discord") { %w[discord_invite discord_application_id discord_status].any? { |k| config["mudlet.#{k}"] } }
+        register_gmcp_package("Yami.Message") # (what kind a message is: PRESENTATION.md)
         # (masks the web client's input line: only over the GMCP WebSocket)
         register_gmcp_package("Yami.Input") { |client| client.nil? || client.ws_mode == :gmcp }
         # (the web client's own messages; sent only after its Yami.UI.Hello)

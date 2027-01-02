@@ -607,6 +607,21 @@ module YamiMUD
       # (Engine#tidy_up!: what belongs to somebody who is gone)
       def tidy(sweep)
         sweep.things(@sent, @sent_vitals, @sent_skills, @practice_mem, @regenerating)
+        forget_ends
+      end
+
+      # An effect that ends in a day would keep whoever has left in memory for
+      # that day. (When they come back, theirs are queued again.) Somebody who
+      # is not in the world is perhaps about to enter it: dropped are those who
+      # were not there a minute ago either.
+      def forget_ends
+        before = @absent || {}
+        @absent = {}.compare_by_identity
+        @expiry.each { |_, e, _| @absent[e] = true if e.world.nil? }
+        return if @absent.empty?
+
+        @expiry.keep { |_, e, _| e.world || !before.key?(e) }
+        @absent.delete_if { |e, _| before.key?(e) }
       end
 
       def metrics_calculated = @stats[:calculations] += 1

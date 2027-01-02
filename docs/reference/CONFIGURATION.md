@@ -2,9 +2,9 @@
 
 # Configuration Reference
 
-Every setting of YamiMUD 1.1.8, from the annotated [config/yamimud.yml](../../config/yamimud.yml) (copy it, or set only what you change: everything has a default). Running a server: [Server Administration](../guides/SERVER_ADMINISTRATION.md), [OPERATIONS.md](../OPERATIONS.md#configuration).
+Every setting of YamiMUD 1.1.9, from the annotated [config/yamimud.yml](../../config/yamimud.yml) (copy it, or set only what you change: everything has a default). Running a server: [Server Administration](../guides/SERVER_ADMINISTRATION.md), [OPERATIONS.md](../OPERATIONS.md#configuration).
 
-[server](#server) · [network](#network) · [storage](#storage) · [security](#security) · [scripts](#scripts) · [metrics](#metrics) · [game](#game) · [showcase](#showcase) · [appearance](#appearance) · [vehicles](#vehicles) · [parties](#parties) · [extraction](#extraction) · [territory](#territory) · [warfare](#warfare) · [achievements](#achievements) · [construction](#construction) · [property](#property) · [notes](#notes) · [gear](#gear) · [localization](#localization) · [presentation](#presentation) · [rpg](#rpg) · [studio](#studio) · [ai](#ai) · [env](#env) · [world](#world) · [mapping](#mapping) · [environments](#environments) · [tls](#tls) · [websocket](#websocket) · [webclient](#webclient) · [protocols](#protocols) · [mssp](#mssp) · [mudlet](#mudlet) · [logging](#logging) · [deployment](#deployment) · [combat](#combat)
+[server](#server) · [network](#network) · [storage](#storage) · [security](#security) · [scripts](#scripts) · [metrics](#metrics) · [game](#game) · [showcase](#showcase) · [logic_demo](#logic_demo) · [appearance](#appearance) · [vehicles](#vehicles) · [parties](#parties) · [extraction](#extraction) · [territory](#territory) · [warfare](#warfare) · [achievements](#achievements) · [construction](#construction) · [property](#property) · [notes](#notes) · [gear](#gear) · [localization](#localization) · [presentation](#presentation) · [rpg](#rpg) · [studio](#studio) · [ai](#ai) · [env](#env) · [world](#world) · [mapping](#mapping) · [logic](#logic) · [environments](#environments) · [tls](#tls) · [websocket](#websocket) · [webclient](#webclient) · [protocols](#protocols) · [mssp](#mssp) · [mudlet](#mudlet) · [logging](#logging) · [deployment](#deployment) · [combat](#combat)
 
 ## server
 
@@ -113,7 +113,7 @@ Every setting of YamiMUD 1.1.8, from the annotated [config/yamimud.yml](../../co
 | `game.start_room` | `"sanctum:hall"` |  |
 | `game.content_dir` | `"auto"` | auto: the current release's content under bin/yamimud-supervisor, else content/ |
 | `game.content_packs` |  | The 24 engine packs, the four optional environment packs and the showcase. The order matters. Without the environment packs, water, air and space are only colors on the map. "environments" is the base of the three after it; each of those works without the other two (docs/ENVIRONMENTS.md). |
-| `game.strict_content` | `true` | refuse to boot if any pack fails to load; false: skip it and go on |
+| `game.strict_content` | `true` | - logic_demo         # optional and not on: six rooms that show triggers, rules and timers (docs/LOGIC.md#the-demonstration) refuse to boot if any pack fails to load; false: skip it and go on |
 | `game.content_pinning` | `"auto"` | auto: if data/content.lock exists, refuse changed packs (bin/yamimud --pin-content) |
 | `game.suggestions` | `true` | required: refuse any unpinned pack; off: never check a mistyped command or name is answered with near ones ("Did you mean 'equipment'?"); never run |
 
@@ -129,6 +129,12 @@ Every setting of YamiMUD 1.1.8, from the annotated [config/yamimud.yml](../../co
 | `showcase.cafeteria.keeps_minutes` | `30` | then a serving spoils and is gone |
 | `showcase.provisions` |  |  |
 | `showcase.provisions.restores` | `5` | health from food, stamina from a drink |
+
+## logic_demo
+
+| Setting | Default | |
+|---|---|---|
+| `logic_demo.entrance` | `null` | a room and a direction that lead to it: "sanctum:garden east"; null: staff go there with goto demohall:hall |
 
 ## appearance
 
@@ -264,6 +270,7 @@ Every setting of YamiMUD 1.1.8, from the annotated [config/yamimud.yml](../../co
 | `presentation.notices` | `theme` | success/warning/error marks: theme \| symbols \| words \| brackets |
 | `presentation.room` | `classic` | rooms: classic lines \| sections (grouped by kind) |
 | `presentation.gap` | `"on"` | a blank line between output and the prompt: on \| off |
+| `presentation.message_colors` | `{}` | kinds of messages (command: messages) => a theme role for text without colors of its own, such as {movement: dim} |
 | `presentation.fallback_width` | `80` | columns when the client doesn't report its size |
 
 ## rpg
@@ -383,6 +390,14 @@ Every setting of YamiMUD 1.1.8, from the annotated [config/yamimud.yml](../../co
 | `mapping.max_notes` | `100` | notes about places, |
 | `mapping.max_bookmarks` | `100` | bookmarks |
 | `mapping.max_routes` | `30` | and saved routes |
+
+## logic
+
+| Setting | Default | |
+|---|---|---|
+| `logic.enabled` | `true` | false: triggers don't run and timers wait |
+| `logic.max_actions` | `200` | actions that one thing that happens may set off, all together |
+| `logic.max_timers` | `10000` | timers running at one time |
 
 ## environments
 

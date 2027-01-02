@@ -141,7 +141,7 @@ The client uses the packages every GMCP client can have ([Protocols](PROTOCOLS.m
 | `Characters` | the account's characters, at the menu |
 | `Character` | a character is entering: forget the one before |
 | `Commands`, `Controls` | the commands this account may use, for completion and for buttons |
-| `Line` | what the next text frame is: `{"c": "combat", "k": "you_hit", "crit": true}`, `{"c": "chat", "ch": "say"}`, `prompt`, `system`, `staff` |
+| `Line` | what the next text frame is: `{"c": "combat", "k": "you_hit", "crit": true}`, `{"c": "chat", "ch": "say"}`, `prompt`, `system`, `staff`; and its [kind](PRESENTATION.md#kinds-of-messages) where that is not plain from it: `{"cat": "movement", "p": "low"}` *(1.1.9)* |
 | `Room` | who and what is here, each with a reference, its kind and commands that suit it |
 | `Items` | details of what is carried and worn: `set` (new or changed) and `del` |
 | `Effects`, `Techniques`, `Vehicle`, `Quests` | effects with the moment they end; costs and why not; a machine's or mount's own statistics; objectives and progress |

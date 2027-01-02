@@ -6,6 +6,7 @@
 #   docs/reference/API_REFERENCE.md    the public surface (YamiMUD::APISurface): the pack DSL and the
 #                                      script API with their parameters and comments, events, GMCP, commands
 #   docs/reference/CONFIGURATION.md    every setting, from the annotated config/yamimud.yml
+#   docs/reference/LOGIC_REFERENCE.md  events, conditions, values and actions for triggers, rules and timers
 #   docs/INDEX.md                      every heading of every document, A to Z
 #
 #   bin/gen-reference          # or: rake docs:reference
@@ -152,6 +153,41 @@ sections.each do |sec|
 end
 write("reference/CONFIGURATION.md", cfg)
 
+# -- triggers, rules, scripts and timers (1.1.9) ---------------------------------------------------
+
+lg = YamiMUD::Logic
+cell = ->(x) { x.to_s.gsub("|", "\\|") }
+logic = +GEN
+logic << "# Logic Reference\n\n"
+logic << "Everything a trigger, a rule, a script of actions and a timer can be made of, from the engine's own tables. How they work and how to write them: [LOGIC.md](../LOGIC.md). " \
+         "In the game: `trigger events`, `trigger actions`, `trigger conditions`.\n\n"
+logic << "- [Definitions](#definitions)\n- [Events](#events)\n- [Places](#places)\n- [Conditions](#conditions)\n- [Values](#values)\n- [Actions](#actions)\n\n"
+logic << "## Definitions\n\nThe same fields in a content pack (`trigger :id, on: :enter, ...`) and in a builder's record (`recedit trigger id set on enter`).\n\n"
+kinds = { int: "whole number", num: "number", bool: "true or false", json: "object or list", list_text: "list", string: "text", id: "word" }
+lg::Schema::RECORD_TYPES.each do |type, fields|
+  logic << "### #{type}\n\n| Field | Kind | |\n|---|---|---|\n"
+  fields.each { |f, k| logic << "| `#{f}` | #{kinds.fetch(k, k)} | #{cell.(lg::Schema::FIELD_DOCS[f])} |\n" }
+  logic << "\n"
+end
+logic << "## Events\n\nWhat a trigger can be `on`. **Before** means that it comes before the thing happens and can refuse it. **Here** means that NPCs and things in the same room can have the trigger too. " \
+         "The roles are who and what can be named in texts (`%{actor}`) and in `who`; the values are asked with `{\"event\": {...}}` or `event.<value>`.\n\n"
+lg::Events::DEFS.values.group_by(&:cat).each do |cat, list|
+  logic << "### #{cat.capitalize}\n\n| Event | What | | Roles | Values |\n|---|---|---|---|---|\n"
+  list.each { |d| logic << "| `#{d.name}` | #{cell.(d.doc)} | #{[('before' if d.before), ('here' if d.seen)].compact.join(', ')} | #{d.roles.keys.join(', ')} | #{d.data.keys.map { |k| "`#{k}`" }.join(', ')} |\n" }
+  logic << "\n"
+end
+logic << "`custom:<name>` is an event of the game's own: the action `event` publishes it, and so does `api.publish_event` of a content pack.\n\n"
+logic << "## Places\n\nWhere a trigger is (`attach`, at most 20).\n\n| Place | What |\n|---|---|\n"
+lg::Places::KINDS.each { |k, d| logic << "| `#{k}#{':...' unless k == 'world'}` | #{cell.(d)} |\n" }
+logic << "\n## Conditions\n\nEverywhere the engine takes a condition, not only here. An object with several keys asks all of them.\n\n| Key | What it asks |\n|---|---|\n"
+YamiMUD::Gear::Conditions.keys.each { |k, d| logic << "| `#{k}` | #{cell.(d)} |\n" }
+logic << "\n## Values\n\nWhat `compare` can read: `{\"compare\": [\"stat.strength\", \">=\", 20]}`. The operators are #{lg::Values::OPS.keys.map { |o| "`#{o}`" }.join(' ')}.\n\n| Value | |\n|---|---|\n"
+lg::Values::PATHS.each { |k, d| logic << "| `#{k}.` | #{cell.(d)} |\n" }
+logic << "\n## Actions\n\nBeside each of them may stand #{lg::Actions::COMMON.map { |k, d| "`#{k}` (#{d})" }.join(' and ')}. **Admin** marks those that reach beyond one area: only administrators may use them, in global records, and content packs.\n\n" \
+         "| Action | What it does | What may stand beside it |\n|---|---|---|\n"
+lg::Actions::SPECS.each_value { |a| logic << "| `#{a.name}`#{' **admin**' if a.level == :admin} | #{cell.(a.doc)} | #{a.opts.map { |k, d| "`#{k}`: #{cell.(d)}" }.join('; ')} |\n" }
+write("reference/LOGIC_REFERENCE.md", logic)
+
 # -- the index -----------------------------------------------------------------------------------
 
 docs = Dir[File.join(ROOT, "docs", "**", "*.md")].map { |f| f.delete_prefix("#{ROOT}/docs/") }
@@ -175,7 +211,7 @@ idx << "# Index\n\n"
 idx << "Every section of the documentation, A to Z (search this page). Where to start: [docs/README.md](README.md); " \
        "the guides: [Player](guides/PLAYER_GUIDE.md), [Builder](guides/BUILDER_GUIDE.md), [Content packs](guides/CONTENT_PACK_DEVELOPMENT.md), " \
        "[Engine](guides/ENGINE_DEVELOPMENT.md), [Server administration](guides/SERVER_ADMINISTRATION.md); " \
-       "references: [API](reference/API_REFERENCE.md), [Configuration](reference/CONFIGURATION.md), [Commands](COMMANDS.md).\n\n"
+       "references: [API](reference/API_REFERENCE.md), [Configuration](reference/CONFIGURATION.md), [Triggers and rules](reference/LOGIC_REFERENCE.md), [Commands](COMMANDS.md).\n\n"
 letters = entries.group_by { |h, _, _| h[0].upcase.match?(/[A-Z]/) ? h[0].upcase : "#" }
 idx << letters.keys.sort.map { |l| "[#{l}](##{l == '#' ? 'symbols' : l.downcase})" }.join(" ") << "\n\n"
 letters.keys.sort.each do |l|
@@ -186,4 +222,4 @@ letters.keys.sort.each do |l|
   idx << "\n"
 end
 write("INDEX.md", idx)
-warn "#{OUT || 'docs'}: reference/API_REFERENCE.md, reference/CONFIGURATION.md, INDEX.md (#{entries.size} sections)"
+warn "#{OUT || 'docs'}: reference/API_REFERENCE.md, reference/CONFIGURATION.md, reference/LOGIC_REFERENCE.md, INDEX.md (#{entries.size} sections)"

@@ -357,6 +357,9 @@ module YamiMUD
 
     def condition?(room, name) = conditions(room).key?(name.to_s)
 
+    # What is kept of one: {"value", "until"}, or nil.
+    def condition_entry(scope, name) = @conditions.dig(scope.to_s, name.to_s)&.dup
+
     # Changes a condition's intensity without announcing it (simulation
     # updates; see Interact::Dynamics).
     def update_intensity(scope, name, value)
@@ -488,7 +491,7 @@ module YamiMUD
         next if p.session.nil? || @world.env(room)["indoors"] || room.flag?("no_weather") || !simulated?(room)
         next unless calendar_for(room).id == cal_id
 
-        p.send_text("{dim}#{text}{x}")
+        Presentation::MessageKinds.as("environment") { p.send_text("{dim}#{text}{x}") }
       end
     end
 
@@ -498,7 +501,7 @@ module YamiMUD
         next if p.session.nil? || @world.env(room)["indoors"] || room.flag?("no_weather")
         next unless weather_scope(room) == scope
 
-        p.send_text("{dim}#{text}{x}")
+        Presentation::MessageKinds.as("environment") { p.send_text("{dim}#{text}{x}") }
       end
     end
 
@@ -508,6 +511,9 @@ module YamiMUD
       ["room:#{room.id}", "area:#{room.area&.key}", *@world.zone_chain(room.area).map { |z| "zone:#{z.key}" }]
     end
 
+    public
+
+    # Raises ValidationError unless it is an existing room:, area: or zone:.
     def check_scope!(scope)
       kind, key = scope.to_s.split(":", 2)
       ok = case kind
@@ -517,6 +523,8 @@ module YamiMUD
            end
       raise ValidationError, "scope must be room:<id>, area:<key> or zone:<key> of something that exists" unless ok
     end
+
+    private
 
     def schedule_condition_expiry(scope, name, until_ts)
       return unless until_ts

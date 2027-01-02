@@ -88,6 +88,8 @@ module YamiMUD
         revisions(World::GEO_KEY).last["n"]
       end
 
+      def install_import_geo(geo, by:, message:) = install_geo(geo, by: by, kind: "publish", message: message)
+
       # Records a live geography edit (called after each one).
       def record_geo_edit(by:, message:)
         baseline_geo

@@ -40,7 +40,7 @@ LAYERS = {
   "accounts" => %w[accounts/password accounts/account accounts/account_manager accounts/player_store],
   "net" => %w[net/telnet net/protocols/msdp net/protocols/mssp net/protocols/gmcp_packages net/protocols/client net/gmcp_watch net/tls webui/assets net/websocket
               net/tls_front net/metrics_http net/selector net/activity net/connection_output net/connection net/server],
-  "building" => %w[building/geography_drafts building/workspace building/validator building/forms mapping mapping/schema mapping/registry mapping/dsl mapping/layout mapping/renderer mapping/checks environs/schema environs/registry environs/dsl generation],
+  "building" => %w[building/geography_drafts building/workspace building/validator building/forms logic/context logic/values logic/checks logic/events logic/actions logic/schema logic/dsl mapping mapping/schema mapping/registry mapping/dsl mapping/layout mapping/renderer mapping/checks environs/schema environs/registry environs/dsl generation],
   "environment" => %w[environment world_events routines],
   "gameplay" => %w[gameplay/rules gameplay/records_index gameplay/economy gameplay/commerce gameplay/factions gameplay/quests gameplay/dialogue gameplay/system],
   "ai" => %w[ai/spec ai/mind ai/activities ai/context ai/brain],
@@ -87,20 +87,23 @@ LAYERS = {
   "achievements" => %w[achievements/schema achievements/registry achievements/dsl achievements/store achievements/tracking
                         achievements/progress achievements/settlement achievements/titles achievements/boards achievements/hall achievements/integration
                         achievements/views achievements/system],
-  "presentation" => %w[presentation/theme presentation/brand presentation/policies presentation/prefs presentation/format presentation/messages
+  "presentation" => %w[presentation/theme presentation/brand presentation/policies presentation/prefs presentation/format presentation/messages presentation/message_kinds
                        presentation/help_topics presentation/help_details presentation/reference presentation/technique_page presentation/help presentation/prompt presentation/hud presentation/html presentation/sample presentation/sources presentation/score presentation/score_sections presentation/system],
   "deployment" => %w[deployment/config_helpers deployment/manifest deployment/layout deployment/launch_guard deployment/classifier deployment/journal
                      deployment/content_state deployment/content_undo deployment/snapshot deployment/migration
                      deployment/notifications deployment/zip_reader deployment/archive deployment/github_client deployment/sandbox
                      deployment/activator deployment/validator deployment/pipeline deployment/preparation deployment/health
                      deployment/operations deployment/worker_main deployment/supervisor deployment/system deployment/recovery],
-  "content" => %w[content/definition content/names content/registry content/pack_context content/pinning content/loader content/transaction content/checker
+  "content" => %w[content/definition content/names content/registry content/pack_context content/pinning content/loader content/selective content/transaction content/checker
                   content/script_api content/behavior_runner],
   "mapping" => %w[mapping/spaces mapping/knowledge mapping/personal mapping/markers mapping/transport mapping/overlays mapping/routes mapping/travel
                   mapping/places mapping/protocol mapping/text mapping/system],
   "environs" => %w[environs/places environs/body environs/capabilities environs/exposure environs/motion environs/vessels environs/support environs/drives
                    environs/combat_link environs/links environs/views environs/apart environs/system
                    environs/checks environs/preview],
+  "logic" => %w[logic/registry logic/timers logic/tracer logic/system logic/checker],
+  "exchange" => %w[exchange/bundle exchange/exporter exchange/importer exchange/system],
+  "diagnostics" => %w[diagnostics/probe diagnostics/network diagnostics/system],
   "webui" => %w[webui/theme webui/reference webui/room_view webui/item_view webui/map_view webui/state_view webui/system],
   "commands" => %w[commands/command commands/context commands/views commands/suggestions commands/dispatcher commands/channels
                    commands/builtin/general commands/builtin/interface commands/builtin/movement commands/builtin/objects
@@ -109,10 +112,10 @@ LAYERS = {
                    commands/builtin/world_building commands/builtin/mapping commands/builtin/environs commands/builtin/gameplay
                    commands/builtin/interaction commands/builtin/statistics commands/builtin/skills
                    commands/builtin/resources commands/builtin/equipment commands/builtin/advancement commands/builtin/ascension commands/builtin/effects commands/builtin/combat commands/builtin/shortcuts commands/builtin/autotech commands/builtin/score commands/builtin/vehicles commands/builtin/economy commands/builtin/economy_services commands/builtin/economy_logistics
-                   commands/builtin/appearance commands/builtin/companions commands/builtin/party commands/builtin/notes commands/builtin/extraction commands/builtin/territory commands/builtin/property commands/builtin/warfare commands/builtin/construction commands/builtin/achievements],
+                   commands/builtin/appearance commands/builtin/companions commands/builtin/party commands/builtin/notes commands/builtin/extraction commands/builtin/territory commands/builtin/property commands/builtin/warfare commands/builtin/construction commands/builtin/achievements commands/builtin/logic commands/builtin/engine commands/builtin/exchange],
   "session" => %w[session/handlers session/handlers/form_editor session/handlers/conversation session/handlers/note_editor session/session],
   "studio" => %w[studio/sessions studio/history studio/preview studio/endpoints/world studio/endpoints/mapping studio/endpoints/content
-                  studio/endpoints/live studio/endpoints/drafts studio/endpoints/stats studio/endpoints/resources studio/endpoints/gear studio/endpoints/combat studio/endpoints/vehicles studio/endpoints/environs studio/endpoints/economy studio/endpoints/appearance studio/endpoints/companions studio/endpoints/parties studio/endpoints/notes studio/endpoints/extraction studio/endpoints/territory studio/endpoints/property studio/endpoints/warfare studio/endpoints/construction studio/endpoints/achievements studio/endpoints/presentation studio/endpoints/deployment studio/api studio/http],
+                  studio/endpoints/live studio/endpoints/drafts studio/endpoints/stats studio/endpoints/resources studio/endpoints/gear studio/endpoints/combat studio/endpoints/vehicles studio/endpoints/environs studio/endpoints/logic studio/endpoints/engine studio/endpoints/exchange studio/endpoints/economy studio/endpoints/appearance studio/endpoints/companions studio/endpoints/parties studio/endpoints/notes studio/endpoints/extraction studio/endpoints/territory studio/endpoints/property studio/endpoints/warfare studio/endpoints/construction studio/endpoints/achievements studio/endpoints/presentation studio/endpoints/deployment studio/api studio/http],
   "engine" => %w[engine/lifecycle engine/game_loop engine/sessions engine/persistence engine/auth
                  engine/rate_limit_state engine/networking engine/tls_front_support engine/copyover
                  engine/copyover_support engine/protocol_support engine/instrumentation engine/housekeeping engine/world_systems engine],

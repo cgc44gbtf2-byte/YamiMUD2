@@ -144,9 +144,9 @@ module YamiMUD
                       o, = check_req(v, subject, companion: companion, actor: actor, target: target, depth: depth + 1)
                       o ? [false, "not that"] : [true, nil]
                     when *COMPANION_CONDS then companion_req(k, v, cond, companion, actor, target)
-                    when *Gear::Conditions::MODIFIER_KEYS then [true, nil]
+                    when ->(m) { Gear::Conditions.modifier?(m, cond) } then [true, nil]
                     else
-                      subject ? Gear::Conditions.check(@engine, subject, { k => v }.merge(cond.slice(*Gear::Conditions::MODIFIER_KEYS))) : [false, "nobody to check #{k}"]
+                      subject ? Gear::Conditions.check(@engine, subject, { k => v }.merge(cond.select { |m, _| Gear::Conditions.modifier?(m, cond) })) : [false, "nobody to check #{k}"]
                     end
           return [false, why] unless ok
         end

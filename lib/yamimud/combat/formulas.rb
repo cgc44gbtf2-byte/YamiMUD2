@@ -149,7 +149,7 @@ module YamiMUD
     # task for the earliest event); simulations drive it with a virtual
     # clock, so both run the same code in the same order.
     class Timeline
-      Event = Struct.new(:at, :order, :priority, :key, :seq, :callable, :cancelled, :label) do
+      Event = Struct.new(:at, :order, :priority, :key, :seq, :callable, :cancelled, :label, :owner) do
         def cancel! = (self.cancelled = true)
         def <=>(other)
           c = at <=> other.at
@@ -182,8 +182,9 @@ module YamiMUD
       def size = @heap.count { |e| !e.cancelled }
       def empty? = size.zero?
 
-      def at(time, order: 5, priority: 0, key: "", label: nil, &blk)
-        e = Event.new(time.to_f, order, priority, key.to_s, @seq += 1, blk, false, label)
+      # owner: whom it is for, if it may be a long time until then (#tidy).
+      def at(time, order: 5, priority: 0, key: "", label: nil, owner: nil, &blk)
+        e = Event.new(time.to_f, order, priority, key.to_s, @seq += 1, blk, false, label, owner)
         push(e)
         @on_change&.call(e.at) if @heap.first.equal?(e)
         e
@@ -226,6 +227,16 @@ module YamiMUD
       end
 
       def clear = @heap.clear
+
+      # What was called off, and what waits for a player who has left the
+      # game (logging in sets it up again), does not wait for its time.
+      # How many went.
+      def tidy
+        before = @heap.size
+        @heap.reject! { |e| e.cancelled || (e.owner.is_a?(Character) && e.owner.world.nil?) }
+        @heap.sort! if @heap.size < before # (a sorted list is a heap)
+        before - @heap.size
+      end
 
       private
 

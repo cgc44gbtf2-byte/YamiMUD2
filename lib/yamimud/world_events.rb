@@ -78,6 +78,9 @@ module YamiMUD
     end
 
     # Runs an event now (admin `event fire`), regardless of schedule.
+    # Tells everybody in an area or zone ("area:town"; nil: everywhere).
+    def tell_scope(scope, text, outdoors: false) = announce(scope, text, outdoors: outdoors)
+
     def fire(id)
       entry = @entries.find { |e| e.id == id.to_s } or raise ValidationError, "no event '#{id}'"
       run(entry)
@@ -192,7 +195,7 @@ module YamiMUD
         next unless p.session && in_scope?(room, scope)
         next if outdoors && @world.env(room)["indoors"]
 
-        p.send_text(text)
+        Presentation::MessageKinds.as(Presentation::MessageKinds.current || "environment", Presentation::MessageKinds.priority) { p.send_text(text) }
       end
     end
 

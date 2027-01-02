@@ -503,7 +503,7 @@ module YamiMUD
             # recovering in a fight: a regeneration line players may filter (combat_regen)
             c.tell(entity, { "standard" => "{#{d.color}}#{th.message}{x}", cat: :regen })
           else
-            entity.send_text("{#{d.color}}#{th.message}{x}")
+            Presentation::MessageKinds.as("resources", "high") { entity.send_text("{#{d.color}}#{th.message}{x}") }
           end
         end
         return unless @engine.events.subscribed?(:resource_threshold)

@@ -40,10 +40,15 @@ Where things are in the engine's code, for people writing content packs or worki
 | Territory, property, construction | `Territory::System`, `Property::System`, `Construction::System` | [TERRITORY.md](TERRITORY.md), [PROPERTY.md](PROPERTY.md), [CONSTRUCTION.md](CONSTRUCTION.md) |
 | Factions and war | `Warfare::System` | [WARFARE.md](WARFARE.md) |
 | NPC behaviour and scripting | `AI::Brain`, `AI::Mind`, `Content::BehaviorRunner` | [AUTONOMY.md](AUTONOMY.md) |
+| Triggers, rules, scripts, lasting timers | `Logic::System`, `Logic::Registry`, `Logic::Actions`, `Logic::Timers` | [LOGIC.md](LOGIC.md) |
+| Conditions | `Gear::Conditions`, `Logic::Checks`, `Logic::Values` | [LOGIC.md](LOGIC.md#conditions) |
+| Content as files | `Exchange::Exporter`, `Exchange::Importer` | [EXCHANGE.md](EXCHANGE.md) |
+| Looking into the running engine | `Diagnostics::System`, `Diagnostics::Probe`, `Diagnostics::Network` | [OPERATIONS.md](OPERATIONS.md#diagnostics) |
+| Kinds of messages | `Presentation::MessageKinds` | [PRESENTATION.md](PRESENTATION.md#kinds-of-messages) |
 | Persistence | `Store`, `Journal`, `Migrator`, `Engine::Persistence` | [ARCHITECTURE.md](ARCHITECTURE.md), [RECOVERY.md](RECOVERY.md) |
 | Networking and the two reactors | `Server`, `Connection`, `Selector` | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | GMCP, MSDP, MSSP and the rest | `Protocols::Client`, `Protocols::GmcpPackages` | [PROTOCOLS.md](PROTOCOLS.md) |
-| Hot reload, hot reboot, updates | `Content::Loader`, `Engine::Copyover`, `Deployment::System` | [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Hot reload, hot reboot, updates | `Content::Loader`, `Content::Selective`, `Engine::Copyover`, `Deployment::System` | [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Output, themes, help | `Presentation::System`, `Presentation::Format` | [PRESENTATION.md](PRESENTATION.md), [HELP.md](HELP.md) |
 | Translations | `Localization` | [LOCALIZATION.md](LOCALIZATION.md) |
 | Optional gems | `OptionalGem`, `Presentation::Markdown` | [DEVELOPMENT.md](DEVELOPMENT.md) |

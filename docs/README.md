@@ -18,6 +18,7 @@ Start with the guide for what you are doing; each links to the detailed document
 |---|---|
 | [API Reference](reference/API_REFERENCE.md) | the pack DSL and script API with parameters, events, GMCP, launcher options, commands (generated) |
 | [Configuration Reference](reference/CONFIGURATION.md) | every setting with its default (generated) |
+| [Logic Reference](reference/LOGIC_REFERENCE.md) | events, places, conditions, values and actions for triggers, rules, scripts and timers (generated, 1.1.9) |
 | [COMMANDS.md](COMMANDS.md) | every command, by role and purpose (generated) |
 | [INDEX.md](INDEX.md) | every section of every document, A to Z (generated) |
 
@@ -37,7 +38,7 @@ Start with the guide for what you are doing; each links to the detailed document
 | [COMMANDS.md](COMMANDS.md) | every command, by role and purpose (generated from the code) |
 | [POLICIES.md](POLICIES.md) | YamiMUD's official policies and terms of service, as `policies` shows them in the game (1.1.5) |
 | [INSTALL.md](INSTALL.md) | from an empty server to a running game: installing, starting by itself, ports, becoming owner, updating |
-| [OPERATIONS.md](OPERATIONS.md) | starting, launcher options, configuration, hot reboot, benchmarks, backups and restores, upgrading |
+| [OPERATIONS.md](OPERATIONS.md) | starting, launcher options, configuration, hot reboot, diagnostics, benchmarks, backups and restores, upgrading |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | GitHub-integrated live updates, isolated release directories, staged validation, copyover deployment, Studio panel, and rollback |
 | [PROTOCOLS.md](PROTOCOLS.md) | client protocols, Mudlet, MUD directories |
 | [SECURITY.md](SECURITY.md) | the security model in brief |
@@ -52,6 +53,8 @@ Start with the guide for what you are doing; each links to the detailed document
 | [SHOWCASE.md](SHOWCASE.md) | the optional pack that joins the demonstration areas, and its settings |
 | [WORLD_BUILDING.md](WORLD_BUILDING.md) | geography, terrain, exits, time and weather, routines, drafts and revisions, generation, shops, factions, quests |
 | [AUTONOMY.md](AUTONOMY.md) | autonomous NPCs, dialogue, economy, mechanisms, resources and conditions |
+| [LOGIC.md](LOGIC.md) | triggers, rules, scripts of actions and lasting timers: how a world reacts, without code (1.1.9) |
+| [EXCHANGE.md](EXCHANGE.md) | areas, zones, prototypes and records as files: exporting, importing, taking an import back (1.1.9) |
 | [STUDIO.md](STUDIO.md) | the World Building Studio |
 
 ## Optional game systems
@@ -94,4 +97,4 @@ Each is a content pack; each document covers design, configuration, the DSL, com
 | [LOCALIZATION.md](LOCALIZATION.md) | the game in another language (1.0.30) |
 | [TESTING.md](TESTING.md) | running and what the suite covers |
 | [../CHANGELOG.md](../CHANGELOG.md) | what each version added |
-| [../examples/](../examples/) | `dsl_reference.rb` (the whole DSL and every engine event), `vehicles_dsl.rb` |
+| [../examples/](../examples/) | `dsl_reference.rb` (the whole DSL and every engine event), `vehicles_dsl.rb`, `logic_dsl.rb` (triggers, rules, scripts and timers, 1.1.9), `harbor_records.yaml` (the same as a builder's records, in a file to import) |

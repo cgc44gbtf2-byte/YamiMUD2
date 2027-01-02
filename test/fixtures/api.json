@@ -1,5 +1,5 @@
 {
-  "version": "1.1.8",
+  "version": "1.1.9",
   "schema": 10,
   "pack_dsl": [
     "achievement",
@@ -9,6 +9,7 @@
     "achievement_ops",
     "achievement_policy",
     "achievement_reward",
+    "action_script",
     "advancement_formula",
     "advancement_resource",
     "advancement_schema",
@@ -562,6 +563,7 @@
     "rpg_ops",
     "rpg_resource",
     "rpg_skill",
+    "rule",
     "sensor_profile",
     "sensor_type",
     "skill_category",
@@ -590,11 +592,14 @@
     "territory_rule",
     "territory_type",
     "territory_upkeep_rule",
+    "timer",
     "timers",
     "title",
     "toll",
     "trade_route",
     "transport_service",
+    "trigger",
+    "trigger_action",
     "vehicle_blueprint",
     "vehicle_category",
     "vehicle_drive",
@@ -636,14 +641,19 @@
   ],
   "script_api": [
     "achievements",
+    "act",
     "adjust_affinity",
     "adjust_standing",
     "affinity",
     "after",
     "announce",
     "appearance",
+    "apply_state",
     "balance",
     "broadcast",
+    "change_resource",
+    "clear_condition",
+    "clear_state",
     "client_info",
     "combat",
     "condition_intensity",
@@ -655,8 +665,11 @@
     "danger",
     "destroy",
     "discord_status",
+    "door",
     "emote",
+    "enable_trigger",
     "engine",
+    "entity",
     "environs",
     "events",
     "every",
@@ -664,9 +677,13 @@
     "find_player",
     "format",
     "gear",
+    "give_item",
     "gmcp",
     "harvest",
+    "heal",
+    "hurt",
     "log",
+    "logic",
     "map",
     "mechanism_state",
     "media_load",
@@ -674,6 +691,7 @@
     "media_stop",
     "mind",
     "move",
+    "move_to",
     "msdp_update",
     "notes",
     "notice",
@@ -681,6 +699,8 @@
     "pay",
     "players_in",
     "properties",
+    "publish_event",
+    "quest",
     "quest_active?",
     "quest_completions",
     "record",
@@ -688,17 +708,30 @@
     "relation_id",
     "remember",
     "resource_left",
+    "restart_timer",
+    "resume_timer",
     "room",
     "rpg",
+    "rule?",
+    "rule_check",
+    "run_script",
     "say",
     "set_condition",
     "set_mechanism",
     "spawn",
     "standing",
+    "start_dialogue",
+    "start_timer",
+    "stop_timer",
+    "suspend_timer",
     "t",
+    "take_item",
     "tell",
     "territories",
+    "things_in",
     "think",
+    "timer_state",
+    "use_ability",
     "vehicles",
     "wander",
     "warfare",
@@ -836,6 +869,7 @@
     "before_reset_spawn",
     "before_sell",
     "before_territory_claim",
+    "before_transfer",
     "before_unequip",
     "boarded",
     "boarded_hostile",
@@ -973,8 +1007,11 @@
     "construction_utility_changed",
     "construction_worked",
     "construction_worker_hired",
+    "content_imported",
+    "content_reloaded",
     "control_changed",
     "craft_cancelled",
+    "custom_event",
     "deployment_activated",
     "deployment_checked",
     "deployment_rolled_back",
@@ -1044,6 +1081,7 @@
     "equipment_rank_changed",
     "equipment_reverted",
     "equipment_visibility_changed",
+    "examined",
     "exit_destroyed",
     "exit_expired",
     "exited",
@@ -1082,6 +1120,7 @@
     "left",
     "life_support_changed",
     "locked",
+    "logic_timer",
     "machine_collected",
     "machine_installed",
     "machine_refueled",
@@ -1426,6 +1465,7 @@
     "Yami.Map.Places",
     "Yami.Map.Rooms",
     "Yami.Map.Travel",
+    "Yami.Message",
     "Yami.UI",
     "Yami.UI.Hello",
     "Yami.UI.Line"
@@ -1587,6 +1627,9 @@
     "logging.level",
     "logging.max_mb",
     "logging.stdout",
+    "logic.enabled",
+    "logic.max_actions",
+    "logic.max_timers",
     "mapping.gmcp",
     "mapping.max_bookmarks",
     "mapping.max_marks",
@@ -1645,6 +1688,7 @@
     "presentation.gap",
     "presentation.hud",
     "presentation.map",
+    "presentation.message_colors",
     "presentation.notices",
     "presentation.page",
     "presentation.prompt",
@@ -2041,6 +2085,9 @@
     "construct": [
       "build_vehicle"
     ],
+    "content": [
+
+    ],
     "contract": [
       "contracts"
     ],
@@ -2144,6 +2191,9 @@
     ],
     "emote": [
       "me"
+    ],
+    "engine": [
+
     ],
     "enhance": [
       "improve"
@@ -2337,6 +2387,9 @@
 
     ],
     "medit": [
+
+    ],
+    "messages": [
 
     ],
     "metrics": [
@@ -2607,6 +2660,9 @@
     "rset": [
 
     ],
+    "rule": [
+
+    ],
     "salvage": [
 
     ],
@@ -2624,6 +2680,9 @@
     ],
     "score": [
       "sheet"
+    ],
+    "script": [
+      "scripts"
     ],
     "seal": [
 
@@ -2788,6 +2847,9 @@
     "time": [
 
     ],
+    "timer": [
+      "timers"
+    ],
     "title": [
 
     ],
@@ -2814,6 +2876,9 @@
     ],
     "travel": [
       "walkto"
+    ],
+    "trigger": [
+      "triggers"
     ],
     "turn": [
 

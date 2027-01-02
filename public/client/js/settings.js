@@ -94,7 +94,7 @@ const DEFAULTS = {
   layout: { left: ["resources", "environment", "effects", "stats", "equipment", "inventory"], right: ["map", "target", "occupants", "party", "companions", "vehicle", "journal"],
     hidden: ["techniques", "wallet"], closed: ["journal"], heights: {}, leftWidth: 256, rightWidth: 288, chatHeight: 148, chat: true, events: false, leftOpen: true, rightOpen: true },
   play: { echo: true, prompt: false, scrollback: 3000, keysWhenEmpty: false, moveKeys: "off", movePad: "auto", combatText: "", combatMarks: true, percent: false, emptySlots: false, warnAt: 25,
-    speak: "all", chatInTerminal: true, targetSelected: true },
+    speak: "all", chatInTerminal: true, targetSelected: true, hide: [] },
   chat: { tab: "all", times: true, pins: ["all", "general", "tells", "party"], tabs: {}, notify: { tells: true, party: true, mentions: true, warnings: true, desktop: false } },
   bars: { quick: [], pages: [], page: 0, touched: false, shown: true, keys: {} },
   words: { aliases: {}, shortcuts: {} },
@@ -103,7 +103,7 @@ const DEFAULTS = {
 };
 
 const Settings = {
-  game: "game", who: "", data: JSON.parse(JSON.stringify(DEFAULTS)), welcome: { themes: [], terms: {}, tabs: {} },
+  game: "game", who: "", data: JSON.parse(JSON.stringify(DEFAULTS)), welcome: { themes: [], terms: {}, tabs: {}, kinds: [] },
 
   key(section, who = this.who) { return `yami.${this.game}.${who || "_"}.${section}`; },
 
@@ -158,7 +158,8 @@ const Settings = {
     const themes = arr(w.themes, 24).map((t) => { const o = obj(t); return { id: str(o.id, 40), name: str(o.name, 40) || str(o.id, 40), base: str(o.base, 40), colors: obj(o.colors), combat: obj(o.combat), text: obj(o.text), rarity: arr(o.rarity, 12), resources: obj(o.resources), font: str(o.font, 20), title_font: str(o.title_font, 20), text_font: str(o.text_font, 20) }; }).filter((t) => t.id);
     const terms = {}; for (const [k, v] of Object.entries(obj(w.terms)).slice(0, 60)) terms[k] = str(v, 32);
     const tabs = {}; for (const [k, v] of Object.entries(obj(w.tabs)).slice(0, 200)) tabs[k] = str(v, 20);
-    this.welcome = { themes, terms, tabs, theme: str(w.theme, 40), title: str(w.game, 60), logo: str(w.logo, 10), tagline: str(w.tagline, 120), emblem: str(w.emblem, 3), welcome: str(w.welcome, 400), newAccounts: obj(w.login).new !== false, offset: num(w.time) ? num(w.time) - Date.now() / 1000 : 0 };
+    const kinds = arr(w.kinds, 60).map((k) => ({ id: str(obj(k).id, 40), name: str(obj(k).name, 40), hides: obj(k).hides === true })).filter((k) => k.id && k.name);
+    this.welcome = { themes, terms, tabs, kinds, theme: str(w.theme, 40), title: str(w.game, 60), logo: str(w.logo, 10), tagline: str(w.tagline, 120), emblem: str(w.emblem, 3), welcome: str(w.welcome, 400), newAccounts: obj(w.login).new !== false, offset: num(w.time) ? num(w.time) - Date.now() / 1000 : 0 };
   },
 
   themes() {

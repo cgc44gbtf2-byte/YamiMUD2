@@ -170,7 +170,7 @@ module YamiMUD
       text = appearance_resolver.resolve(text, character) if text.include?(Appearance::MARK_OPEN) && appearance_resolver
       # (a web client shows the prompt in a place of its own)
       text = "\n#{text}" if @at_prompt && !@web_ui
-      gmcp("Yami.UI.Line", @line_tag) if @line_tag && @web_ui
+      say_kind unless text.empty?
       connection.write(ANSI.render(text, mode: color_mode, mxp: mxp?, palette: palette))
       @at_prompt = false
       unless text.empty?
@@ -179,6 +179,18 @@ module YamiMUD
         @held_since ||= now
       end
       needs_prompt!
+    end
+
+    # Tells a client what kind of message comes next: the web client with each
+    # line that has one, others if they say that they take Yami.Message.
+    def say_kind
+      kind = Presentation::MessageKinds.current
+      return if kind.nil? && @line_tag.nil?
+
+      meta = kind && @engine.presentation.kinds.meta(kind, Presentation::MessageKinds.priority)
+      if @web_ui then gmcp("Yami.UI.Line", Presentation::MessageKinds.short(meta, @line_tag))
+      elsif meta && protocols&.gmcp_supports&.key?("yami.message") then gmcp("Yami.Message", meta.merge((@line_tag || {}).slice("ch", "k")))
+      end
     end
 
     def send_line(text = "") = write("#{text}\n")

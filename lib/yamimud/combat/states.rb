@@ -55,7 +55,7 @@ module YamiMUD
         end
         publish(:combat_state_changed, entity: entity, state: d.id, added: true)
         if until_t
-          @timeline.after(dur.to_f, order: 8, key: skey(entity), label: "state #{d.id}") do
+          @timeline.after(dur.to_f, order: 8, key: skey(entity), label: "state #{d.id}", owner: entity) do
             clear_state(entity, d.id, expired: true) if (h = entity.combat_data["st"]) && h[d.id] && h[d.id][0].to_f <= wall_now + 0.001
           end
         end

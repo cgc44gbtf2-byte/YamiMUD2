@@ -24,6 +24,9 @@ module YamiMUD
       def travelling = (@travelling ||= {}.compare_by_identity)
       def travelling?(actor) = travelling.key?(actor)
 
+      # Engine#tidy_up!: somebody who left the game on the way to the next room.
+      def tidy(sweep) = sweep.things(@travelling)
+
       # Can `actor` see this exit listed? (Builders see everything; views
       # handle that.)
       def exit_visible?(room, ex, actor)

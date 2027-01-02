@@ -167,7 +167,7 @@ module YamiMUD
       # not skip it: logging in finishes what is due.
       def schedule_respawn(entity, record, pol)
         delay = [record["until"].to_f - wall_now, 0.0].max
-        @timeline.after(delay, order: 8, key: skey(entity), label: "recover #{record['id']}") do
+        @timeline.after(delay, order: 8, key: skey(entity), label: "recover #{record['id']}", owner: entity) do
           finish_defeat(entity) if entity.world && entity.combat_data.dig("def", "id") == record["id"]
         end
         pol
@@ -339,8 +339,10 @@ module YamiMUD
         w_support = cw["support"].to_f
         shares = {}.compare_by_identity
         parts = {}.compare_by_identity # recipient => {"damage", "taken", "support"} (the event reports it)
+        left = 0.0 # the part of those who have left the game: nobody gets it
         add = lambda do |who, kind, n, w|
           return unless n.to_f.positive? || kind == "damage"
+          return left += n.to_f * [w, 0.0].max if who.equal?(DEPARTED)
 
           c = reward_recipient(who)
           (parts[c] ||= Hash.new(0.0))[kind] += n.to_f
@@ -354,7 +356,7 @@ module YamiMUD
         if w_support.positive?
           support_for(victim, eng, dmg).each { |who, n| add.(who, "support", n, w_support) }
         end
-        total = shares.values.sum
+        total = shares.values.sum + left
         by = reward_recipient(by) if by
         shares[by] ||= 0.0 if by
         min = rp["min_share"].to_f
@@ -460,6 +462,8 @@ module YamiMUD
       end
 
       def reward_recipient(att)
+        return att if att.equal?(DEPARTED)
+
         c = controller_of(att)
         @extensions.empty? ? c : (ext_value(:reward_to, c) || c)
       end

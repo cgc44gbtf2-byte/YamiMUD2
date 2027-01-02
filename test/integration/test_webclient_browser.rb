@@ -48,6 +48,7 @@ class TestWebclientBrowser < Minitest::Test
     check_command_line
     check_map
     check_settings
+    check_kinds
     check_connection
     check_long_session
     check_small_screens
@@ -221,6 +222,18 @@ class TestWebclientBrowser < Minitest::Test
     refute @r["hidden"]
     assert_equal "right", @r["moved"]
     assert_equal({ "theme" => "nebula", "map" => true, "stats" => "left" }, @r["reset"])
+  end
+
+  # (1.1.9) Hiding a kind of message: what came before stays, a warning is
+  # shown all the same, and a name can't be anything but a name.
+  def check_kinds
+    k = @r["kinds"]
+    assert_equal [["Aria arrives.", "movement"], ["It begins to rain.", "environment"], ["The roof gives way!", "environment"], ["A plain line.", ""]], k["before"].last(4)
+    assert_equal ["Movement", "Surroundings", "<img src=x onerror=alert(1)>"], k["offered"]
+    assert k["clicked"]
+    assert_equal ["The bridge is falling!", "Aria leaves."], k["after"].last(2)
+    refute_includes k["after"], "The wind turns."
+    assert_empty k["errors"]
   end
 
   def check_connection

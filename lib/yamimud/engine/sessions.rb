@@ -5,6 +5,13 @@ module YamiMUD
     # Connections becoming sessions, characters entering and leaving the
     # game, name reservation, link-dead handling and announcements.
     module SessionManagement
+      # Shows somebody the room they are in, as after a move.
+      def show_room(char)
+        s = char.session or return
+        char.send_text(Commands::Views.room(char.room, char, builder: s.account&.allowed?("build") || false))
+        gmcp_room_info(s, char.room)
+      end
+
       # What a connection reads first. The logo in text where the game goes by
       # the engine's name (server.banner_art: false leaves it out); not for the
       # browser, whose sign-in page has it already.
@@ -41,7 +48,7 @@ module YamiMUD
       end
 
       def announce(message)
-        @world.players.each { |c| c.tagged({ "c" => "system" }) { c.send_text("{bwhite}[Announcement]{x} #{message}") } }
+        @world.players.each { |c| c.tagged({ "c" => "system" }) { Presentation::MessageKinds.as("system", "urgent") { c.send_text("{bwhite}[Announcement]{x} #{message}") } } }
       end
 
       def sessions_for_account(account) = @sessions.values.select { |s| s.account.equal?(account) }

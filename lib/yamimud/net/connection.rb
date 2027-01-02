@@ -21,6 +21,9 @@ module YamiMUD
     # When true, output is only sent by flush (the server flushes every
     # connection once per loop iteration) instead of on every write.
     attr_accessor :deferred_flush
+    # Called with (:in, :out or :state, text) while staff trace this
+    # connection (GmcpWatch); nil otherwise. Never what somebody wrote.
+    attr_accessor :tap
 
     include Output
 
@@ -58,6 +61,10 @@ module YamiMUD
       @ascii_only = false
       @zstream = nil
       @queued_total = 0
+      @received = 0
+      @lines_in = 0
+      @full = 0         # times the client did not take what was sent
+      @most_waiting = 0 # the most that waited for it
       @released_pos = 0
       @barriers = []
       @connected_at = @last_input_at = Time.now
@@ -149,6 +156,7 @@ module YamiMUD
           close("remote closed")
           return
         else
+          @received += chunk.bytesize
           return flooded if @max_rate.positive? && over_rate?(chunk.bytesize)
 
           @ws ? ws_ingest(chunk) : ingest(chunk)
@@ -231,6 +239,7 @@ module YamiMUD
         nil
       end
       @closed = true
+      @tap&.call(:state, "closed: #{reason}")
       @activity&.closed!(self)
       @close_reason = reason
       @out_buf.clear
@@ -276,6 +285,14 @@ module YamiMUD
         @close_after_flush = reason
         @activity&.output!(self)
       end
+    end
+
+    # Numbers for staff (Diagnostics::Network).
+    def numbers
+      { "received" => @received, "lines" => @lines_in, "queued_lines" => @lines.size, "max_queue" => @max_queue, "dropped_lines" => @dropped_lines,
+        "sent" => @queued_total - @out_buf.bytesize - @wire.bytesize, "waiting" => @out_buf.bytesize + @wire.bytesize, "held" => held_bytes, "max_output" => @max_output,
+        "most_waiting" => @most_waiting, "times_full" => @full, "max_rate" => @max_rate, "allowance" => @max_rate.positive? ? @allowance.round : nil,
+        "compressed" => @mccp, "faults" => @telnet.faults.dup }.compact
     end
 
     # Prepares the socket to survive exec() for a copyover.
@@ -349,9 +366,12 @@ module YamiMUD
       end
       if @lines.size >= @max_queue
         @dropped_lines += 1
+        @tap&.call(:state, "a line was left out: #{@max_queue} wait already")
         write("[Input flood: line discarded.]\n") if @dropped_lines == 1 || (@dropped_lines % 50).zero?
       else
         @lines << line
+        @lines_in += 1
+        @tap&.call(:in, "a line of #{line.size} character#{'s' unless line.size == 1}")
         @activity&.input!(self)
       end
     end

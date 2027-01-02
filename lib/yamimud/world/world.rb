@@ -145,6 +145,9 @@ module YamiMUD
       entity
     end
 
+    # The kinds of messages, for whoever gets text (Presentation::MessageKinds).
+    attr_accessor :message_kinds
+
     def find(id) = @entities[id.to_s]
     def entity_count = @entities.size
     def each_entity(&) = @entities.each_value(&)
@@ -185,6 +188,11 @@ module YamiMUD
 
       previous = entity.location
       @transfer_guard&.call(entity, destination, actor, reason)
+      # (1.1.9) Before anything changes: a pack or a trigger may refuse it.
+      if @events.subscribed?(:before_transfer)
+        ev = @events.publish(:before_transfer, entity: entity, from: previous, to: destination, actor: actor, reason: reason)
+        raise ValidationError, (ev.cancel_reason || "You can't do that.") if ev.cancelled?
+      end
       entity.move_to(destination)
       release_spawn(entity)
       @events.publish(:transferred, entity: entity, from: previous, to: destination, actor: actor, reason: reason)
@@ -332,7 +340,7 @@ module YamiMUD
       fx = silent || @appearance.nil? || !@appearance.respond_to?(:motion_flourish) ? nil : @appearance.motion_flourish(actor)
       unless silent || from.nil? || !from.any_character?
         text = leave_msg ? leave_msg.gsub("$n", actor.pn) : "#{actor.pn} #{Directions.departure_phrase(direction)}."
-        fx ? from.broadcast_each(text, except: actor, &fx) : from.broadcast(text, except: actor)
+        Presentation::MessageKinds.as("movement") { fx ? from.broadcast_each(text, except: actor, &fx) : from.broadcast(text, except: actor) }
       end
       actor.move_to(destination)
       if actor.is_a?(Character)
@@ -343,7 +351,7 @@ module YamiMUD
       unless silent || !destination.any_character?
         phrase = Directions.arrival_phrase(direction)
         text = arrive_msg ? arrive_msg.gsub("$n", actor.pn) : "#{actor.pn} arrives#{phrase ? " #{phrase}" : ''}."
-        fx ? destination.broadcast_each(text, except: actor, &fx) : destination.broadcast(text, except: actor)
+        Presentation::MessageKinds.as("movement") { fx ? destination.broadcast_each(text, except: actor, &fx) : destination.broadcast(text, except: actor) }
       end
       @events.publish(:actor_entered, actor: actor, room: destination, from: from, direction: direction)
       destination

@@ -13,8 +13,9 @@ module LeakSupport
   # 10,000 and emptied whenever the hour or the weather changes, so its size
   # between rounds depends on when the game clock last ticked (seen once:
   # 0 -> 8 rooms, the memo emptied just before the first measurement).
+  # (1.1.9) the measurements of memory: one every five minutes, 288 at most.
   BOUNDED = [/\Aengine\.@metrics\./, /\Aengine\.@combat\.@archive/, /\Aengine\.@combat\.@rewarded\z/,
-             /\Aengine\.@appearance\.@light_memo/].freeze
+             /\Aengine\.@appearance\.@light_memo/, /\Aengine\.@diagnostics\.@samples/].freeze
 
   WARMUP = 4
   ROUNDS = (ENV["LEAK_ROUNDS"] || 12).to_i

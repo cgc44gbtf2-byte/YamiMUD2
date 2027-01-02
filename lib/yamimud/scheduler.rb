@@ -91,6 +91,9 @@ module YamiMUD
       end
     end
 
+    # Every task that waits (diagnostics).
+    def tasks = @heap.select(&:live?)
+
     def tasks_for(owner) = (@by_owner[owner] || []).select(&:live?)
 
     # Seconds until the next live task is due (0 if overdue), nil if idle.
@@ -136,11 +139,13 @@ module YamiMUD
     private
 
     def execute(task)
-      Security::Guard.section("task #{task.label}") do
-        if task.callable.arity.zero?
-          task.callable.call
-        else
-          task.callable.call(task)
+      Presentation::MessageKinds.as(Presentation::MessageKinds.of_task(task)) do
+        Security::Guard.section("task #{task.label}") do
+          if task.callable.arity.zero?
+            task.callable.call
+          else
+            task.callable.call(task)
+          end
         end
       end
       task.failures = 0

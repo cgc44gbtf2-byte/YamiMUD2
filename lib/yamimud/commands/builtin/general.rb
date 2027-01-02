@@ -40,6 +40,7 @@ module YamiMUD
             ctx.require_args!
             target = ctx.find_target(ctx.args) or ctx.fail!("You don't see that here.")
             ctx.reply(Views.entity(target, ctx.actor, detail: :examine))
+            ctx.engine.events.publish(:examined, actor: ctx.actor, target: target, room: ctx.room)
           end
 
           r.register("exits", priority: 20, help: "List the exits from this room.") do |ctx|
@@ -177,7 +178,10 @@ module YamiMUD
             return ctx.reply(Views.entity(target, ctx.actor))
           end
           target = ctx.find_target(a)
-          return ctx.reply(Views.entity(target, ctx.actor)) if target
+          if target
+            ctx.reply(Views.entity(target, ctx.actor))
+            return ctx.engine.events.publish(:examined, actor: ctx.actor, target: target, room: ctx.room)
+          end
 
           # From inside a vehicle (a ship's bridge, a carrier's bay): the
           # room it is in.

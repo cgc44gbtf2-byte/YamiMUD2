@@ -448,6 +448,23 @@ module YamiMUD
                               })
           rest = argv
           run_editor_with(ctx, target, verb, rest)
+          logic_note(ctx, type, recs[id], where) if verb == "set" && YamiMUD::Logic::RECORD_TYPES.key?(type)
+        end
+
+        # (1.1.9) What a trigger, rule, script or timer still lacks, or why it
+        # will not run where it is.
+        def logic_note(ctx, type, rec, where)
+          l = YamiMUD::Logic
+          world = ctx.world
+          reach = if where == "global" then nil
+                  elsif where&.start_with?("zone:") then l::Reach.zone(where.delete_prefix("zone:"), geo(ctx), world.areas.values)
+                  else l::Reach.of(where || current_area_key(ctx))
+                  end
+          l::Schema.check!(type, rec, area: reach, admin: reach.nil?, custom: ctx.engine.logic.defs.custom)
+        rescue l::Incomplete => e
+          ctx.reply("{dim}Not finished: #{ANSI.escape(e.message)}.{x}")
+        rescue ValidationError => e
+          ctx.reply("{yellow}This will not run: #{ANSI.escape(e.message)}{x}")
         end
 
         def run_editor_with(ctx, target, verb, rest)

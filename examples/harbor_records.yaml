@@ -1,0 +1,49 @@
+# The same things as a builder writes them: content for the area "harbor",
+# which has to be there (docs/EXCHANGE.md). Put this file into exchange/ in
+# the data directory, then:  content preview harbor_records
+#                            content import <number>
+#
+# In the Studio, or with 'recedit trigger bell create', the fields are the same.
+format: yamimud-content
+schema: 1
+name: Harbor bells
+description: A bell, a fog and a gate for the harbor.
+content:
+  parts:
+    - area: harbor
+      records:
+        rule:
+          regular:
+            name: A regular
+            why: being here often, or a harbor pass
+            when: {any: [{compare: ["prop.harbor_visits", ">=", 5]}, {has: "harbor:pass"}]}
+        trigger:
+          bell:
+            name: The bell at the quay
+            "on": enter               # (in YAML "on" needs its quotes)
+            attach: ["room:harbor:quay"]
+            cooldown: 30
+            cooldown_for: all
+            do:
+              - {set: {harbor_visits: "+1"}}
+              - {echo: "A ship's bell rings.", kind: environment}
+          gate:
+            name: Only regulars after dark
+            "on": before_move
+            attach: ["exit:harbor:quay/north"]
+            when: {any: [{rule: regular}, {phase: day}]}
+            refuse: true
+            failure: The gate is for regulars after dark.
+        action_script:
+          fog_rolls_in:
+            name: Fog
+            do:
+              - {condition: fog, scope: "area:harbor", value: 40, seconds: 900}
+              - {announce: "Fog rolls in from the sea.", scope: "area:harbor", outdoors: true, kind: environment}
+        timer:
+          fog:
+            name: Fog in the morning
+            every: 1d
+            after: 4h
+            script: fog_rolls_in
+            downtime: skip

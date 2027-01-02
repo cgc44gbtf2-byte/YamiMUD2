@@ -6,7 +6,7 @@ A modular, content-agnostic MUD engine in pure Ruby.
 
 YamiMUD keeps the live world in memory, serves many players from a single non-blocking event loop, and persists everything to flat JSON files through a write-ahead journal. The engine itself ships with **no gameplay**: statistics, resources, equipment, combat and vehicles are optional systems switched on by content packs written in a Ruby DSL, so one engine can host very different universes.
 
-- **Version:** 1.1.8 ([what is new and how it was checked](docs/reports/1.1.8-release.md); [1.1.7](docs/reports/1.1.7-release.md), [1.1.6](docs/reports/1.1.6-release.md), [1.1.5](docs/reports/1.1.5-release.md)): the standalone engine, with every fix and engine feature made since 1.0.0 ([changelog](CHANGELOG.md)). The pack DSL, script API, events, GMCP, settings, commands and data format are kept through 1.x ([stability](docs/STABILITY.md))
+- **Version:** 1.1.9 ([what is new and how it was checked](docs/reports/1.1.9-release.md); [1.1.8](docs/reports/1.1.8-release.md), [1.1.7](docs/reports/1.1.7-release.md), [1.1.6](docs/reports/1.1.6-release.md), [1.1.5](docs/reports/1.1.5-release.md)): the standalone engine, with every fix and engine feature made since 1.0.0 ([changelog](CHANGELOG.md)). The pack DSL, script API, events, GMCP, settings, commands and data format are kept through 1.x ([stability](docs/STABILITY.md))
 - **Requires:** Ruby 3.1+ and its standard library only. No database, no gems ([some are used for development](docs/DEVELOPMENT.md)).
 - **Clients:** any Telnet MUD client (Mudlet gets GMCP, maps and auto-login), TLS, WebSocket, and a full [web client](docs/WEB_CLIENT.md) for computers and phones, served by the engine itself.
 
@@ -39,6 +39,9 @@ More: [installing on a fresh server](docs/INSTALL.md); [running a server](docs/O
 | **Security** | scrypt in worker processes, rate limits, roles, a Landlock sandbox, content pinning, no in-game code execution | [Security](docs/SECURITY.md), [Hardening](docs/HARDENING.md) |
 | **World building** | geography and inheritance, terrain, rich exits, time and weather, maps, NPC routines, drafts, revisions, generation, shops, factions, quests | [World building](docs/WORLD_BUILDING.md) |
 | **Autonomous world** | NPCs with needs, personalities, memory and occupations; dialogue; economy; mechanisms; resources and spreading conditions | [Autonomy](docs/AUTONOMY.md) |
+| **Triggers and rules** (1.1.9) | triggers on any event at any place, NPC or thing; named rules; scripts of actions that happen all together or not at all; timers that are kept across a restart. Ruby in packs, lists to choose from for builders | [Triggers and rules](docs/LOGIC.md) |
+| **Content as files** (1.1.9) | areas, zones, prototypes and records out of one game and into another, checked before and undone after | [Exchange](docs/EXCHANGE.md) |
+| **Diagnostics** (1.1.9) | memory, objects, timers, events, storage and connections of the running engine, and what has changed since yesterday | [Operations](docs/OPERATIONS.md#diagnostics) |
 | **Studio** | browser-based editor and administration tool for builders | [Studio](docs/STUDIO.md) |
 | **Statistics** (pack `rpg`) | eight independent, configurable statistics; modifiers; ranks | [RPG](docs/RPG.md) |
 | **Resources** (pack `resources`) | Health, Stamina, Energy and any others; recovery, thresholds, transactions | [Resources](docs/RESOURCES.md) |

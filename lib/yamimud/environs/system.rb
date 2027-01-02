@@ -264,6 +264,7 @@ module YamiMUD
       # (Engine#tidy_up!)
       def tidy(sweep)
         sweep.things(@outfits, @sent, @defended, @marked, @ship_last, @ship_told)
+        sweep.drop(@tracks) { |e, t| e.world.nil? && (t.task&.cancel! || true) }
       end
 
       def summary

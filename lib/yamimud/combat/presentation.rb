@@ -34,6 +34,10 @@ module YamiMUD
         room.contents.each { |c| deliver(c, text, nil) if c.is_a?(Character) && !ex.any? { |x| x.equal?(c) } }
       end
 
+      # What matters more than the rest of a fight: shown to those who hide
+      # fights as well (Presentation::MessageKinds).
+      IMPORTANT = %w[telegraph boss defeat interrupt dmg_in hit_you].freeze
+
       def deliver(listener, text, subject)
         r = reader_of(listener)
         if text.is_a?(Hash)
@@ -46,6 +50,7 @@ module YamiMUD
         return if t.nil? || t.empty?
 
         tag = line_tag(listener, t)
+        matters = IMPORTANT.include?(t[LINE_ROLE, 1]) ? "high" : nil
         # names as this reader knows them before the layout, so a
         # line is wrapped at the width it really has ("a tall, silver-haired
         # woman" is not the length of her reference)
@@ -57,11 +62,11 @@ module YamiMUD
         # the round it happens in, before its first line
         if listener.is_a?(Character) && (head = round_header(listener, r))
           say = -> { listener.send_text(themed(listener, resolve_names(listener, head))) }
-          tag ? listener.tagged({ "c" => "combat", "k" => "round" }, &say) : say.call
+          ::YamiMUD::Presentation::MessageKinds.as("combat", matters) { tag ? listener.tagged({ "c" => "combat", "k" => "round" }, &say) : say.call }
           blank = ""
         end
         say = -> { listener.send_text(blank + cap(themed(listener, ::YamiMUD::Presentation::CombatText.glyphs(body.join("\n"), r)))) }
-        tag ? listener.tagged(tag, &say) : say.call
+        ::YamiMUD::Presentation::MessageKinds.as("combat", matters) { tag ? listener.tagged(tag, &say) : say.call }
       end
 
       LINE_ROLE = /\{@([a-z_]+)\}/

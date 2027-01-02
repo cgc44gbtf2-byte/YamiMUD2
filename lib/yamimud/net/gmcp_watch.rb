@@ -16,7 +16,8 @@ module YamiMUD
     WRITTEN = /\A(?:text|message|msg|subject|body|line|note|tell)\z/i
 
     # target: a connection id, or :new (every connection opened from now on).
-    Watch = Struct.new(:watcher, :target, :conns, :ends, :left, :second, :shown, :skipped)
+    # all: Telnet negotiation, lines and bytes as well ('engine network trace').
+    Watch = Struct.new(:watcher, :target, :conns, :ends, :left, :second, :shown, :skipped, :all)
 
     def initialize(engine)
       @engine = engine
@@ -34,9 +35,9 @@ module YamiMUD
       Permissions.can_manage?(watcher.account.role, session.account.role)
     end
 
-    def start(watcher, target)
+    def start(watcher, target, all: false)
       stop(watcher)
-      w = Watch.new(watcher, target.is_a?(Session) ? target.id : :new, {}, now + MINUTES * 60, MAX_MESSAGES, 0, 0, 0)
+      w = Watch.new(watcher, target.is_a?(Session) ? target.id : :new, {}, now + MINUTES * 60, MAX_MESSAGES, 0, 0, 0, all)
       @watches[watcher] = w
       follow(w, target) if target.is_a?(Session)
       w
@@ -93,23 +94,45 @@ module YamiMUD
     def follow(watch, session)
       watch.conns[session.id] = true
       session.protocols.gmcp_tap = ->(dir, package, data) { message(session, dir, package, data) } if session.protocols
+      if watch.all && (c = session.connection).respond_to?(:tap=)
+        c.tap = ->(dir, text) { noted(session, dir, text) }
+        c.telnet.tap = ->(dir, text) { noted(session, dir, "telnet #{text}") }
+      end
       say(watch.watcher, "[gmcp #{label(session)}] connected") if watch.target == :new
     end
 
     def untap(id)
       return if @watches.values.any? { |w| w.conns.key?(id) }
 
-      p = @engine.sessions[id]&.protocols
-      p.gmcp_tap = nil if p
+      s = @engine.sessions[id] or return
+      s.protocols.gmcp_tap = nil if s.protocols
+      return unless s.connection.respond_to?(:tap=)
+
+      s.connection.tap = nil
+      s.connection.telnet.tap = nil
     end
 
+    WAY = { in: "received ", out: "sent ", state: "" }.freeze
+
+    # Anything but GMCP, for those who trace everything.
+    def noted(session, dir, text) = relay(session, all: true, state: dir == :state) { "#{WAY[dir]}#{text}" }
+
     def message(session, dir, package, data)
+      relay(session) do
+        body = self.class.shown(package, data)
+        body = "#{body[0, WIDTH]}... (#{body.size} characters)" if body && body.size > WIDTH
+        "#{dir == :out ? 'sent' : 'received'} #{package}#{" #{body}" if body}"
+      end
+    end
+
+    def relay(session, all: false, state: false)
       return if @busy
 
       @busy = true
       text = nil
       @watches.values.each do |w|
-        next unless w.conns.key?(session.id)
+        next unless w.conns.key?(session.id) && (w.all || !all)
+        next if state && w.watcher.equal?(session) # (telling them makes it happen again)
 
         if w.watcher.closed? || !allowed?(w.watcher, session) # (somebody they may not see has logged in, or their own role was taken)
           w.conns.delete(session.id)
@@ -121,11 +144,7 @@ module YamiMUD
         next stop(w.watcher, "#{MAX_MESSAGES} messages shown") if w.left <= 0
         next unless room?(w)
 
-        text ||= begin
-          body = self.class.shown(package, data)
-          body = "#{body[0, WIDTH]}... (#{body.size} characters)" if body && body.size > WIDTH
-          "#{dir == :out ? 'sent' : 'received'} #{package}#{" #{body}" if body}"
-        end
+        text ||= yield
         w.left -= 1
         say(w.watcher, "[gmcp #{label(session)}] #{text}")
       end

@@ -51,6 +51,9 @@ module YamiMUD
       # own, rebuilt when records change).
       def records = (@engine.gameplay&.index || (@own_index ||= Gameplay::RecordIndex.new(@engine.world)))
 
+      # What kinds of messages there are, and who wants which (MessageKinds::Kinds).
+      def kinds = (@kinds ||= MessageKinds::Kinds.new(self))
+
       def records_changed!
         @own_index = nil
         @themes = nil

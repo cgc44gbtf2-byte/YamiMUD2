@@ -49,6 +49,12 @@ module YamiMUD
       def mapping = (@mapping ||= Mapping::System.new(self))
       # Environments, exposure, swimming, flying, hulls and life support (Environs::System); dormant without definitions.
       def environs = (@environs ||= Environs::System.new(self))
+      # Rules, triggers, scripts of actions and lasting timers (Logic::System); dormant without definitions.
+      def logic = (@logic ||= Logic::System.new(self))
+      # World content out of this game and into it, as files (Exchange::System).
+      def exchange = (@exchange ||= Exchange::System.new(self))
+      # Health, memory, events, connections, for staff (Diagnostics::System).
+      def diagnostics = (@diagnostics ||= Diagnostics::System.new(self))
       # What the web client needs besides GMCP (WebUI::System).
       def webui = (@webui ||= WebUI::System.new(self))
       # live updates and deployments (Deployment::System).
@@ -56,6 +62,7 @@ module YamiMUD
 
       def content_changed
         Records.custom = @content.all(:record_type).to_h { |d| [d.id, record_fields(d)] }
+        presentation.kinds.changed!
         rpg.rebuild!
         gear.rebuild!
         combat.rebuild!
@@ -74,6 +81,7 @@ module YamiMUD
         @world&.geo_changed! # terrain definitions may have changed
         mapping.rebuild!
         environs.rebuild!
+        logic.rebuild!
         @gameplay&.records_changed! # record types may have changed
         @presentation&.records_changed!
         @world_systems_ready && restart_world_systems
@@ -97,6 +105,7 @@ module YamiMUD
         @world.role_of = ->(char) { @accounts.find(char.account_name)&.role }
         @world.schedule_all_exit_expiries
         @world.jobs = @jobs
+        @world.message_kinds = presentation.kinds
         @workspace = Building::Workspace.new(self).load!
         @workspace.note_geo_baseline!
         @world_events = WorldEvents.new(self)
@@ -127,6 +136,8 @@ module YamiMUD
         achievements.start
         mapping.start
         environs.start
+        logic.start
+        diagnostics.start
         @world_systems_ready = true
         restart_world_systems
         @world.routine_runner = @routines if config["world.routines"] != false
@@ -164,6 +175,7 @@ module YamiMUD
         @achievements&.definitions_changed!
         @mapping&.definitions_changed!
         @environs&.definitions_changed!
+        @logic&.definitions_changed!
         return unless @world_systems_ready
 
         @world_events.start

@@ -111,6 +111,10 @@ end
 #   (content packs publish it: room, level, seconds)
 #   Doors (1.0.0): :before_door (cancellable; actor, room, exit, action open/
 #   close/lock/unlock, has_key may be set true to grant the key's use)
+#   Triggers and timers (1.1.9, docs/LOGIC.md): :before_transfer (cancellable;
+#   entity, from, to, reason: a thing is about to change hands) :examined
+#   (actor, target, room) :logic_timer (timer, owner, runs) :custom_event
+#   (name, data: api.publish_event) :content_imported :content_reloaded
 #   Property (1.0.0, docs/PROPERTY.md#events): :before_property_purchase
 #   :before_property_furnish :before_property_remodel (cancellable)
 #   :property_purchased :property_sold :property_transferred :property_leased

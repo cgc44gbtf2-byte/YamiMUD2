@@ -43,6 +43,7 @@ module YamiMUD
       include Property::PackDSL
       include Mapping::PackDSL
       include Environs::PackDSL
+      include Logic::PackDSL
 
       # What the pack has declared so far (the loader reads these).
       attr_reader :pack_name, :root, :definitions, :commands, :hooks, :channels, :kinds, :timers, :msdp_variables, :gmcp_packages
@@ -61,6 +62,7 @@ module YamiMUD
         @gmcp_packages = []
         @included = Set.new
         (Registry::BUILTIN_KINDS - %i[help_topic help_details help_category presentation_theme message_template combat_narration web_theme web_client
+                                  rule trigger action_script timer trigger_action
                                   map_space map_layer map_marker_type map_marker map_overlay transport_service world_level] -
            (Environs::Schema::KINDS + Environs::Schema::PACK_KINDS).map(&:to_sym)).each { |k| add_kind_method(k) }
       end

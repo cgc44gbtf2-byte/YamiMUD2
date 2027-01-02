@@ -126,6 +126,12 @@ module YamiMUD
     def send_text(message)
       return (@deferred_text << message) && nil if @deferred_text
       s = session or return
+      # (what kind of message it is: they may not want it, or want it named)
+      if (kind = Presentation::MessageKinds.current) && (kinds = world&.message_kinds)
+        return if kinds.hidden?(self, kind, Presentation::MessageKinds.priority)
+
+        message = kinds.dress(self, kind, message) if message.is_a?(String)
+      end
       message = world.appearance.resolve(message, self) if message.is_a?(String) && message.include?(Appearance::MARK_OPEN) && world&.appearance
       s.send_line(message)
     end

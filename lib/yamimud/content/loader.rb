@@ -86,6 +86,9 @@ module YamiMUD
         old = @loaded[name] or raise ContentError, "content pack #{name} is not loaded"
         ctx = build(name, dir: dir)
         validate!(ctx)
+        # (between the old version and the new one nothing is concluded from
+        # definitions that are missing: lasting timers go on, Logic::System)
+        @reloading = name
         unload(name)
         begin
           apply(ctx)
@@ -105,7 +108,18 @@ module YamiMUD
         missing = @engine.world.npcs.flat_map(&:behaviors).uniq.reject { |b| @engine.content.get(:behavior, b) }
         Log.warn("after reloading #{name}, NPCs reference missing behaviours: #{missing.join(', ')}") unless missing.empty?
         ctx
+      ensure
+        if @reloading
+          @reloading = nil
+          @engine.logic.rebuild!
+        end
       end
+
+      # The pack that is being reloaded at this moment.
+      attr_reader :reloading
+
+      # A pack's files as they are now, registered nowhere (Content::Selective).
+      def stage(name) = build(name)
 
       # Evaluates and validates a pack without registering anything
       # (copyover preflight).
@@ -121,6 +135,7 @@ module YamiMUD
         raise ContentError, "invalid content pack name #{name.inspect}" unless NAME_PATTERN.match?(name.to_s)
 
         ctx = PackContext.new(name, File.realpath(dir), earlier_packs(name))
+        ctx.send(:trigger_actions_known=, @engine.content.all(:trigger_action).reject { |d| d.pack == name })
         file = File.join(ctx.root, "pack.rb")
         ctx.instance_eval(File.read(file, encoding: "UTF-8"), file, 1)
         validate!(ctx)
@@ -342,6 +357,7 @@ module YamiMUD
         dir = dir ? File.realpath(dir) : pack_dir(name)
         Pinning.verify!(@engine.config, name, dir)
         ctx = PackContext.new(name, dir, earlier_packs(name))
+        ctx.send(:trigger_actions_known=, @engine.content.all(:trigger_action).reject { |d| d.pack == name })
         file = File.join(dir, "pack.rb")
         ctx.instance_eval(File.read(file, encoding: "UTF-8"), file, 1) # (packs may name things in any script: "₵")
         ctx

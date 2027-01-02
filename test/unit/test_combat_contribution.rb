@@ -107,6 +107,47 @@ class TestCombatContribution < Minitest::Test
     assert_in_delta 10, part(y, ann, "damage"), 0.01
   end
 
+  # (1.1.9) Who has left the game is no longer named in the fight's records
+  # (Engagement#let_go); the others' part of the whole stays what it was.
+  def test_the_part_of_who_left_still_counts_towards_the_whole
+    cboot("combat_policy reward: :strict_test\n" \
+          "reward_policy :strict_test, distribution: :contribution, min_share: 20, purse: false, loot: false, contribution: { damage: 1, taken: 0.5, support: 1 }\n")
+    ann, ben, cid, dee = %w[Ann Ben Cid Dee].map { |n| player(n) }
+    x = npc
+    fight([[ann, x], [ben, x], [cid, x], [dee, x]])
+    hit(x, ann, 60)
+    hit(x, ben, 10)
+    hit(x, cid, 20)
+    hit(x, dee, 10)
+    hit(cid, x, 8)
+    eng = @c.engagement_of(x)
+    eng.note_support(cid, ann, 5)
+    eng.note_support(ann, cid, 4)
+    eng.add_threat(x, cid, 7)
+    [cid, dee].each { |c| @engine.remove_character(c, "leaves.") }
+    200.times do
+      break if cid.world.nil? && dee.world.nil?
+
+      sleep 0.01
+      @engine.completions.drain
+      advance(0.1)
+    end
+    @engine.tidy_up!
+    gone = YamiMUD::Combat::DEPARTED
+    assert_equal({ ann => 60.0, ben => 10.0, gone => 30.0 }.compare_by_identity, eng.damage[x])
+    assert_equal({ x => 8.0 }.compare_by_identity, eng.damage[gone])
+    assert_equal [ann], eng.support.keys
+    assert_equal 4.0, eng.support[ann][gone]["heal"]
+    refute(eng.threat.any? { |a, t| [a, *t.keys].intersect?([cid, dee]) })
+    before = eng.damage
+    @engine.tidy_up!
+    assert_same before, eng.damage, "nothing to do the second time"
+    assert_empty @c.fought(eng, x) - [ann, ben]
+    @c.defeat!(x, by: ann)
+    assert_equal [ann.id], reward_for(x)[:shares].keys, "Ben did a tenth of it, less than the policy's 20 %, though half of the rest left"
+    assert_in_delta 30, reward_for(x)[:damage]["departed"], 0.01
+  end
+
   # -- what isn't support --------------------------------------------------------------------------------
 
   def test_strangers_enemies_oneself_and_bystanders_are_not_supported

@@ -75,7 +75,11 @@ module YamiMUD
         area = ctx.actor.respond_to?(:room) ? ctx.actor.room&.area : nil
         pack = area && @engine.respond_to?(:loader) ? @engine.loader&.area_pack(area.key) : nil
         Content::Names.with_context(pack) do
-          run = -> { Targeting.as(ctx.actor) { Security::Guard.section("command #{ctx.command.name}") { ctx.command.call(ctx) } } }
+          run = lambda do
+            Presentation::MessageKinds.as(Presentation::MessageKinds.of_command(ctx.command)) do
+              Presentation::MessageKinds.answering(ctx.actor) { Targeting.as(ctx.actor) { Security::Guard.section("command #{ctx.command.name}") { ctx.command.call(ctx) } } }
+            end
+          end
           # (what staff commands say is marked: a web client keeps it out of logs)
           staff = ctx.command.capability.to_s != "play" && ctx.actor.respond_to?(:tagged)
           staff ? ctx.actor.tagged({ "c" => "staff" }, &run) : run.call

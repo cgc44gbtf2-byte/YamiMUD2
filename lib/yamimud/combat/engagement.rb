@@ -46,6 +46,17 @@ module YamiMUD
       def engaged? = !@engagement.nil?
     end
 
+    # Takes the place, in a fight's records, of everybody who has left the
+    # game: what they did still counts towards the whole, and a fight that
+    # never ends (at a training dummy) does not keep them in memory.
+    class Departed
+      def id = "departed"
+      def name = "someone who left"
+      def world = nil
+      def room = nil
+    end
+    DEPARTED = Departed.new.freeze
+
     # One engagement: the fighters in it, who is hostile to whom, distances
     # between them, threat, damage done (rewards), a seed for reproducible
     # results and a bounded log. Fighters may be in different rooms.
@@ -129,6 +140,23 @@ module YamiMUD
         d[attacker] = (d[attacker] || 0.0) + amount.to_f
       end
 
+      # Which parts of earlier fights were brought into this one
+      # (Engagements#resume_contribution).
+      def carried = (@carried ||= {})
+
+      # Those for whom the block is true are no longer named in the records:
+      # their damage is that of DEPARTED, their support is forgotten.
+      def let_go(&)
+        @damage = without(@damage, &)
+        @support.delete_if { |who, _| yield who }
+        @support = without(@support, &)
+        @members.delete_if { |who, _| yield who } if @ended
+        [@threat, @hostile].each do |table|
+          table.delete_if { |who, _| yield who }
+          table.each_value { |row| row.delete_if { |who, _| yield who } }
+        end
+      end
+
       def record(entry, limit)
         @log << entry
         @log.shift while @log.size > limit
@@ -138,6 +166,25 @@ module YamiMUD
         { "id" => @id, "kind" => @kind, "mode" => @mode, "started" => @started.round(3), "seed" => @seed,
           "members" => @members.map { |a, m| { "id" => a.id, "name" => a.name, "side" => m["side"], "room" => a.room&.id } },
           "hostile" => @hostile.flat_map { |a, h| h.keys.map { |b| [a.id, b.id] } }.select { |x, y| x < y } }
+      end
+
+      private
+
+      # {who => {whom => number, or {kind => number}}}
+      def without(table)
+        gone = ->(x) { !x.equal?(DEPARTED) && yield(x) }
+        return table if table.none? { |a, row| gone.(a) || row.any? { |b, _| gone.(b) } }
+
+        table.each_with_object({}.compare_by_identity) do |(a, row), out|
+          to = (out[gone.(a) ? DEPARTED : a] ||= {}.compare_by_identity)
+          row.each do |b, n|
+            k = gone.(b) ? DEPARTED : b
+            to[k] = if !to.key?(k) then n
+                    elsif n.is_a?(Hash) then n.each_with_object(to[k]) { |(kind, x), sum| sum[kind] += x }
+                    else to[k] + n
+                    end
+          end
+        end
       end
     end
 

@@ -109,6 +109,35 @@ warning area broken              1 room(s) nothing leads to: broken:b
 - **A skipped pack:** its world is checked once its code loads.
 - **The bundled packs** check clean with `--strict`, and `test/unit/test_content_checker.rb` keeps them so.
 
+## Reloading a part
+
+`reload <pack>` puts a changed pack into force while the game runs. Since 1.1.9 it can be a part of it, with the rest untouched:
+
+```
+reload mygame check triggers timers     what would change, and whether it is in order
+reload mygame triggers timers           does it
+reload parts                            the parts there are
+```
+
+| Part | |
+|---|---|
+| `commands`, `events` | commands; what the pack does when something happens (`on`) |
+| `abilities`, `proficiencies` | techniques and combat actions; proficiencies, categories, trainers |
+| `equipment`, `effects`, `achievements` | kinds of items, slots, recipes, sets; appearance and effects; achievements and titles |
+| `conditions`, `triggers`, `timers` | rules; triggers with their scripts and actions; lasting timers |
+| `presentation`, `behaviors` | help, themes, wording, the web client's look; what NPCs do by themselves |
+| `npcs`, `objects`, `quests`, `dialogue` | prototypes and records of the pack's areas. Builders may have changed the live ones, so these are not exchanged by themselves: `reload` lists the differences and gives the number for `content import`, which can be [taken back](EXCHANGE.md#taking-it-back) |
+
+How it goes: the pack's files are read into a context that nobody uses yet. What the parts would change is listed, checked together with everything that stays, and compared with what is in use. Then the registrations of those parts are exchanged in one step. If anything fails, the old ones are put back. With all packs loaded, a part or a whole pack takes about a fifth of a second, in which the game stands still.
+
+- It is refused if it does not fit: an error in the files, a name that leads nowhere, a proficiency or technique that would go although characters have learned it, a proficiency that becomes something else. The message says what. What goes and is still named somewhere is a warning.
+- Handlers, timers and tasks of the old version are taken down, so nothing runs twice.
+- Lasting timers go on where they were; one whose interval has changed goes by the new one.
+
+**What cannot be reloaded by itself:** statistics, resources, vehicles, currencies, companions, territories, settings and whatever a pack does when it is loaded. Reload the whole pack for those, or use a hot reboot, which is always complete. Files that the pack's `pack.rb` reads with `require` are read again only by a hot reboot; `load` and `require_relative` inside the pack folder are read each time.
+
+The Studio's page **Content Exchange** does the same, and shows what uses a prototype, room or definition before you change it.
+
 ## Names several packs define
 
 (1.0.11, `Content::Names`) Packs often define things with the same name: the bundled construction pack and a game's own pack may both have a "Watch Tower". Whatever a player or builder types for a definition (a blueprint, a recipe, a skill or technique, a companion, a vehicle, a set, an achievement... every registry's `find`) resolves the same way:

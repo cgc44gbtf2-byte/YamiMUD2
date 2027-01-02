@@ -35,6 +35,7 @@ The engine comes with 28 packs, each of which can be left out, and an optional o
 | `aviation` | flying, gliding, aircraft; Skyfield | the same |
 | `space` | orbit, spacecraft, stations, a moon; Starport | the same |
 | `showcase` | joins the areas above into one world, and the visitors' rooms | `example`; joins whichever of the others are on ([SHOWCASE.md](SHOWCASE.md)) |
+| `logic_demo` *(1.1.9)* | six rooms that show triggers, rules, scripts and timers ([LOGIC.md](LOGIC.md#the-demonstration)); in the release, but not in the ready-made configuration | nothing |
 
 - `skills` and `skill_combat` belong together: the first has the skills and techniques, the second the actions those techniques perform.
 - `aquatic`, `aviation` and `space` do not need one another. They add trainers, shops, companions, deposits and blueprints when the packs for those are on.

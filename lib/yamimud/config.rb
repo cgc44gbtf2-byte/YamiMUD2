@@ -201,6 +201,7 @@ module YamiMUD
         "autolook" => "on", "brief" => "off",
         # display
         "hud" => "off", "map" => "off", "bars" => "theme", "slots" => "filled", "notices" => "theme", "room" => "classic", "gap" => "on",
+        "message_colors" => {},        # kind of message => theme role for text without colors of its own ({"movement": "dim"})
         "fallback_width" => 80          # columns when the client doesn't say (no NAWS) and the player chose auto
       },
       "rpg" => {
@@ -300,6 +301,12 @@ module YamiMUD
         "requests_per_second" => 5,    # Yami.Map.* requests a client may make
         "gmcp" => true,                # Yami.Map for clients other than the web client
         "max_marks" => 100, "max_notes" => 100, "max_bookmarks" => 100, "max_routes" => 30 # per character
+      },
+      # Rules, triggers, scripts of actions and lasting timers (docs/LOGIC.md)
+      "logic" => {
+        "enabled" => true,             # false: triggers don't run and timers wait
+        "max_actions" => 200,          # actions that one thing that happens may set off, all together
+        "max_timers" => 10_000         # timers running at one time
       },
       # Environments (docs/ENVIRONMENTS.md); they need a pack with definitions
       "environments" => {
@@ -557,6 +564,8 @@ module YamiMUD
       integer("mapping.route_rooms", 100, 1_000_000)
       integer("mapping.max_searches", 1, 1000)
       %w[marks notes bookmarks routes].each { |k| integer("mapping.max_#{k}", 0, 1000) }
+      integer("logic.max_actions", 1, 10_000)
+      integer("logic.max_timers", 0, 1_000_000)
       number("environments.interval", 0.25)
       number("environments.vehicle_interval", 0.5)
       { "severity" => Environs::Schema::SEVERITIES, "sinking" => Environs::Schema::SINKING, "npcs" => %w[companions all none] }.each do |k, list|

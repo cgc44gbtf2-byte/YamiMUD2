@@ -277,7 +277,7 @@ module YamiMUD
 
             counts[o.key] = counts[o.key].to_i + 1
             progressed << quest
-            actor.send_text("{cyan}Quest #{quest.name}: #{describe(o)} (#{counts[o.key]}/#{o.count}).{x}")
+            Presentation::MessageKinds.as("quests") { actor.send_text("{cyan}Quest #{quest.name}: #{describe(o)} (#{counts[o.key]}/#{o.count}).{x}") }
             @engine.events.publish(:quest_progress, actor: actor, quest: key, objective: o.key, record: quest.data)
           end
         end
@@ -296,7 +296,7 @@ module YamiMUD
 
             log["done"] << o.key
             progressed << quest
-            actor.send_text("{cyan}Quest #{quest.name}: #{describe(o)} - done.{x}")
+            Presentation::MessageKinds.as("quests") { actor.send_text("{cyan}Quest #{quest.name}: #{describe(o)} - done.{x}") }
             @engine.events.publish(:quest_progress, actor: actor, quest: key, objective: o.key, record: quest.data)
           end
         end
@@ -379,6 +379,7 @@ module YamiMUD
           end
         end
       end
+      public :take_items # (Logic::Actions too)
 
       def pay(actor, rewards, quest)
         got = []

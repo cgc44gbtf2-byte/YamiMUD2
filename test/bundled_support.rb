@@ -50,6 +50,7 @@ module BundledSupport
     @engine.scheduler.instance_variable_set(:@clock, -> { @t })
     @engine.extraction.clock = -> { 1_800_000_000.0 + @t }
     @engine.extraction.rng = Random.new(7)
+    @engine.logic.clock = -> { 1_800_000_000.0 + @t }
     @engine.boot!
     @c = @engine.combat
     @rpg = @engine.rpg

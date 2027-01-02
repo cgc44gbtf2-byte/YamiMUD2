@@ -409,7 +409,7 @@ module YamiMUD
         states(char).each do |sid, (until_t, _)|
           next unless until_t
 
-          @timeline.after([until_t.to_f - wall_now, 0.0].max, order: 8, key: skey(char), label: "state") { clear_state(char, sid) if states(char).key?(sid) && states(char)[sid][0].to_f <= wall_now + 0.001 }
+          @timeline.after([until_t.to_f - wall_now, 0.0].max, order: 8, key: skey(char), label: "state", owner: char) { clear_state(char, sid) if states(char).key?(sid) && states(char)[sid][0].to_f <= wall_now + 0.001 }
         end
         resume_injuries(char)
         send_combat(session, force: true) if session
@@ -530,7 +530,46 @@ module YamiMUD
 
       # (Engine#tidy_up!)
       def tidy(sweep)
-        sweep.things(@sent, @vital_cache, @wear_pending, @last_summary, @layout, @env_said)
+        sweep.things(@sent, @vital_cache, @wear_pending, @last_summary, @layout, @env_said, @tallies, @closing, @notices)
+        sweep.drop(@corpses) { |_, x| x.world.nil? }
+        now = clock_now
+        sweep.drop(@ally_counts) { |cb, (e, at, _)| cb.world.nil? || e.members.empty? || now - at > 5.0 }
+        sweep.drop(@remembered) { |a, (at, _)| now - at > CARRY_SECONDS || a.world.nil? || !alive?(a) }
+        sweep.drop(@fought) { |a, at| now - at > 60 && !a.fighter&.engaged? && forget_foes(a) }
+        sweep.count(@timeline.tidy)
+        tidy_fights
+      end
+
+      # The records of fights, those that go on and those that somebody may
+      # still take up again, let go of everybody who has left the game.
+      def tidy_fights
+        fights = (@engagements.values + @remembered.map { |_, (_, e)| e }).uniq(&:object_id)
+        known = fights.to_h { |e| [e.id, true] }
+        fights.each do |e|
+          e.let_go { |x| x.world.nil? && reward_recipient(x).world.nil? }
+          e.carried.delete_if { |(id, *), _| !known[id] }
+          next if e.ended
+
+          ids = nil
+          e.actors.each do |a|
+            seen = a.fighter&.last_known or next
+            next if seen.size <= e.size
+
+            ids ||= e.actors.to_h { |x| [x.id, true] }
+            seen.keep_if { |id, _| ids[id] }
+          end
+        end
+      end
+
+      # After a fight a fighter still knows whom it parried and who gave it an
+      # opening. An NPC that stays where it is would know it for ever, and with
+      # them everybody who ever fought it.
+      def forget_foes(actor)
+        f = actor.fighter or return true
+        f.recent_defenses.clear
+        f.last_known.clear
+        f.counter_against = f.target = f.last_result = f.guarding = nil
+        true
       end
 
       def summary

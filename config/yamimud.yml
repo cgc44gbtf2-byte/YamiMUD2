@@ -132,6 +132,7 @@ game:
     - aviation             # optional: falling, flying, aircraft, and Skyfield (needs environments, vehicles)
     - space                # optional: orbit, spacecraft, life support, and Starport (needs environments, vehicles)
     - showcase             # optional: joins the areas above into one world, and the visitors' rooms (docs/SHOWCASE.md); last
+    # - logic_demo         # optional and not on: six rooms that show triggers, rules and timers (docs/LOGIC.md#the-demonstration)
   strict_content: true       # refuse to boot if any pack fails to load; false: skip it and go on
   content_pinning: "auto"    # auto: if data/content.lock exists, refuse changed packs (bin/yamimud --pin-content)
                              # required: refuse any unpinned pack; off: never check
@@ -146,6 +147,9 @@ showcase:                    # the optional showcase pack (docs/SHOWCASE.md); re
     keeps_minutes: 30        # then a serving spoils and is gone
   provisions:
     restores: 5              # health from food, stamina from a drink
+
+logic_demo:                  # the optional pack logic_demo; read only by it
+  entrance: null             # a room and a direction that lead to it: "sanctum:garden east"; null: staff go there with goto demohall:hall
 
 appearance:                  # appearance, descriptions and identity (docs/APPEARANCE.md); dormant unless a pack declares them
   enabled: true              # false: keep the definitions but show everyone by name, as before 0.22
@@ -232,6 +236,7 @@ presentation:                # how the game is shown (docs/PRESENTATION.md): def
   notices: theme             # success/warning/error marks: theme | symbols | words | brackets
   room: classic              # rooms: classic lines | sections (grouped by kind)
   gap: "on"                  # a blank line between output and the prompt: on | off
+  message_colors: {}         # kinds of messages (command: messages) => a theme role for text without colors of its own, such as {movement: dim}
   fallback_width: 80         # columns when the client doesn't report its size
 
 rpg:                         # Universal RPG Library (docs/RPG.md); dormant unless a pack declares statistics
@@ -336,6 +341,11 @@ mapping:                     # maps, routes and automatic travel (docs/MAPPING.m
   max_notes: 100             # notes about places,
   max_bookmarks: 100         # bookmarks
   max_routes: 30             # and saved routes
+
+logic:                       # rules, triggers, scripts of actions and lasting timers (docs/LOGIC.md)
+  enabled: true              # false: triggers don't run and timers wait
+  max_actions: 200           # actions that one thing that happens may set off, all together
+  max_timers: 10000          # timers running at one time
 
 environments:                # what places do to people and vehicles (docs/ENVIRONMENTS.md). Needs the pack "environments"
   enabled: true              # false: attributes such as gravity are shown on maps and do nothing

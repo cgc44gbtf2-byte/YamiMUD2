@@ -337,6 +337,48 @@ All endpoints are under `/api/`. GET parameters go in the query string; POST bod
 | POST | `/api/mechanism/preview` | `id` or `spec`, `state`, `verb` | the resulting state and the chain of effects |
 | GET | `/api/content` | `kind` | content-pack definitions of that kind, read-only |
 
+### Triggers and timers
+
+*(1.1.9)* The page **Triggers & Timers** ([LOGIC.md](LOGIC.md)): triggers, rules, scripts and timers of packs, global, and of the areas one builds, live and in drafts. Conditions and actions are put together from lists, each with its explanation; what is wrong is said while you write. "Try a condition" asks it about somebody in a place, part by part, and "What it would do" goes through the actions; neither does anything. What is saved goes into the draft and is published with it.
+
+| Method | Path | Parameters | Result |
+| --- | --- | --- | --- |
+| GET | `/api/logic/defs` | – | every definition one may see, with its state, its counts and problems |
+| GET | `/api/logic/words` | – | fields, events, places, conditions, values and actions with their explanations |
+| POST | `/api/logic/check` | `type`, `data`, `where` | is it in order? Nothing is saved |
+| POST | `/api/logic/preview` | `room`, `who`, `when`, `do`, `event` | what a condition says of them, and what the actions would do |
+| GET | `/api/logic/timers`, `/api/logic/journal` | – | timers that run; what ran last and why not |
+| POST | `/api/logic/timer` | `name`, `do` | start, stop, restart, suspend, resume |
+| POST | `/api/logic/switch` | `name`, `on` | a trigger on or off |
+
+Definitions themselves are written with `/api/record/*`, as every record is.
+
+### Content exchange
+
+*(1.1.9)* The page **Content Exchange** ([EXCHANGE.md](EXCHANGE.md)): taking content out as a file, looking at a file and importing it, taking an import back, what uses a thing, and [reloading a part of a pack](CONTENT_PACKS.md#reloading-a-part).
+
+| Method | Path | Parameters | Result |
+| --- | --- | --- | --- |
+| GET | `/api/exchange/state` | – | areas and zones, files, imports, packs and their parts |
+| POST | `/api/exchange/export` | `what`, `name`, `format` | the file's text; builders: of areas they build |
+| POST | `/api/exchange/upload` | `id`, `part`, `of`, `text` | a file in pieces (admin) |
+| POST | `/api/exchange/plan` | `upload`, `file` or `text`; `names`, `on_conflict` | what it would change, and its number (admin) |
+| POST | `/api/exchange/import`, `/api/exchange/undo` | `number`; `id` | does it; takes an import back (admin) |
+| GET | `/api/exchange/uses` | `kind`, `id` | what names it, and what it names |
+| POST | `/api/exchange/reload` | `pack`, `parts`, `apply` | what it would change; with `apply`, does it (owner) |
+
+### Engine
+
+*(1.1.9)* The page **Engine** ([OPERATIONS.md](OPERATIONS.md#diagnostics)), for administrators: health, memory with a curve of the last day, objects, tasks, events with measuring and tracing, storage, connections, snapshots and what should not be there. It is read-only but for measuring, tracing and snapshots.
+
+| Method | Path | Parameters | Result |
+| --- | --- | --- | --- |
+| GET | `/api/engine/state` | `page` | one page of it |
+| GET | `/api/engine/event`, `/api/engine/connection` | `event`; `id` | who hears an event; one connection |
+| POST | `/api/engine/events` | `do`, `event` or `thing`, `minutes`, `number` | measure, trace, stop, enable |
+| POST | `/api/engine/snapshot`, GET `/api/engine/compare` | `name`; `from`, `to` | keeps the numbers; what has changed |
+| POST | `/api/engine/diagnostics` | `deep` | what should not be there |
+
 ### Live world
 
 | Method | Path | Parameters | Result |

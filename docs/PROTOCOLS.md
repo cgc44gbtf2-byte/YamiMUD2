@@ -76,11 +76,11 @@ A pack's packages go when it is unloaded and are replaced when it is reloaded. T
 
 Names cover the messages under them: `Char.Login` is `Char.Login.Default`, `.Credentials` and `.Result`. `Core` (`Hello`, `Supports`, `Ping`, `Goodbye`) is always there and isn't listed.
 
-With every bundled pack loaded, 60:
+With every bundled pack loaded, 61:
 
 | From | Packages (all version 1) |
 |---|---|
-| Engine | `Char.Name`, `Char.Login`, `Room.Info`, `Comm.Channel`, `Yami.Input` and `Yami.UI` (GMCP WebSocket only, so 57 over Telnet) |
+| Engine | `Char.Name`, `Char.Login`, `Room.Info`, `Comm.Channel`, `Yami.Input` and `Yami.UI` (GMCP WebSocket only, so 59 over Telnet) |
 | Maps | `Yami.Map` ([Maps and navigation](MAPPING.md#gmcp)) |
 | Statistics, resources, skills | `Char.Stats`, `Char.Vitals`, `Char.Resources`, `Char.Skills` |
 | Combat | `Char.Combat`, `Char.Techniques`, `Char.Autotech` |
@@ -98,9 +98,23 @@ With every bundled pack loaded, 60:
 | Construction | `Construction.Here`, `Construction.Projects`, `Construction.Structures` |
 | Achievements | `Achievements.Summary`, `Achievements.Earned`, `Achievements.Progress`, `Achievements.Titles`, `Achievements.Season` |
 
+| Kinds of messages | `Yami.Message` ([below](#kinds-of-messages)) *(1.1.9)* |
+
 `Yami.UI` is the [web client's](WEB_CLIENT.md#what-the-server-sends): sent only to a client that asks for it.
 
 Listed only when configured under `mudlet:`: `Client.GUI` (`gui_url`), `Client.Map` (`map_url`), `Client.Media` (`media_url`), `External.Discord` (`discord_invite`, `discord_application_id` or `discord_status`). A pack that plays sounds without `media_url` registers `Client.Media` itself. A system switched off, without content, or with its `gmcp`/`protocol` setting off is left out.
+
+### Kinds of messages
+
+*(1.1.9)* A client that declares `Yami.Message 1` is told of each message, just before its text, what [kind](PRESENTATION.md#kinds-of-messages) it is:
+
+```
+Yami.Message {"cat": "combat", "p": "normal", "k": "you_hit"}
+Yami.Message {"cat": "communication", "p": "normal", "ch": "say"}
+Yami.Message {"cat": "environment", "p": "high"}
+```
+
+`cat` is the kind, `p` how much it matters (`low`, `normal`, `high`, `urgent`), `k` the combat message and `ch` the channel, if there is one. The text itself comes as always. Nothing is sent to clients that do not declare it. The web client has the same in `Yami.UI.Line`.
 
 ## Watching GMCP
 
@@ -114,6 +128,8 @@ For staff (`admin`), to find out what a client sends and takes (1.0.29). `users`
 | `gmcp watch <player>` | that player's messages as they pass, `sent` and `received` |
 | `gmcp watch new` | the same for every connection opened from now on, from its first message |
 | `gmcp stop` | ends it |
+
+`engine network trace <player | new>` *(1.1.9)* shows Telnet negotiation and how many lines and bytes come and go as well. Each connection also counts what was wrong with what its client sent: subnegotiations that are too long or never end, GMCP that is no JSON, text that is no UTF-8, broken WebSocket frames (`engine network <player>`).
 
 It is not for reading what people write. Login credentials are hidden, as is any field that looks like a password or token, and of written text (channels, tells, notes) only the length is shown. Admins can't watch staff of their own rank or above, and a connection stops being shown when such a person logs in on it; owners can watch anyone. Starting to watch is written to the audit log. A watch ends after 10 minutes or 500 messages, shows at most 20 a second, and doesn't survive a copyover.
 

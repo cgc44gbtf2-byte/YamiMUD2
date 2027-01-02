@@ -242,7 +242,7 @@ module YamiMUD
 
       def schedule_worsen(entity, rec, inj)
         w = inj["worsens"]
-        @timeline.after(w["seconds"].to_f, order: 8, key: skey(entity), label: "worsen") do
+        @timeline.after(w["seconds"].to_f, order: 8, key: skey(entity), label: "worsen", owner: entity) do
           live = Array(entity.combat_data["inj"]).find { |i| i["id"] == rec["id"] }
           nxt = @defs.injury(w["into"])
           if live && nxt && entity.world

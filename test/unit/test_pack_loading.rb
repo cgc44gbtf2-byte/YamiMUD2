@@ -28,6 +28,8 @@ class TestPackLoading < Minitest::Test
     "space" => %w[worldkit rpg resources equipment combat vehicles environments]
   }.freeze
   ENVIRONMENTS = %w[environments aquatic aviation space].freeze
+  # In the release and not in the ready-made configuration: who wants it adds it.
+  NOT_ON = %w[logic_demo].freeze
   CONFIGURED = YAML.load_file(File.join(YamiMUD::ROOT, "config", "yamimud.yml"))["game"]["content_packs"].freeze
 
   def in_order(packs) = CONFIGURED & packs
@@ -54,7 +56,7 @@ class TestPackLoading < Minitest::Test
     assert_equal 24, (NEEDS.keys - ENVIRONMENTS).size
     assert_equal ENVIRONMENTS, CONFIGURED.last(5)[0, 4]
     assert_equal NEEDS.keys.sort + %w[showcase], CONFIGURED[..-2].sort + [CONFIGURED.last]
-    assert_equal CONFIGURED.sort, Dir.children(File.join(YamiMUD::ROOT, "content")).sort
+    assert_equal (CONFIGURED + NOT_ON).sort, Dir.children(File.join(YamiMUD::ROOT, "content")).sort
   end
 
   def test_each_pack_with_only_what_it_needs
@@ -85,6 +87,15 @@ class TestPackLoading < Minitest::Test
   def test_the_showcase_with_any_of_them
     check!(CONFIGURED)
     NEEDS.each { |pack, needs| check!(in_order(["example", "showcase", pack, *needs])) }
+  end
+
+  # (1.1.9) It needs no other pack, and goes with all of them.
+  def test_the_demonstration_of_triggers_by_itself_and_with_the_others
+    check!(%w[example logic_demo])
+    check!(CONFIGURED + %w[logic_demo])
+    boot!(%w[example logic_demo]) { |e| assert e.world.room("demohall:hall") }
+    files = Dir[File.join(YamiMUD::ROOT, "content", "**", "*.{rb,json}")].reject { |f| f.include?("/content/logic_demo/") }
+    files.each { |f| refute_match(/logic_demo|demohall/, File.read(f, encoding: "utf-8"), f) }
   end
 
   def test_the_example_alone_is_a_server

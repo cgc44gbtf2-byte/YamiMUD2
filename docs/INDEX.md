@@ -2,7 +2,7 @@
 
 # Index
 
-Every section of the documentation, A to Z (search this page). Where to start: [docs/README.md](README.md); the guides: [Player](guides/PLAYER_GUIDE.md), [Builder](guides/BUILDER_GUIDE.md), [Content packs](guides/CONTENT_PACK_DEVELOPMENT.md), [Engine](guides/ENGINE_DEVELOPMENT.md), [Server administration](guides/SERVER_ADMINISTRATION.md); references: [API](reference/API_REFERENCE.md), [Configuration](reference/CONFIGURATION.md), [Commands](COMMANDS.md).
+Every section of the documentation, A to Z (search this page). Where to start: [docs/README.md](README.md); the guides: [Player](guides/PLAYER_GUIDE.md), [Builder](guides/BUILDER_GUIDE.md), [Content packs](guides/CONTENT_PACK_DEVELOPMENT.md), [Engine](guides/ENGINE_DEVELOPMENT.md), [Server administration](guides/SERVER_ADMINISTRATION.md); references: [API](reference/API_REFERENCE.md), [Configuration](reference/CONFIGURATION.md), [Triggers and rules](reference/LOGIC_REFERENCE.md), [Commands](COMMANDS.md).
 
 [#](#symbols) [A](#a) [B](#b) [C](#c) [D](#d) [E](#e) [F](#f) [G](#g) [H](#h) [I](#i) [J](#j) [K](#k) [L](#l) [M](#m) [N](#n) [O](#o) [P](#p) [Q](#q) [R](#r) [S](#s) [T](#t) [U](#u) [V](#v) [W](#w) [Y](#y) [Z](#z)
 
@@ -86,6 +86,9 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [achievements](reference/CONFIGURATION.md#achievements) · Configuration Reference
 - [Acquisition](COMPANIONS.md#acquisition) · Companions, pets and summons
 - [Acquisition](SKILLS.md#acquisition) · Skills
+- [action_script](reference/LOGIC_REFERENCE.md#action_script) · Logic Reference
+- [Actions](LOGIC.md#actions) · Triggers, rules, scripts and timers
+- [Actions](reference/LOGIC_REFERENCE.md#actions) · Logic Reference
 - [Actions and timing](COMBAT.md#actions-and-timing) · Universal Combat and Projectile System (0.14.0)
 - [Activation modes](DEPLOYMENT.md#activation-modes) · Updating a server
 - [Adding a system](guides/ENGINE_DEVELOPMENT.md#adding-a-system) · Engine Development
@@ -118,6 +121,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Architecture changes](HARDENING.md#architecture-changes) · YamiMUD Milestone 2: Engine Hardening Report
 - [Archives and HTTP](DEPLOYMENT.md#archives-and-http) · Updating a server
 - [Area attacks](COMBAT.md#area-attacks) · Universal Combat and Projectile System (0.14.0)
+- [As a builder](LOGIC.md#as-a-builder) · Triggers, rules, scripts and timers
 - [Ascension tracks and tiers](ASCENSION.md#ascension-tracks-and-tiers) · Equipment ascension
 - [Attachment points](EFFECTS.md#attachment-points) · Appearance effects
 - [Auditing gems](DEVELOPMENT.md#auditing-gems) · Development tools
@@ -178,6 +182,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Combat](PARTIES.md#combat) · Parties
 - [Combat](VEHICLES.md#combat) · Mounts, Vehicles and Mechanical Entities (0.15.0)
 - [combat](reference/CONFIGURATION.md#combat) · Configuration Reference
+- [Combat](reference/LOGIC_REFERENCE.md#combat) · Logic Reference
 - [Combat HUD](PRESENTATION.md#combat-hud) · Presentation
 - [Combat messages](PRESENTATION.md#combat-messages) · Presentation
 - [Combat messages](guides/PLAYER_GUIDE.md#combat-messages) · Player Guide
@@ -209,6 +214,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Companion data](COMPANIONS.md#companion-data) · Companions, pets and summons
 - [Companions](AUTOMATION.md#companions) · Technique shortcuts and automatic techniques (1.0.16)
 - [Companions](COMBAT.md#companions) · Universal Combat and Projectile System (0.14.0)
+- [Companions](reference/LOGIC_REFERENCE.md#companions) · Logic Reference
 - [Companions, mounts and vehicles](PARTIES.md#companions-mounts-and-vehicles) · Parties
 - [Compatibility](guides/ENGINE_DEVELOPMENT.md#compatibility) · Engine Development
 - [Components](EQUIPMENT.md#components) · Equipment, Crafting and Item Sets (0.13.0)
@@ -217,6 +223,8 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Concepts](WARFARE.md#concepts) · Faction Warfare
 - [Conditions](AUTOMATION.md#conditions) · Technique shortcuts and automatic techniques (1.0.16)
 - [Conditions](EFFECTS.md#conditions) · Appearance effects
+- [Conditions](LOGIC.md#conditions) · Triggers, rules, scripts and timers
+- [Conditions](reference/LOGIC_REFERENCE.md#conditions) · Logic Reference
 - [Configuration](ACHIEVEMENTS.md#configuration) · Achievements, titles, records and leaderboards
 - [Configuration](CONSTRUCTION.md#configuration) · Player construction and base building
 - [Configuration](DEPLOYMENT.md#configuration) · Updating a server
@@ -234,6 +242,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Construction](VEHICLES.md#construction) · Mounts, Vehicles and Mechanical Entities (0.15.0)
 - [construction](reference/CONFIGURATION.md#construction) · Configuration Reference
 - [Content](ECONOMY.md#content) · Economy
+- [Content exchange](STUDIO.md#content-exchange) · YamiMUD Studio (0.10.0; Statistics Designer 0.11.0)
 - [Content packs](HARDENING.md#content-packs) · YamiMUD Milestone 2: Engine Hardening Report
 - [Content transactions](DEPLOYMENT.md#content-transactions) · Updating a server
 - [Content-pack DSL](COMBAT.md#content-pack-dsl) · Universal Combat and Projectile System (0.14.0)
@@ -290,6 +299,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Definitions](PARTIES.md#definitions) · Parties
 - [Definitions](PROPERTY.md#definitions) · Property ownership and real estate
 - [Definitions](TERRITORY.md#definitions) · Territorial claims and sovereignty
+- [Definitions](reference/LOGIC_REFERENCE.md#definitions) · Logic Reference
 - [Definitions (builder reference)](APPEARANCE.md#definitions-builder-reference) · Appearance and Identity
 - [deployment](reference/CONFIGURATION.md#deployment) · Configuration Reference
 - [Deposits](EXTRACTION.md#deposits) · Resource extraction and regeneration
@@ -298,6 +308,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Design](ECONOMY.md#design) · Economy
 - [Design](PRESENTATION.md#design) · Presentation
 - [Developing](README.md#developing) · Documentation
+- [Diagnostics](OPERATIONS.md#diagnostics) · Running a server
 - [Diplomacy](TERRITORY.md#diplomacy) · Territorial claims and sovereignty
 - [Diplomatic states](WARFARE.md#diplomatic-states) · Faction Warfare
 - [Discovery](EXTRACTION.md#discovery) · Resource extraction and regeneration
@@ -330,6 +341,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Enabling and removing](NOTES.md#enabling-and-removing) · Notes and boards
 - [Enabling and removing](PARTIES.md#enabling-and-removing) · Parties
 - [Engagements and modes](COMBAT.md#engagements-and-modes) · Universal Combat and Projectile System (0.14.0)
+- [Engine](STUDIO.md#engine) · YamiMUD Studio (0.10.0; Statistics Designer 0.11.0)
 - [Enhancements, sockets and attachments](EQUIPMENT.md#enhancements-sockets-and-attachments) · Equipment, Crafting and Item Sets (0.13.0)
 - [Entities and scenes (0.25.0)](EFFECTS.md#entities-and-scenes-0250) · Appearance effects
 - [Entity conditions](EFFECTS.md#entity-conditions) · Appearance effects
@@ -357,6 +369,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Events](TERRITORY.md#events) · Territorial claims and sovereignty
 - [Events](WARFARE.md#events) · Faction Warfare
 - [Events](reference/API_REFERENCE.md#events) · API Reference
+- [Events](reference/LOGIC_REFERENCE.md#events) · Logic Reference
 - [Events and transactions](EFFECTS.md#events-and-transactions) · Appearance effects
 - [Events, hooks and logs](COMBAT.md#events-hooks-and-logs) · Universal Combat and Projectile System (0.14.0)
 - [Every day](DEVELOPMENT.md#every-day) · Development tools
@@ -380,6 +393,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Finding help](guides/PLAYER_GUIDE.md#finding-help) · Player Guide
 - [Finding your way](guides/PLAYER_GUIDE.md#finding-your-way) · Player Guide
 - [First update](DEPLOYMENT.md#first-update) · Updating a server
+- [Following what happens](LOGIC.md#following-what-happens) · Triggers, rules, scripts and timers
 - [For administrators](AUTOMATION.md#for-administrators) · Technique shortcuts and automatic techniques (1.0.16)
 - [For builders](AUTOMATION.md#for-builders) · Technique shortcuts and automatic techniques (1.0.16)
 - [For client authors](AUTOMATION.md#for-client-authors) · Technique shortcuts and automatic techniques (1.0.16)
@@ -394,6 +408,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Formatting](PRESENTATION.md#formatting) · Presentation
 - [Formulas](ADVANCEMENT.md#formulas) · Equipment Advancement (0.23.0)
 - [Free food](SHOWCASE.md#free-food) · The showcase
+- [From Ruby](LOGIC.md#from-ruby) · Triggers, rules, scripts and timers
 - [Functions](CONSTRUCTION.md#functions) · Player construction and base building
 - [Furnishing](PROPERTY.md#furnishing) · Property ownership and real estate
 - [Fusion, augmentation and breeding](COMPANIONS.md#fusion-augmentation-and-breeding) · Companions, pets and summons
@@ -431,6 +446,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Health](DEPLOYMENT.md#health) · Updating a server
 - [Help files, themes and messages](guides/BUILDER_GUIDE.md#help-files-themes-and-messages) · Builder Guide
 - [Help, themes and messages](guides/CONTENT_PACK_DEVELOPMENT.md#help-themes-and-messages) · Content Pack Development
+- [Holdings](reference/LOGIC_REFERENCE.md#holdings) · Logic Reference
 - [Hooks](ACHIEVEMENTS.md#hooks) · Achievements, titles, records and leaderboards
 - [Hooks](CONSTRUCTION.md#hooks) · Player construction and base building
 - [Hooks](PARTIES.md#hooks) · Parties
@@ -463,6 +479,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Integration interfaces](ECONOMY.md#integration-interfaces) · Economy
 - [Integration points](COMBAT.md#integration-points) · Universal Combat and Projectile System (0.14.0)
 - [Intensity and stages](EFFECTS.md#intensity-and-stages) · Appearance effects
+- [Interaction](reference/LOGIC_REFERENCE.md#interaction) · Logic Reference
 - [Interface](README.md#interface) · Documentation
 - [Interiors, docking and nesting](VEHICLES.md#interiors-docking-and-nesting) · Mounts, Vehicles and Mechanical Entities (0.15.0)
 - [Inventory and economy](EXTRACTION.md#inventory-and-economy) · Resource extraction and regeneration
@@ -470,6 +487,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Invitations, joining and recruitment](PARTIES.md#invitations-joining-and-recruitment) · Parties
 - [Item sets](EQUIPMENT.md#item-sets) · Equipment, Crafting and Item Sets (0.13.0)
 - [Items](EQUIPMENT.md#items) · Equipment, Crafting and Item Sets (0.13.0)
+- [Items](reference/LOGIC_REFERENCE.md#items) · Logic Reference
 
 ## J
 
@@ -477,6 +495,8 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 
 ## K
 
+- [Kinds of messages](PRESENTATION.md#kinds-of-messages) · Presentation
+- [Kinds of messages](PROTOCOLS.md#kinds-of-messages) · Client protocols
 - [Known limitations](DEPLOYMENT.md#known-limitations) · Updating a server
 
 ## L
@@ -512,6 +532,8 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Limitations](WARFARE.md#limitations) · Faction Warfare
 - [Limitations resolved in 0.4.0](HARDENING.md#limitations-resolved-in-040) · YamiMUD Milestone 2: Engine Hardening Report
 - [Limits](ENVIRONMENTS.md#limits) · Environments: water, air and space
+- [Limits](EXCHANGE.md#limits) · World content as files
+- [Limits and safety](LOGIC.md#limits-and-safety) · Triggers, rules, scripts and timers
 - [Limits and sanitising](NOTES.md#limits-and-sanitising) · Notes and boards
 - [Live world](STUDIO.md#live-world) · YamiMUD Studio (0.10.0; Statistics Designer 0.11.0)
 - [Live: the bench world with fights (bench/combat.rb)](COMBAT.md#live-the-bench-world-with-fights-benchcombatrb) · Universal Combat and Projectile System (0.14.0)
@@ -519,6 +541,9 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Local releases](DEPLOYMENT.md#local-releases) · Updating a server
 - [localization](reference/CONFIGURATION.md#localization) · Configuration Reference
 - [logging](reference/CONFIGURATION.md#logging) · Configuration Reference
+- [logic](reference/CONFIGURATION.md#logic) · Configuration Reference
+- [Logic](reference/LOGIC_REFERENCE.md#logic) · Logic Reference
+- [logic_demo](reference/CONFIGURATION.md#logic_demo) · Configuration Reference
 - [Logistics](WARFARE.md#logistics) · Faction Warfare
 - [Long ways](ENVIRONMENTS.md#long-ways) · Environments: water, air and space
 - [Loot](PARTIES.md#loot) · Parties
@@ -530,6 +555,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Main loop](ARCHITECTURE.md#main-loop) · Architecture
 - [Maintenance and abandonment](CONSTRUCTION.md#maintenance-and-abandonment) · Player construction and base building
 - [Making it yours](guides/PLAYER_GUIDE.md#making-it-yours) · Player Guide
+- [Making things happen](guides/BUILDER_GUIDE.md#making-things-happen) · Builder Guide
 - [Map](ENGINE_API.md#map) · Engine API
 - [Map spaces](MAPPING.md#map-spaces) · Maps and navigation (1.1.4)
 - [mapping](reference/CONFIGURATION.md#mapping) · Configuration Reference
@@ -540,6 +566,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Marketplaces and auctions](ECONOMY.md#marketplaces-and-auctions) · Economy
 - [Mastery and specialization](SKILLS.md#mastery-and-specialization) · Skills
 - [Materials, quality, rarity, condition](EQUIPMENT.md#materials-quality-rarity-condition) · Equipment, Crafting and Item Sets (0.13.0)
+- [Measured](LOGIC.md#measured) · Triggers, rules, scripts and timers
 - [Measurements](HARDENING.md#measurements) · YamiMUD Milestone 2: Engine Hardening Report
 - [Measurements](STUDIO.md#measurements) · YamiMUD Studio (0.10.0; Statistics Designer 0.11.0)
 - [Measuring](COMBAT.md#measuring) · Universal Combat and Projectile System (0.14.0)
@@ -562,6 +589,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Mounts, vehicles and mechs](APPEARANCE.md#mounts-vehicles-and-mechs) · Appearance and Identity
 - [Mounts, vehicles and mechs](EFFECTS.md#mounts-vehicles-and-mechs) · Appearance effects
 - [Movement](VEHICLES.md#movement) · Mounts, Vehicles and Mechanical Entities (0.15.0)
+- [Movement](reference/LOGIC_REFERENCE.md#movement) · Logic Reference
 - [Movement and actions](EFFECTS.md#movement-and-actions) · Appearance effects
 - [Moving](ENVIRONMENTS.md#moving) · Environments: water, air and space
 - [Moving together](PARTIES.md#moving-together) · Parties
@@ -575,6 +603,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 ## N
 
 - [Names several packs define](CONTENT_PACKS.md#names-several-packs-define) · Content packs and the DSL
+- [Names that exist already](EXCHANGE.md#names-that-exist-already) · World content as files
 - [Narration](PRESENTATION.md#narration) · Presentation
 - [network](reference/CONFIGURATION.md#network) · Configuration Reference
 - [Notes](NOTES.md#notes) · Notes and boards
@@ -665,6 +694,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Person references](APPEARANCE.md#person-references) · Appearance and Identity
 - [Personality](COMPANIONS.md#personality) · Companions, pets and summons
 - [Places](ENVIRONMENTS.md#places) · Environments: water, air and space
+- [Places](reference/LOGIC_REFERENCE.md#places) · Logic Reference
 - [Players](COMMANDS.md#players) · Commands
 - [Players and NPCs](RESOURCES.md#players-and-npcs) · Universal Resource System (0.12.0)
 - [Players and NPCs](RPG.md#players-and-npcs) · Universal RPG Library: statistics (0.11.0)
@@ -709,6 +739,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Presentation and GMCP](ASCENSION.md#presentation-and-gmcp) · Equipment ascension
 - [Production](ECONOMY.md#production) · Economy
 - [Production hosting recommendations](SECURITY.md#production-hosting-recommendations) · Security model
+- [Progress](reference/LOGIC_REFERENCE.md#progress) · Logic Reference
 - [Progression](COMPANIONS.md#progression) · Companions, pets and summons
 - [Progression and ranks](SKILLS.md#progression-and-ranks) · Skills
 - [Progression resources](ADVANCEMENT.md#progression-resources) · Equipment Advancement (0.23.0)
@@ -744,6 +775,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Regions](ECONOMY.md#regions) · Economy
 - [Registering packages](PROTOCOLS.md#registering-packages) · Client protocols
 - [Relationships: owner, controller, combatant, crew](VEHICLES.md#relationships-owner-controller-combatant-crew) · Mounts, Vehicles and Mechanical Entities (0.15.0)
+- [Reloading a part](CONTENT_PACKS.md#reloading-a-part) · Content packs and the DSL
 - [Remaining concerns addressed in 0.5.0](HARDENING.md#remaining-concerns-addressed-in-050) · YamiMUD Milestone 2: Engine Hardening Report
 - [Remodelling](PROPERTY.md#remodelling) · Property ownership and real estate
 - [Representations](ECONOMY.md#representations) · Economy
@@ -776,6 +808,8 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Ruby API](RPG.md#ruby-api) · Universal RPG Library: statistics (0.11.0)
 - [Ruby API and events](EQUIPMENT.md#ruby-api-and-events) · Equipment, Crafting and Item Sets (0.13.0)
 - [Ruby API and events](VEHICLES.md#ruby-api-and-events) · Mounts, Vehicles and Mechanical Entities (0.15.0)
+- [rule](reference/LOGIC_REFERENCE.md#rule) · Logic Reference
+- [Rules](LOGIC.md#rules) · Triggers, rules, scripts and timers
 - [Rules that hold everywhere](ENGINE_API.md#rules-that-hold-everywhere) · Engine API
 - [Running](guides/SERVER_ADMINISTRATION.md#running) · Server Administration
 - [Running it](CAPACITY.md#running-it) · YamiMUD Capacity
@@ -798,6 +832,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Script API](WARFARE.md#script-api) · Faction Warfare
 - [Script API](reference/API_REFERENCE.md#script-api) · API Reference
 - [Script safeguards](HARDENING.md#script-safeguards) · YamiMUD Milestone 2: Engine Hardening Report
+- [Scripts](LOGIC.md#scripts) · Triggers, rules, scripts and timers
 - [scripts](reference/CONFIGURATION.md#scripts) · Configuration Reference
 - [Scripts and events](MAPPING.md#scripts-and-events) · Maps and navigation (1.1.4)
 - [Search](HELP.md#search) · The help system
@@ -887,6 +922,9 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 
 ## T
 
+- [Taking it back](EXCHANGE.md#taking-it-back) · World content as files
+- [Taking something in](EXCHANGE.md#taking-something-in) · World content as files
+- [Taking something out](EXCHANGE.md#taking-something-out) · World content as files
 - [Targeting](APPEARANCE.md#targeting) · Appearance and Identity
 - [Targets](AUTOMATION.md#targets) · Technique shortcuts and automatic techniques (1.0.16)
 - [Taxes](ECONOMY.md#taxes) · Economy
@@ -928,6 +966,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Text, display modes and accessibility](EFFECTS.md#text-display-modes-and-accessibility) · Appearance effects
 - [The atlas in the browser](MAPPING.md#the-atlas-in-the-browser) · Maps and navigation (1.1.4)
 - [The default resources](RESOURCES.md#the-default-resources) · Universal Resource System (0.12.0)
+- [The demonstration](LOGIC.md#the-demonstration) · Triggers, rules, scripts and timers
 - [The demonstration areas](ENVIRONMENTS.md#the-demonstration-areas) · Environments: water, air and space
 - [The deployment, step by step](DEPLOYMENT.md#the-deployment-step-by-step) · Updating a server
 - [The display command](PRESENTATION.md#the-display-command) · Presentation
@@ -936,6 +975,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [The example pack](ACHIEVEMENTS.md#the-example-pack) · Achievements, titles, records and leaderboards
 - [The example pack](CONSTRUCTION.md#the-example-pack) · Player construction and base building
 - [The example pack](WARFARE.md#the-example-pack) · Faction Warfare
+- [The four kinds](LOGIC.md#the-four-kinds) · Triggers, rules, scripts and timers
 - [The GC pressure and snapshot cost found in 0.11.0](RESOURCES.md#the-gc-pressure-and-snapshot-cost-found-in-0110) · Universal Resource System (0.12.0)
 - [The gems](DEVELOPMENT.md#the-gems) · Development tools
 - [The hall of fame](ACHIEVEMENTS.md#the-hall-of-fame) · Achievements, titles, records and leaderboards
@@ -955,12 +995,15 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Threads and processes](HARDENING.md#threads-and-processes) · YamiMUD Milestone 2: Engine Hardening Report
 - [Thresholds, exhaustion and costs](RESOURCES.md#thresholds-exhaustion-and-costs) · Universal Resource System (0.12.0)
 - [Tiers and schemas](ADVANCEMENT.md#tiers-and-schemas) · Equipment Advancement (0.23.0)
+- [timer](reference/LOGIC_REFERENCE.md#timer) · Logic Reference
+- [Timers](LOGIC.md#timers) · Triggers, rules, scripts and timers
 - [Titles](ACHIEVEMENTS.md#titles) · Achievements, titles, records and leaderboards
 - [tls](reference/CONFIGURATION.md#tls) · Configuration Reference
 - [Told by its stages](COMBAT.md#told-by-its-stages) · Universal Combat and Projectile System (0.14.0)
 - [Tolls](ECONOMY.md#tolls) · Economy
 - [Tools](EXTRACTION.md#tools) · Resource extraction and regeneration
 - [Tracks](ADVANCEMENT.md#tracks) · Equipment Advancement (0.23.0)
+- [Trade](reference/LOGIC_REFERENCE.md#trade) · Logic Reference
 - [Trade routes and caravans](ECONOMY.md#trade-routes-and-caravans) · Economy
 - [Trainers](SKILLS.md#trainers) · Skills
 - [Transactions](PROPERTY.md#transactions) · Property ownership and real estate
@@ -970,6 +1013,9 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Transformations](APPEARANCE.md#transformations) · Appearance and Identity
 - [Translating](LOCALIZATION.md#translating) · Translations
 - [Transport services](MAPPING.md#transport-services) · Maps and navigation (1.1.4)
+- [trigger](reference/LOGIC_REFERENCE.md#trigger) · Logic Reference
+- [Triggers](LOGIC.md#triggers) · Triggers, rules, scripts and timers
+- [Triggers and timers](STUDIO.md#triggers-and-timers) · YamiMUD Studio (0.10.0; Statistics Designer 0.11.0)
 - [Turning it on](APPEARANCE.md#turning-it-on) · Appearance and Identity
 - [Typical players: one command every 10 s](CAPACITY.md#typical-players-one-command-every-10-s) · YamiMUD Capacity
 
@@ -999,8 +1045,11 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Validating a release](DEVELOPMENT.md#validating-a-release) · Development tools
 - [Validation](DEPLOYMENT.md#validation) · Updating a server
 - [Validation](ENVIRONMENTS.md#validation) · Environments: water, air and space
+- [Validation](LOGIC.md#validation) · Triggers, rules, scripts and timers
 - [Validation](MAPPING.md#validation) · Maps and navigation (1.1.4)
+- [Values](reference/LOGIC_REFERENCE.md#values) · Logic Reference
 - [vehicles](reference/CONFIGURATION.md#vehicles) · Configuration Reference
+- [Vehicles](reference/LOGIC_REFERENCE.md#vehicles) · Logic Reference
 - [Vehicles and mounts](MAPPING.md#vehicles-and-mounts) · Maps and navigation (1.1.4)
 - [Vehicles, mechs and companions](PRESENTATION.md#vehicles-mechs-and-companions) · Presentation
 - [Vehicles, mechs and mounts](ADVANCEMENT.md#vehicles-mechs-and-mounts) · Equipment Advancement (0.23.0)
@@ -1026,7 +1075,9 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [WebSocket listener](HARDENING.md#websocket-listener) · YamiMUD Milestone 2: Engine Hardening Report
 - [What changed in 0.8.0](WORLD_BUILDING.md#what-changed-in-080) · YamiMUD World Building (0.8.0)
 - [What is backed up, and when](OPERATIONS.md#what-is-backed-up-and-when) · Running a server
+- [What is in a file](EXCHANGE.md#what-is-in-a-file) · World content as files
 - [What is kept](ENVIRONMENTS.md#what-is-kept) · Environments: water, air and space
+- [What is never in a file](EXCHANGE.md#what-is-never-in-a-file) · World content as files
 - [What is not done yet](ECONOMY.md#what-is-not-done-yet) · Economy
 - [What is not public](STABILITY.md#what-is-not-public) · Stability (1.0)
 - [What is on it](MAPPING.md#what-is-on-it) · Maps and navigation (1.1.4)
@@ -1035,6 +1086,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [What is public](STABILITY.md#what-is-public) · Stability (1.0)
 - [What is recovered automatically](RECOVERY.md#what-is-recovered-automatically) · Deployment Recovery and Migrations
 - [What it does](STUDIO.md#what-it-does) · YamiMUD Studio (0.10.0; Statistics Designer 0.11.0)
+- [What it does not do](LOGIC.md#what-it-does-not-do) · Triggers, rules, scripts and timers
 - [What it does not do](WEB_CLIENT.md#what-it-does-not-do) · The web client
 - [What members see of each other](PARTIES.md#what-members-see-of-each-other) · Parties
 - [What places do](ENVIRONMENTS.md#what-places-do) · Environments: water, air and space
@@ -1050,8 +1102,10 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [Who may use an action](COMBAT.md#who-may-use-an-action) · Universal Combat and Projectile System (0.14.0)
 - [Who sees what](EFFECTS.md#who-sees-what) · Appearance effects
 - [With a GitHub repository](DEPLOYMENT.md#with-a-github-repository) · Updating a server
+- [Work](reference/LOGIC_REFERENCE.md#work) · Logic Reference
 - [Workflows](WORLD_BUILDING.md#workflows) · YamiMUD World Building (0.8.0)
 - [world](reference/CONFIGURATION.md#world) · Configuration Reference
+- [World](reference/LOGIC_REFERENCE.md#world) · Logic Reference
 - [World Building Studio](COMBAT.md#world-building-studio) · Universal Combat and Projectile System (0.14.0)
 - [World Building Studio](EQUIPMENT.md#world-building-studio) · Equipment, Crafting and Item Sets (0.13.0)
 - [World Building Studio](VEHICLES.md#world-building-studio) · Mounts, Vehicles and Mechanical Entities (0.15.0)
@@ -1060,6 +1114,7 @@ Every section of the documentation, A to Z (search this page). Where to start: [
 - [World model](ARCHITECTURE.md#world-model) · Architecture
 - [Worst case: everyone in one room (--crowded)](CAPACITY.md#worst-case-everyone-in-one-room---crowded) · YamiMUD Capacity
 - [Write-ahead journal (format 3)](HARDENING.md#write-ahead-journal-format-3) · YamiMUD Milestone 2: Engine Hardening Report
+- [Writing a file by hand](EXCHANGE.md#writing-a-file-by-hand) · World content as files
 - [Writing a pack](CONTENT_PACKS.md#writing-a-pack) · Content packs and the DSL
 - [Writing help files](HELP.md#writing-help-files) · The help system
 - [Written items](NOTES.md#written-items) · Notes and boards

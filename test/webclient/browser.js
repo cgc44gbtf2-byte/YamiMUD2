@@ -263,6 +263,21 @@ const { KIND, ENGINE, launch, context } = require("./browsers.js");
     await d.p.click(".pref-tabs [data-p=access]"); await d.p.selectOption(".pref-body select >> nth=1", "reduce"); await d.p.keyboard.press("Escape"); out.motion = await d.p.$eval("#body-resources .fill", (e) => getComputedStyle(e).transitionDuration + getComputedStyle(e).transitionProperty);
     out.live = await d.p.evaluate(() => [document.getElementById("out").getAttribute("role"), document.getElementById("say-now").getAttribute("aria-live")]); out.access_errors = d.errors.slice(); await d.ctx.close();
   }
+  // -- kinds of messages (1.1.9): shown or hidden here, warnings always, and kept -------------------------
+  {
+    const s = await fresh(); const { p } = s; await s.play();
+    const welcome = { v: 1, time: Date.now() / 1000, game: "Test Game", key: "test", kinds: [{ id: "movement", name: "Movement", hides: true }, { id: "environment", name: "Surroundings", hides: true }, { id: "system", name: "System", hides: false }, { id: "<b>", name: "<img src=x onerror=alert(1)>", hides: true }] };
+    s.g("Yami.UI.Welcome", welcome); await s.wait(100);
+    s.line("Aria arrives.", { cat: "movement" }); s.line("It begins to rain.", { cat: "environment" }); s.line("The roof gives way!", { cat: "environment", p: "urgent" }); s.line("A plain line."); await s.wait(150);
+    const kinds = () => p.$$eval("#out .ln", (l) => l.slice(-5).map((e) => [e.textContent, e.dataset.kind || ""]));
+    out.kinds = { before: await kinds() };
+    await p.click("#open-settings"); await p.click(".pref-tabs [data-p=text]");
+    const box = (name) => p.$$eval("fieldset label", (l, n) => { const e = l.find((x) => x.textContent.trim() === n); if (e) e.querySelector("input").click(); return !!e; }, name);
+    out.kinds.offered = await p.$$eval("fieldset", (l) => { const f = l.find((e) => /Kinds of messages/.test(e.textContent)); return f ? [...f.querySelectorAll("label")].map((e) => e.textContent.trim()) : null; });
+    out.kinds.clicked = await box("Surroundings"); await p.keyboard.press("Escape"); await s.wait(80);
+    s.line("The wind turns.", { cat: "environment" }); s.line("The bridge is falling!", { cat: "environment", p: "urgent" }); s.line("Aria leaves.", { cat: "movement" }); await s.wait(150);
+    out.kinds.after = (await kinds()).map((x) => x[0]); out.kinds.errors = s.errors.slice(); await s.ctx.close();
+  }
   await b.close();
   process.stdout.write(JSON.stringify(out));
 })().catch((e) => { process.stderr.write(String(e.stack || e)); process.stdout.write(JSON.stringify(out)); process.exit(1); });
